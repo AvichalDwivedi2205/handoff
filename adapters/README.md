@@ -62,14 +62,14 @@ The gateway implements discovery, text submission, task retrieval and text follo
 
 ## Connect an MCP host to any supported A2A endpoint
 
-Register the following command with an MCP client that can launch a stdio process. Replace the local script path and discovery base URL. Use the host’s secret injection facility for a bearer-protected endpoint. The SDK dependencies are pinned in the script and uv installs them on first use.
+Register this command in an MCP host that can launch a stdio process. Point `HANDOFF_AGENT_URL` at your agent’s discovery base URL. Supply a bearer token through the host’s secret store if the endpoint requires one. This example downloads a single bridge script pinned to its public Git commit. Its Python dependencies are pinned in the script and uv installs them on first use.
 
 ~~~json
 {
   "mcpServers": {
     "handoff": {
       "command": "uv",
-      "args": ["run", "--script", "/absolute/path/to/adapters/remote_mcp.py"],
+      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/c3eee7bc65eb60d677cb1e23933808dae35fa261/adapters/remote_mcp.py"],
       "env": {
         "HANDOFF_AGENT_URL": "http://127.0.0.1:8731",
         "HANDOFF_A2A_TOKEN": "<gateway credential>"
@@ -79,7 +79,7 @@ Register the following command with an MCP client that can launch a stdio proces
 }
 ~~~
 
-On Windows use the script’s local Windows path in the client configuration. The portable bridge needs Python 3.11 or later and network access to the configured endpoint. The same configuration shape works with a third-party JSON-RPC or HTTP+JSON service that provides a compatible Agent Card. An unauthenticated service can omit the token. The bridge restricts discovery and credentials to the configured HTTPS origin or an HTTP loopback tunnel. Every new bridge process discovers the agent on its first call.
+The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. On one Apple Silicon Mac with uv and Python already installed, a scripted MCP client in an empty directory started this public bridge and received the exact reply from an independent local JS agent in 6.83 seconds from launching uv with an empty uv cache. A second launch using the populated cache took 0.54 seconds. These two observations exclude installation of uv, Python and the measuring client. [Measured startup path and source digest](../bench/a2a/portable-start-results.json) · [Reproduction](../bench/a2a/portable_start.py) The same configuration shape works with a third-party JSON-RPC or HTTP+JSON service that provides a compatible Agent Card. An unauthenticated service can omit the token. The bridge restricts discovery and credentials to the configured HTTPS origin or an HTTP loopback tunnel. Every new bridge process discovers the agent on its first call.
 
 Call `a2a_ask(text, message_id)` to send a new request or `a2a_status(task_id)` to read an existing task. By default both return the first observation. Store the message ID before sending and keep any returned task ID. Retry semantics for third-party agents depend on that service.
 

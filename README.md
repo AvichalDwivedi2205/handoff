@@ -18,7 +18,7 @@ Handoff delivers a question to a paired workspace and returns the recipient’s 
 | What you already use | How to connect |
 | --- | --- |
 | An MCP host with a local Handoff profile | Register the Rust stdio server to get seven tools for asking, inspecting an inbox, replying and checking status. |
-| An MCP host on another machine | Run the portable Python stdio bridge. It exposes two tools for asking a remote A2A agent and checking its answer. The client machine needs Python or uv. |
+| An MCP host on another machine | Point a stdio MCP entry at the pinned public Python bridge. The client can use its two tools to ask a remote A2A agent and check the task. [Configuration without cloning](adapters/README.md#connect-an-mcp-host-to-any-supported-a2a-endpoint) |
 | A remote agent that receives work | Register a scoped worker over stdio or SSH. It can claim work from one peer, renew or release it, and send a durable answer. Several workers can share that queue. |
 | An A2A client | Discover the Rust gateway through its Agent Card, send a text task and retrieve the result by ID. |
 | An A2A agent you already operate | Point the portable bridge at that agent’s discovery URL. The bridge can use JSON-RPC or HTTP+JSON. Your agent can run independently of Handoff. |

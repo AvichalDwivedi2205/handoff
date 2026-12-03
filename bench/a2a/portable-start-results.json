@@ -1,0 +1,44 @@
+{
+  "url": "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/c3eee7bc65eb60d677cb1e23933808dae35fa261/adapters/remote_mcp.py",
+  "commit": "c3eee7bc65eb60d677cb1e23933808dae35fa261",
+  "assignments": [
+    {
+      "launch": "cold",
+      "uv_launch_attempted": true,
+      "passed": true,
+      "uv_cache_empty": true,
+      "working_directory_empty": true,
+      "mcp_protocol": "2026-07-28",
+      "tools": [
+        "a2a_ask",
+        "a2a_status"
+      ],
+      "exact_echo": true,
+      "fixture_through_reply_s": 6.9287,
+      "uv_through_reply_s": 6.8267,
+      "executed_source_sha256_matches": true
+    },
+    {
+      "launch": "warm",
+      "uv_launch_attempted": true,
+      "passed": true,
+      "uv_cache_empty": false,
+      "working_directory_empty": true,
+      "mcp_protocol": "2026-07-28",
+      "tools": [
+        "a2a_ask",
+        "a2a_status"
+      ],
+      "exact_echo": true,
+      "fixture_through_reply_s": 0.614,
+      "uv_through_reply_s": 0.5425,
+      "executed_source_sha256_matches": true
+    }
+  ],
+  "platform": "Darwin 27.2.0 arm64",
+  "uv": "uv 0.13.5 (Homebrew 2026-10-22 aarch64-apple-darwin)",
+  "python": "Python 3.12.15",
+  "node": "v22.23.4",
+  "js_sdk": "1.3.0",
+  "verified_source_sha256": "d905a957b6f5be89f6f5cf1a3ca432aea26a6c52c7e7cd0ad5e9adbb742f629b"
+}
