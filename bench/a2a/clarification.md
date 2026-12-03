@@ -43,3 +43,14 @@ python3 tests/a2a_turns.py --bin target/release/handoff
 ```
 
 The Rust device experiment used source at `35bfb88` on both hosts. The Linux driver defaults to the paired host's `~/.local/bin/handoff`. Pass `--remote-binary` to test an isolated build. The one-turn and multi-turn bridges here are pinned to the original measurement. [Connect an existing MCP host](../../adapters/README.md)
+
+## Put the question in a host form
+
+A second, opt-in MCP tool lets the calling application supply a small fixed set of choices and present the pending question through its own form handler. In a separate Mac-to-Linux run against the independent JS SDK service, all **4/4** assigned cases passed. Accept, decline and cancel each produced one exact question with the two allowed choices. A client without form support received an unsupported result and no form. In every case, an independent read confirmed the task still waited with zero selections and zero model calls immediately after the picker. Only the caller's separate accepted submission triggered Qwen and committed the chosen ticket once. Dismissing a local form and explicitly asking a remote worker to cancel its job are separate actions.
+
+The first implementation passed the registered four assignments. Inspection then identified a client advertising URL elicitation only. We added an explicit form capability check plus a local regression, and repeated all four physical assignments with the final picker. The Mac used a scripted official MCP client, so neither trial measured a human gesture or a native product dialog. The public data contains both complete runs. [Plan](clarification-picker-plan.md) · [Assignments and form callback counts](clarification-picker-results.json.gz) · [Set up the picker](../../adapters/remote-picker.md)
+
+```sh
+uv run --script tests/remote_picker.py
+uv run --script bench/a2a/clarification_picker.py "$host" --sdk-dir "$sdk_dir" --output /tmp/sdk-form.json
+```

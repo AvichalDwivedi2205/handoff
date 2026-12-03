@@ -58,7 +58,7 @@ The gateway accepts one text part of up to 16,384 UTF-8 bytes. `SendMessage` com
 
 One gateway credential grants access to tasks created with that credential for that paired destination. Give separate callers who need isolation separate credentials and gateway instances. Rotating the token creates a new task namespace. Retain the original credential when continuity is required. The card is public and carries no workspace path or token. The A2A edge terminates HTTP authentication and can read task text. Handoff’s encrypted peer envelopes start at the local profile.
 
-The gateway implements discovery, single-turn text submission and retrieval. Unsupported operations include listing, streaming, push and cancellation. The local CLI and seven-tool MCP server also handle artifacts and revision-bound checks. Full A2A protocol conformance has yet to be tested. [Protocol and wire model](https://github.com/a2aproject/A2A/releases/tag/v1.0.1)
+The gateway implements discovery, text submission, task retrieval and text follow-ups on a task waiting for input. A receiver can report that it canceled its work. Client-initiated `CancelTask`, listing, streaming and push remain unsupported. The local CLI and seven-tool MCP server also handle artifacts and revision-bound checks. Full A2A protocol conformance has yet to be tested. [Protocol and wire model](https://github.com/a2aproject/A2A/releases/tag/v1.0.1)
 
 ## Connect an MCP host to any supported A2A endpoint
 
@@ -83,7 +83,15 @@ On Windows use the script’s local Windows path in the client configuration. Th
 
 Call `a2a_ask(text, message_id)` to send a new request or `a2a_status(task_id)` to read an existing task. By default both return the first observation. Store the message ID before sending and keep any returned task ID. Retry semantics for third-party agents depend on that service.
 
+When a task returns `TASK_STATE_INPUT_REQUIRED`, show the user the question in `status.message.parts`. To submit their answer, call `a2a_ask` with the new text, a fresh `message_id`, the original `task_id` and its `context_id`. The Handoff gateway can infer the context if only the task ID is provided. Reuse the same message ID and identical arguments after a lost acknowledgement. Multiple questions may share one task ID. A Handoff worker receives `message.continuation.task` (original request ID) and `message.continuation.previous` (the request that prompted this answer). Use builds with multi-turn support on both Handoff peers. Independent A2A services have their own persistence and retry policies. [A2A multi-turn semantics](https://a2a-protocol.org/latest/specification/#343-multi-turn-conversation-patterns)
+
+If several people or agents may answer the same task, also pass `expected_question_id` from the exact `status.message.messageId` the user saw. On a supporting endpoint, the gateway checks the open question while committing the new turn. Repeating an already accepted message remains safe even after the task moves on. The bridge checks the Agent Card and confirms activation with a read before sending the guarded decision. If the question has changed, read the new question and seek a fresh decision. Standard calls without the optional field remain available across A2A endpoints. [Question binding extension](../extensions/question-binding-v1.md)
+
 For a caller that needs the answer in the current conversation, add `"wait_seconds": 30` to either tool. The bridge follows an accepted task through submitted and working states for up to 45 seconds, using that task ID for status reads. A direct message, a completed task, or a request for input or authorization returns immediately. If the observation window expires, the caller gets the last confirmed task snapshot with its ID. It can resume with `a2a_status` without resending the request. The wait begins after the initial submission or status read has returned. If the connection drops during that wait, the bridge retries only the status read within the same deadline. If a client already saves task IDs and knows when connectivity returns, it can use one status call at reconnection. [Native and disconnect measurements](../bench/a2a/native-effect.md)
+
+### Show the question in the host
+
+For an MCP host supporting form elicitation, register the optional picker alongside the bridge. It shows one text question with choices supplied by the calling application, then returns the selected choice and the exact question ID. Dismissing a form leaves the task available. The application can submit an accepted choice separately. [Setup, example and supported hosts](remote-picker.md) · [Device test](../bench/a2a/clarification.md#put-the-question-in-a-host-form)
 
 ## Receive work from another computer
 
@@ -110,8 +118,10 @@ Give the remote harness this MCP entry. Its only local dependency for this conne
 | `handoff_claim(claim_id, wait_seconds?)` | Pass a fresh UUID per logical claim. Returns the oldest eligible text request, its request ID and the server’s lease expiry in Unix milliseconds. A wait of up to 45 seconds returns `empty` if no work arrives. Retry the same UUID after a disconnect to recover an existing assignment. |
 | `handoff_renew(claim_id)` | Extends a live lease by the owner-configured duration, up to the request’s expiry. Check the returned state before continuing. |
 | `handoff_release(claim_id)` | Makes an unfinished request immediately available to another worker. The released ID remains spent. |
-| `handoff_complete(claim_id, answer, claim_next?)` | Commits one answer and returns its durable reply ID. Repeat the same ID and answer if the acknowledgement is lost. A changed answer or an expired, released or superseded claim is refused. |
+| `handoff_complete(claim_id, answer, claim_next?, state?)` | Commits one answer and returns its durable reply ID. Repeat the same ID and answer if the acknowledgement is lost. A changed answer or an expired, released or superseded claim is refused. |
 | `handoff_exchange(completions, capacity)` | Commits 1–4 ready answers and reserves up to 0–4 new tasks in one SQLite transaction. Returns ordered arrays named `completed` and `next`. Available from 0.8. |
+
+To ask the origin for clarification, complete a worker claim with `{"claim_id":"…","answer":"Which revision should I check?","state":"input_required"}`. To report cancellation, use `"state":"canceled"` and a reason. A normal final answer omits `state`. The owner CLI supports `handoff reply PEER REQUEST_ID TEXT --state input-required`. An enrolled session can supply the same MCP state on `handoff_answer_notice` for its one opened request. A question completes that worker claim, and each later user answer arrives as a separate claim linked to the original task. Keep application state under the original task ID when another worker might receive the follow-up.
 
 A worker that is ready for another task can pass `"claim_next": true` on completion. Handoff commits the answer and reserves at most one eligible task in the same SQLite transaction. The response includes `next`. If its state is `held`, process its message using its returned claim ID. If it is `empty`, call `handoff_claim` with a fresh UUID and the desired wait. The completion call returns immediately when the queue is empty.
 
