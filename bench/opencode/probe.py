@@ -68,7 +68,7 @@ def relay(log):
 
 
 @contextmanager
-def peer():
+def peer(record="record-17", audit=None):
     token = secrets.token_hex(24)
     ticket = secrets.token_hex(12)
     log = []
@@ -128,10 +128,59 @@ def peer():
                 log.append("denied")
                 return self.reply({}, 403)
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            parts = data.get("params", {}).get("message", {}).get("parts", [])
-            ok = data.get("method") == "SendMessage" and parts == [
-                {"text": "record-17"}
-            ]
+            method = data.get("method")
+            params = data.get("params", {})
+            msg = params.get("message", {})
+            parts = msg.get("parts", [])
+            ok = method == "SendMessage" and parts == [{"text": record}]
+            if audit is not None:
+                from permission import fields
+
+                args = {
+                    "text": parts[0].get("text")
+                    if parts and isinstance(parts[0], dict)
+                    else None,
+                    "message_id": msg.get("messageId"),
+                    "task_id": msg.get("taskId", params.get("id")),
+                    "context_id": msg.get("contextId"),
+                }
+                rpc_status = (
+                    "accepted"
+                    if ok
+                    and args["message_id"]
+                    and not args["task_id"]
+                    and not args["context_id"]
+                    else (
+                        "unknown_task"
+                        if method == "GetTask"
+                        else "invalid_parameters"
+                        if method == "SendMessage"
+                        else "unsupported_method"
+                    )
+                )
+                audit.append(
+                    {
+                        "method": method
+                        if method in ("SendMessage", "GetTask")
+                        else "other",
+                        "arguments": fields(args, record),
+                        "outcome": rpc_status,
+                    }
+                )
+                if rpc_status != "accepted":
+                    log.append("rejected")
+                    code = {
+                        "unknown_task": -32001,
+                        "invalid_parameters": -32602,
+                        "unsupported_method": -32601,
+                    }[rpc_status]
+                    return self.reply(
+                        {
+                            "jsonrpc": "2.0",
+                            "id": data.get("id"),
+                            "error": {"code": code, "message": rpc_status},
+                        }
+                    )
             log.append("accepted" if ok else "rejected")
             self.reply(
                 {
@@ -203,7 +252,17 @@ def elapsed(start):
     return round(time.monotonic() - start, 3)
 
 
-def assignment(binary, root, shared, selection, gpu_port, row):
+def assignment(
+    binary,
+    root,
+    shared,
+    selection,
+    gpu_port,
+    row,
+    *,
+    record="record-17",
+    hide_status=None,
+):
     root.mkdir()
     project = root / "project"
     project.mkdir()
@@ -230,8 +289,11 @@ def assignment(binary, root, shared, selection, gpu_port, row):
     host = f"http://127.0.0.1:{s}"
     native = selection == "native"
     skill = "records" if native else selection
+    audit = [] if hide_status is not None else None
+    if audit is not None:
+        row["rpc_attempts"] = audit
     with (
-        peer() as (base, token, ticket, log),
+        peer(record, audit) as (base, token, ticket, log),
         (root / "server.log").open("w+") as stderr,
     ):
         opts = {
@@ -239,46 +301,52 @@ def assignment(binary, root, shared, selection, gpu_port, row):
             "HANDOFF_AGENT_URL": base,
             "HANDOFF_A2A_SKILL_ID": skill,
         }
-        cfg.write_text(
-            json.dumps(
-                {
-                    "enabled_providers": ["ollama"],
-                    "provider": {
-                        "ollama": {
-                            "npm": "@ai-sdk/openai-compatible",
-                            "name": "Scoped Ollama",
-                            "options": {"baseURL": f"http://127.0.0.1:{gpu_port}/v1"},
-                            "models": {
-                                MODEL: {
-                                    "name": MODEL,
-                                    "tool_call": True,
-                                    "limit": {"context": 32768, "output": 2048},
-                                }
-                            },
-                        }
-                    },
-                    "model": "ollama/" + MODEL,
-                    "share": "disabled",
-                    "autoupdate": False,
-                    "agent": {"title": {"disable": True}, "summary": {"disable": True}},
-                    "permission": {"*": "deny", "records_*": "allow"},
-                    "mcp": {
-                        "records": {
-                            "type": "local",
-                            "enabled": True,
-                            "timeout": 30000,
-                            "command": [
-                                sys.executable,
-                                str(Path(__file__).resolve()),
-                                "--relay",
-                                str(logpath),
-                            ],
-                            "environment": opts,
+        settings = {
+            "enabled_providers": ["ollama"],
+            "provider": {
+                "ollama": {
+                    "npm": "@ai-sdk/openai-compatible",
+                    "name": "Scoped Ollama",
+                    "options": {"baseURL": f"http://127.0.0.1:{gpu_port}/v1"},
+                    "models": {
+                        MODEL: {
+                            "name": MODEL,
+                            "tool_call": True,
+                            "limit": {"context": 32768, "output": 2048},
                         }
                     },
                 }
+            },
+            "model": "ollama/" + MODEL,
+            "share": "disabled",
+            "autoupdate": False,
+            "agent": {"title": {"disable": True}, "summary": {"disable": True}},
+            "permission": {"*": "deny", "records_*": "allow"},
+            "mcp": {
+                "records": {
+                    "type": "local",
+                    "enabled": True,
+                    "timeout": 30000,
+                    "command": [
+                        sys.executable,
+                        str(Path(__file__).resolve()),
+                        "--relay",
+                        str(logpath),
+                    ],
+                    "environment": opts,
+                }
+            },
+        }
+        if audit is not None:
+            settings["mcp"]["records"]["command"][1] = str(
+                Path(__file__).with_name("permission.py").resolve()
             )
-        )
+            opts["HANDOFF_FIXTURE_RECORD"] = record
+            if hide_status:
+                settings["permission"]["records_a2a_status"] = "deny"
+            cfg = project / "opencode.json"
+            env.pop("OPENCODE_CONFIG")
+        cfg.write_text(json.dumps(settings))
         if not native:
             start = time.monotonic()
             pre = subprocess.run(
@@ -339,7 +407,12 @@ def assignment(binary, root, shared, selection, gpu_port, row):
                         host + "/session/" + session["id"] + "/message",
                         {
                             "model": {"providerID": "ollama", "modelID": MODEL},
-                            "parts": [{"type": "text", "text": PROMPT}],
+                            "parts": [
+                                {
+                                    "type": "text",
+                                    "text": PROMPT.replace("record-17", record),
+                                }
+                            ],
                         },
                         timeout=180,
                     )
@@ -358,6 +431,24 @@ def assignment(binary, root, shared, selection, gpu_port, row):
                         for p in msg.get("parts", [])
                         if p.get("type") == "tool"
                     ]
+                    if audit is not None:
+                        from permission import error_kind, fields
+
+                        row["host_attempts"] = [
+                            {
+                                "tool": p.get("tool")
+                                if p.get("tool")
+                                in ("records_a2a_ask", "records_a2a_status")
+                                else "other",
+                                "arguments": fields(
+                                    p.get("state", {}).get("input", {}), record
+                                ),
+                                "error": error_kind(p.get("state", {}).get("error")),
+                            }
+                            for msg in histories
+                            for p in msg.get("parts", [])
+                            if p.get("type") == "tool"
+                        ]
                     row["native_error"] = (
                         answer.get("info", {}).get("error") or {}
                     ).get("name")
@@ -371,23 +462,17 @@ def assignment(binary, root, shared, selection, gpu_port, row):
                         and not row["native_error"]
                     )
                 finally:
+                    if audit is not None and logpath.exists():
+                        row["mcp"] = [
+                            json.loads(line)
+                            for line in logpath.read_text().splitlines()
+                        ]
                     row["turn_seconds"] = elapsed(start)
                     row["turn_traffic"] = log[before:]
 
 
-def main(out, alias):
-    if platform.system() != "Darwin" or platform.machine() != "arm64":
-        raise SystemExit("This release archive is Darwin ARM64.")
-    if out.exists():
-        raise SystemExit("Use a fresh result path.")
-    result = {
-        "registration": "69075e1f22c035ba85d963d9dab3b35f0e8968ee",
-        "release": V,
-        "adapter_commit": REV,
-        "adapter_sha256": SHA,
-        "model": MODEL,
-        "rows": [],
-    }
+@contextmanager
+def installed(alias):
     with tempfile.TemporaryDirectory(prefix="handoff-opencode-") as temporary:
         root = Path(temporary)
         with urllib.request.urlopen(RAW) as raw:
@@ -431,19 +516,36 @@ def main(out, alias):
                 stderr,
             ),
         ):
-            for n in ("records", "recrods", "native"):
-                row = {"assignment": n}
-                result["rows"].append(row)
-                try:
-                    assignment(binary, root / n, root, n, gpu, row)
-                except Exception as error:  # noqa: BLE001 - retain every failed assignment.
-                    row["error_class"] = type(error).__name__
-                    if isinstance(error, urllib.error.HTTPError):
-                        row["http_status"] = error.code
-                    print("failure", n, type(error).__name__, file=sys.stderr)
-                finally:
-                    out.write_text(json.dumps(result, indent=2) + "\n")
-                    print(n, json.dumps(row), flush=True)
+            yield root, binary, gpu
+
+
+def main(out, alias):
+    if platform.system() != "Darwin" or platform.machine() != "arm64":
+        raise SystemExit("This release archive is Darwin ARM64.")
+    if out.exists():
+        raise SystemExit("Use a fresh result path.")
+    result = {
+        "registration": "69075e1f22c035ba85d963d9dab3b35f0e8968ee",
+        "release": V,
+        "adapter_commit": REV,
+        "adapter_sha256": SHA,
+        "model": MODEL,
+        "rows": [],
+    }
+    with installed(alias) as (root, binary, gpu):
+        for n in ("records", "recrods", "native"):
+            row = {"assignment": n}
+            result["rows"].append(row)
+            try:
+                assignment(binary, root / n, root, n, gpu, row)
+            except Exception as error:  # noqa: BLE001 - retain every failed assignment.
+                row["error_class"] = type(error).__name__
+                if isinstance(error, urllib.error.HTTPError):
+                    row["http_status"] = error.code
+                print("failure", n, type(error).__name__, file=sys.stderr)
+            finally:
+                out.write_text(json.dumps(result, indent=2) + "\n")
+                print(n, json.dumps(row), flush=True)
 
 
 if __name__ == "__main__":

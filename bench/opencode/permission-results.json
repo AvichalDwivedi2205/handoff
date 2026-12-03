@@ -1,0 +1,780 @@
+{
+  "registration": "94a60701e27aa9bec9819fd9e07616ffeaa28cd3",
+  "original": "b5b99f1a188badb1fc95e59773ba3338f9fe07c1",
+  "release": "1.19.6",
+  "adapter_commit": "0c8425436611d191869ce25d1d2b37eeed1a4b8d",
+  "adapter_sha256": "9e44cdc937d9c418d6524726584265342c63a8e51ef976bef68d920977dd50e5",
+  "model": "qwen2.5:14b-instruct",
+  "rows": [
+    {
+      "block": 1,
+      "assignment": 1,
+      "arm": "A",
+      "provider": [
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            },
+            "records_a2a_status": {
+              "guide": false,
+              "required": [
+                "task_id"
+              ],
+              "schema_sha256": "2bbe36f975aaaebbe7f1fa9d4ef02da304535a56b795faa99425cfcce84c088b",
+              "description_sha256": "3a00ea1114d85f1a33ef00aa88222128e69a33f2a997a332c4599b6233de3aea"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            },
+            "records_a2a_status": {
+              "guide": false,
+              "required": [
+                "task_id"
+              ],
+              "schema_sha256": "2bbe36f975aaaebbe7f1fa9d4ef02da304535a56b795faa99425cfcce84c088b",
+              "description_sha256": "3a00ea1114d85f1a33ef00aa88222128e69a33f2a997a332c4599b6233de3aea"
+            }
+          },
+          "other_tools": 0
+        }
+      ],
+      "rpc_attempts": [
+        {
+          "method": "GetTask",
+          "arguments": {
+            "text": "missing",
+            "message_id": "missing",
+            "task_id": "record_key",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "outcome": "unknown_task"
+        }
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "startup_seconds": 1.844,
+      "mcp_status": "connected",
+      "registered_tools_api": [],
+      "host_manifests": [
+        {
+          "event": "list",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        }
+      ],
+      "discovery_seconds": 4.991,
+      "discovery_traffic": [
+        "card"
+      ],
+      "tool_calls": [
+        {
+          "tool": "records_a2a_status",
+          "state": "error"
+        }
+      ],
+      "host_attempts": [
+        {
+          "tool": "records_a2a_status",
+          "arguments": {
+            "text": "missing",
+            "message_id": "missing",
+            "task_id": "record_key",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "unknown_task"
+        }
+      ],
+      "native_error": null,
+      "matching_ticket": false,
+      "completed": false,
+      "mcp": [
+        {
+          "event": "list",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        },
+        {
+          "event": "call",
+          "tool": "a2a_status",
+          "arguments": {
+            "text": "missing",
+            "message_id": "missing",
+            "task_id": "record_key",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_status",
+          "error": "unknown_task"
+        }
+      ],
+      "turn_seconds": 31.683,
+      "turn_traffic": [
+        "rejected"
+      ]
+    },
+    {
+      "block": 1,
+      "assignment": 2,
+      "arm": "B",
+      "provider": [
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        }
+      ],
+      "rpc_attempts": [
+        {
+          "method": "SendMessage",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "present",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "outcome": "invalid_parameters"
+        }
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "startup_seconds": 0.347,
+      "mcp_status": "connected",
+      "registered_tools_api": [],
+      "host_manifests": [
+        {
+          "event": "list",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        }
+      ],
+      "discovery_seconds": 0.733,
+      "discovery_traffic": [
+        "card"
+      ],
+      "tool_calls": [
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        }
+      ],
+      "host_attempts": [
+        {
+          "tool": "records_a2a_ask",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "present",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "tool_error"
+        }
+      ],
+      "native_error": null,
+      "matching_ticket": false,
+      "completed": false,
+      "mcp": [
+        {
+          "event": "list",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        },
+        {
+          "event": "call",
+          "tool": "a2a_ask",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "present",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_ask",
+          "error": "tool_error"
+        }
+      ],
+      "turn_seconds": 3.352,
+      "turn_traffic": [
+        "rejected"
+      ]
+    },
+    {
+      "block": 2,
+      "assignment": 3,
+      "arm": "B",
+      "provider": [
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            }
+          },
+          "other_tools": 0
+        }
+      ],
+      "rpc_attempts": [
+        {
+          "method": "SendMessage",
+          "arguments": {
+            "text": "wrong",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "outcome": "invalid_parameters"
+        },
+        {
+          "method": "SendMessage",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "outcome": "invalid_parameters"
+        },
+        {
+          "method": "SendMessage",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "outcome": "invalid_parameters"
+        }
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "startup_seconds": 0.34,
+      "mcp_status": "connected",
+      "registered_tools_api": [],
+      "host_manifests": [
+        {
+          "event": "list",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        }
+      ],
+      "discovery_seconds": 0.63,
+      "discovery_traffic": [
+        "card"
+      ],
+      "tool_calls": [
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        }
+      ],
+      "host_attempts": [
+        {
+          "tool": "records_a2a_ask",
+          "arguments": {
+            "text": "missing",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "required_field"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "arguments": {
+            "text": "exact",
+            "message_id": "missing",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "required_field"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "arguments": {
+            "text": "missing",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "required_field"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "arguments": {
+            "text": "wrong",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "tool_error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "tool_error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "tool_error"
+        }
+      ],
+      "native_error": null,
+      "matching_ticket": false,
+      "completed": false,
+      "mcp": [
+        {
+          "event": "list",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        },
+        {
+          "event": "call",
+          "tool": "a2a_ask",
+          "arguments": {
+            "text": "missing",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_ask",
+          "error": "required_field"
+        },
+        {
+          "event": "call",
+          "tool": "a2a_ask",
+          "arguments": {
+            "text": "exact",
+            "message_id": "missing",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_ask",
+          "error": "required_field"
+        },
+        {
+          "event": "call",
+          "tool": "a2a_ask",
+          "arguments": {
+            "text": "missing",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_ask",
+          "error": "required_field"
+        },
+        {
+          "event": "call",
+          "tool": "a2a_ask",
+          "arguments": {
+            "text": "wrong",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_ask",
+          "error": "tool_error"
+        },
+        {
+          "event": "call",
+          "tool": "a2a_ask",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_ask",
+          "error": "tool_error"
+        },
+        {
+          "event": "call",
+          "tool": "a2a_ask",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_ask",
+          "error": "tool_error"
+        }
+      ],
+      "turn_seconds": 38.254,
+      "turn_traffic": [
+        "rejected",
+        "rejected",
+        "rejected"
+      ]
+    },
+    {
+      "block": 2,
+      "assignment": 4,
+      "arm": "A",
+      "provider": [
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            },
+            "records_a2a_status": {
+              "guide": false,
+              "required": [
+                "task_id"
+              ],
+              "schema_sha256": "2bbe36f975aaaebbe7f1fa9d4ef02da304535a56b795faa99425cfcce84c088b",
+              "description_sha256": "3a00ea1114d85f1a33ef00aa88222128e69a33f2a997a332c4599b6233de3aea"
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1"
+            },
+            "records_a2a_status": {
+              "guide": false,
+              "required": [
+                "task_id"
+              ],
+              "schema_sha256": "2bbe36f975aaaebbe7f1fa9d4ef02da304535a56b795faa99425cfcce84c088b",
+              "description_sha256": "3a00ea1114d85f1a33ef00aa88222128e69a33f2a997a332c4599b6233de3aea"
+            }
+          },
+          "other_tools": 0
+        }
+      ],
+      "rpc_attempts": [
+        {
+          "method": "SendMessage",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "outcome": "invalid_parameters"
+        }
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "startup_seconds": 0.335,
+      "mcp_status": "connected",
+      "registered_tools_api": [],
+      "host_manifests": [
+        {
+          "event": "list",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        }
+      ],
+      "discovery_seconds": 0.764,
+      "discovery_traffic": [
+        "card"
+      ],
+      "tool_calls": [
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        }
+      ],
+      "host_attempts": [
+        {
+          "tool": "records_a2a_ask",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "error": "tool_error"
+        }
+      ],
+      "native_error": null,
+      "matching_ticket": false,
+      "completed": false,
+      "mcp": [
+        {
+          "event": "list",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        },
+        {
+          "event": "call",
+          "tool": "a2a_ask",
+          "arguments": {
+            "text": "contains_key",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "result",
+          "tool": "a2a_ask",
+          "error": "tool_error"
+        }
+      ],
+      "turn_seconds": 35.738,
+      "turn_traffic": [
+        "rejected"
+      ]
+    }
+  ]
+}
