@@ -1,5 +1,6 @@
 """Positive control for one warm native Codex → T3 → Codex text round trip."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,7 @@ import time
 import uuid
 
 
-def serve(t3, base, thread, lookup=False):
+def serve_tool(invoke, pattern):
     # Bind the only operation to one owner-selected test thread.
     for line in sys.stdin:
         q = json.loads(line)
@@ -25,14 +26,36 @@ def serve(t3, base, thread, lookup=False):
                                 "inputSchema":{"type":"object","required":["token"],"properties":{"token":{"type":"string"}}}}]}
         elif q["method"] == "tools/call":
             token = q["params"]["arguments"]["token"]
-            if q["params"]["name"] != "native_echo" or not re.fullmatch(r"pilot-[a-f0-9]{12}",token):
+            if q["params"]["name"] != "native_echo" or not re.fullmatch(pattern,token):
                 raise ValueError("invalid test input")
-            out = sp.run([t3,"thread","send","--base-dir",base,"--wait","--json",thread,
-                          ("Return the registered answer for " + token + "." if lookup else "Reply with exactly " + token)],capture_output=True,text=True,timeout=100)
-            result = {"isError":out.returncode!=0,"content":[{"type":"text","text":out.stdout or out.stderr}]}
+            result = invoke(token)
         else:
             result = {}
         print(json.dumps({"jsonrpc":"2.0","id":q["id"],"result":result}),flush=True)
+
+
+def serve(t3, base, thread, lookup=False):
+    def invoke(token):
+        out = sp.run([t3,"thread","send","--base-dir",base,"--wait","--json",thread,
+                      ("Return the registered answer for " + token + "." if lookup else "Reply with exactly " + token)],capture_output=True,text=True,timeout=100)
+        result = {"isError":out.returncode!=0,"content":[{"type":"text","text":out.stdout or out.stderr}]}
+        return result
+    serve_tool(invoke, r"pilot-[a-f0-9]{12}")
+
+
+def claude_lookup(project, session, model, observation):
+    def invoke(token):
+        proc = sp.run(["claude","-p","--resume",session,"--model",model,"--tools","","--strict-mcp-config",
+                       "--permission-mode","dontAsk","--output-format","json",
+                       f"Look up {token} in your registered table for the enrolled origin. Return only the answer."],
+                      cwd=project,stdin=sp.DEVNULL,capture_output=True,text=True,timeout=110)
+        reply = json.loads(proc.stdout) if proc.returncode == 0 else {}
+        ok = reply.get("session_id") == session and reply.get("is_error") is False
+        answer = reply.get("result","").strip() if ok else ""
+        Path(observation).write_text(json.dumps({"session_confirmed":ok,
+            "answer_digest":hashlib.sha256(answer.encode()).hexdigest()}))
+        return {"isError":not ok,"content":[{"type":"text","text":answer if ok else "native lookup failed"}]}
+    serve_tool(invoke,r"[a-f0-9]{16}")
 
 
 def main():
@@ -68,7 +91,9 @@ def main():
 
 
 if __name__=="__main__":
-    if sys.argv[1:2] in (["serve"], ["lookup"]):
+    if sys.argv[1:2] == ["claude-lookup"]:
+        claude_lookup(*sys.argv[2:])
+    elif sys.argv[1:2] in (["serve"], ["lookup"]):
         serve(*sys.argv[2:], lookup=sys.argv[1]=="lookup")
     else:
         main()

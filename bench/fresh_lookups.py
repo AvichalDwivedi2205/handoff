@@ -65,6 +65,7 @@ def episode(args, block, arm):
                     "--codex-thread",
                     origin,
                     "--fresh-recipient",
+                    *(["--enroll-recipient"] if args.enroll_recipient else []),
                     "--t3-base",
                     args.t3_base,
                     "--project",
@@ -83,6 +84,9 @@ def episode(args, block, arm):
             trial = json.loads(output.read_text())["rows"][0]
         # Keep measurement data. Profiles, session IDs, lookup keys and transcripts stay local.
         keep = (
+            "failed_phase",
+            "readiness_verified",
+            "enrollment_s",
             "origin_turns",
             "exact",
             "seconds",
@@ -131,7 +135,10 @@ if __name__ == "__main__":
         help="Retest six fresh same-turn lookups.",
     )
     p.add_argument("--jobs", type=int, choices=range(1, 7), default=1)
+    p.add_argument("--enroll-recipient", action="store_true", help="Verify the scoped receiving CLI in the native session before each same-turn lookup.")
     options = p.parse_args()
+    if options.enroll_recipient and not options.same_turn_only:
+        p.error("--enroll-recipient requires --same-turn-only")
     for key in ("project", "t3_base", "t3_cli", "output"):
         setattr(options, key, getattr(options, key).resolve())
     options.binary = options.binary.resolve()
@@ -144,6 +151,7 @@ if __name__ == "__main__":
         "design": "six fresh same-turn lookups"
         if options.same_turn_only
         else "six counterbalanced blocks, a fresh origin and destination per assignment",
+        "recipient_enrollment": options.enroll_recipient,
         "deadline_s": 120,
         "same_turn_wait_s": 45,
         "jobs": options.jobs,

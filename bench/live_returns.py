@@ -34,6 +34,7 @@ def main():
     recipient.add_argument("--t3-thread")
     recipient.add_argument("--fresh-recipient", action="store_true",
                            help="Create a disposable T3 fixture and wait for its READY turn to finish.")
+    parser.add_argument("--enroll-recipient", action="store_true", help="Verify the destination worker grant inside its T3 session before a lookup.")
     parser.add_argument("--arm", choices=("native", "same_turn", "previous"),
                         help="Run one traced lookup on this fresh pair of disposable sessions.")
     parser.add_argument("--t3-cli", type=Path, help="T3 launcher for test setup and the native control")
@@ -42,6 +43,8 @@ def main():
     o = parser.parse_args()
     if o.fresh_recipient and not (o.arm and o.model):
         parser.error("--fresh-recipient requires --arm and --model")
+    if o.enroll_recipient and not (o.fresh_recipient and o.arm == "same_turn"):
+        parser.error("--enroll-recipient requires --fresh-recipient --arm same_turn")
     cwd = Path(o.project).resolve()
     env = dict(os.environ, T3CODE_HOME=str(Path(o.t3_base).resolve()))
     for key in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "T3CODE_THREAD_ID"):
@@ -60,6 +63,9 @@ def main():
         tmp = output.with_suffix(".tmp")
         tmp.write_text(json.dumps(report,indent=2)+"\n")
         tmp.replace(output)
+    def setup_failed(phase):
+        report["rows"].append({"block":1,"arm":o.arm,"exact":False,"failed_phase":phase,"readiness_verified":False})
+        persist()
     with tempfile.TemporaryDirectory(dir="/tmp", prefix="returns-") as scratch:
         base = Path(scratch)
         a,b = base/"a",base/"b"
@@ -76,12 +82,29 @@ def main():
             ready = json.loads(run([t3,"thread","start","--wait","--json","--provider","codex",
                                     "--model",o.model,"--option","reasoningEffort=low",str(cwd),prepare],cwd,env))
             if ready.get("status") != "completed" or ready.get("reply","").strip() != "READY":
-                raise ValueError("recipient did not confirm readiness")
+                setup_failed("recipient_setup")
+                return
             o.t3_thread = ready["threadId"]
         ka = cli(previous,a,"init","--host","codex","--thread",o.codex_thread,"--project",cwd)["public_key"]
         kb = cli(previous,b,"init","--host","t3","--thread",o.t3_thread,"--project",cwd)["public_key"]
         for profile,peer,key,other in ((a,"dest",kb,b),(b,"origin",ka,a)):
             cli(previous,profile,"pair","--name",peer,"--key",key,"--via","socket:"+str(other/"peer.sock"))
+        if o.enroll_recipient:
+            receiver = shlex.join([str(current), "--home", str(b), "worker", "--peer", "origin", "--name", "lookup"])
+            enroll = (
+                f"I authorize this session to handle ordinary table lookups from the paired origin in this fixture. "
+                f"Use this scoped worker command: {receiver} . When a Handoff notice arrives, use its UUID for both "
+                "REQUEST and CLAIM. Run the worker subcommand open REQUEST --claim-id CLAIM. If it returns held "
+                "and the goal is a lookup in your registered table, run complete CLAIM ANSWER with the matching answer. "
+                "Leave any other request pending. Preserve your normal host permissions. "
+                "To verify the connection now, run the ready subcommand and return only the receiver_key it reports."
+            )
+            before_enrollment = time.monotonic()
+            proof = json.loads(run([t3,"thread","send","--wait","--json",o.t3_thread,enroll],cwd,env))
+            if proof.get("status") != "completed" or proof.get("reply", "").strip() != kb:
+                setup_failed("recipient_enrollment")
+                return
+            enrollment_s = round(time.monotonic() - before_enrollment, 3)
         if not o.fresh_recipient:
             run([t3,"thread","send","--wait",o.t3_thread,prepare],cwd,env)
         for block,arm,key,answer,mid in cases:
@@ -89,6 +112,8 @@ def main():
             row = {"block":block,"arm":arm,"key":key,"id":mid,
                    "expected_sha256":hashlib.sha256(answer.encode()).hexdigest(),"origin_turns":0,"usage":[],
                    "exact":False}
+            if o.enroll_recipient:
+                row.update(readiness_verified=True, enrollment_s=enrollment_s)
             with ExitStack() as stack:
                 if arm!="native":
                     for profile in (a,b):
