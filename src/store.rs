@@ -594,7 +594,7 @@ impl Store {
         let result:Option<String>=self.db.query_row("SELECT i.body FROM returns t JOIN incoming i ON t.peer=i.peer AND t.reply=i.id WHERE t.request=?",[id],|r|r.get(0)).optional()?;
         let result: Option<Value> = result.map(|s| serde_json::from_str(&s)).transpose()?;
         Ok(
-            json!({"id":id,"peer":peer,"custody":state,"expired":issued+TTL<now(),"result_at_origin_connector":result,"native_visibility":"unobserved"}),
+            json!({"id":id,"peer":peer,"custody":state,"expired":crate::wire::expired(issued),"result_at_origin_connector":result,"native_visibility":"unobserved"}),
         )
     }
 }

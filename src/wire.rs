@@ -21,6 +21,9 @@ pub fn now() -> i64 {
         .expect("system clock")
         .as_secs() as i64
 }
+pub fn expired(issued: i64) -> bool {
+    issued < now() - TTL
+}
 pub fn hash(b: &[u8]) -> String {
     hex::encode(Sha256::digest(b))
 }

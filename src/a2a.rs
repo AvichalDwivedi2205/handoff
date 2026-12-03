@@ -381,6 +381,17 @@ fn task_history(
     Ok(result)
 }
 
+struct StoredTurn {
+    context: String,
+    failed: bool,
+    latest: String,
+    response_id: Option<String>,
+    recorded_at: Option<String>,
+    custody: String,
+    issued: i64,
+    reply: Option<String>,
+}
+
 // Caller holds a SQLite transaction so scope, current turn and its result agree.
 fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapshot> {
     // Scope the root first. Submitted times are the origin's durable outbox times.
@@ -388,7 +399,7 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
     // or pinned the failure. Pre-upgrade returns may have no such observation.
     let mut lookup = st.db.prepare_cached(
         "WITH scoped AS MATERIALIZED (
-            SELECT a.context,a.failed,COALESCE(
+            SELECT a.context,a.failed,o.peer,COALESCE(
                 (SELECT turn FROM a2a_turns WHERE root=a.id ORDER BY rowid DESC LIMIT 1),a.id
             ) AS latest
             FROM a2a_tasks a JOIN outgoing o ON o.id=a.id JOIN peers p ON p.pk=o.peer AND p.enabled=1
@@ -396,27 +407,32 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
          )
          SELECT s.context,s.failed,s.latest,r.reply,
                 CASE WHEN r.reply IS NULL AND NOT(s.failed AND o.id=s.latest)
-                     THEN strftime('%Y-%m-%dT%H:%M:%SZ',o.issued,'unixepoch') ELSE c.recorded_at END
-         FROM scoped s JOIN outgoing o ON o.id=COALESCE(?3,s.latest)
+                     THEN strftime('%Y-%m-%dT%H:%M:%SZ',o.issued,'unixepoch') ELSE c.recorded_at END,
+                o.state,o.issued,i.body
+         FROM scoped s JOIN outgoing o ON o.id=COALESCE(?3,s.latest) AND o.peer=s.peer
          LEFT JOIN returns r ON r.request=o.id AND r.peer=o.peer
+         LEFT JOIN incoming i ON i.id=r.reply AND i.peer=r.peer
          LEFT JOIN a2a_status_times c ON c.failure=(s.failed AND o.id=s.latest)
               AND c.subject=CASE WHEN s.failed AND o.id=s.latest THEN ?2 ELSE o.id END"
     ).map_err(|_| INTERNAL)?;
-    let (context, failed, latest, response_id, recorded_at) = lookup
+    let stored = lookup
         .query_row(params![scope, id, turn], |r| {
-            Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, bool>(1)?,
-                r.get::<_, String>(2)?,
-                r.get::<_, Option<String>>(3)?,
-                r.get::<_, Option<String>>(4)?,
-            ))
+            Ok(StoredTurn {
+                context: r.get(0)?,
+                failed: r.get(1)?,
+                latest: r.get(2)?,
+                response_id: r.get(3)?,
+                recorded_at: r.get(4)?,
+                custody: r.get(5)?,
+                issued: r.get(6)?,
+                reply: r.get(7)?,
+            })
         })
         .optional()
         .map_err(|_| INTERNAL)?
         .ok_or(MISSING)?;
-    let current = turn.unwrap_or(&latest);
-    let is_latest = current == latest;
+    let current = turn.unwrap_or(&stored.latest);
+    let is_latest = current == stored.latest;
     if !is_latest {
         // A continuation can commit before a subscriber wakes. The previous
         // turn's reply is immutable and still belongs to that stream.
@@ -432,13 +448,18 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
             return Err(MISSING);
         }
     }
-    let status = st.status(current).map_err(|_| INTERNAL)?;
-    let reply = &status["result_at_origin_connector"];
+    let reply: Value = stored
+        .reply
+        .as_deref()
+        .map(serde_json::from_str)
+        .transpose()
+        .map_err(|_| INTERNAL)?
+        .unwrap_or(Value::Null);
     let needs_expiry_pin = is_latest
-        && !failed
-        && status["expired"] == true
+        && !stored.failed
+        && wire::expired(stored.issued)
         && (reply.is_null() || reply["state"] == "input_required");
-    let state = if (is_latest && failed) || needs_expiry_pin {
+    let state = if (is_latest && stored.failed) || needs_expiry_pin {
         "TASK_STATE_FAILED"
     } else if reply["kind"] == "turn_status" && reply["state"] == "input_required" {
         "TASK_STATE_INPUT_REQUIRED"
@@ -450,8 +471,8 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
         // A custody receipt says nothing about whether a human or agent has started work.
         "TASK_STATE_SUBMITTED"
     };
-    let mut task = json!({"id":id,"contextId":context,"status":{"state":state},"metadata":{"handoffCustody":status["custody"]}});
-    if let Some(timestamp) = recorded_at.filter(|_| !needs_expiry_pin) {
+    let mut task = json!({"id":id,"contextId":stored.context,"status":{"state":state},"metadata":{"handoffCustody":stored.custody}});
+    if let Some(timestamp) = stored.recorded_at.filter(|_| !needs_expiry_pin) {
         task["status"]["timestamp"] = timestamp.into();
     }
     if state == "TASK_STATE_COMPLETED" {
@@ -459,8 +480,8 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
             json!([{"artifactId":id,"name":"Reply","parts":[{"text":reply["answer"]}]}]);
     }
     if matches!(state, "TASK_STATE_INPUT_REQUIRED" | "TASK_STATE_CANCELED") {
-        let response_id = response_id.ok_or(INTERNAL)?;
-        task["status"]["message"] = json!({"messageId":response_id,"taskId":id,"contextId":context,
+        let response_id = stored.response_id.ok_or(INTERNAL)?;
+        task["status"]["message"] = json!({"messageId":response_id,"taskId":id,"contextId":stored.context,
             "role":"ROLE_AGENT","parts":[{"text":reply["text"]}]});
     }
     Ok(TaskSnapshot {
