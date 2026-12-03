@@ -7,6 +7,7 @@ on:
       - 'tests/confirmed_choices.py'
       - 'tests/remote_picker.py'
       - 'tests/remote_stream.py'
+      - 'tests/remote_stream_send.py'
       - 'tests/remote_wait.py'
       - 'tests/interop.py'
       - 'tests/a2a_agent.mjs'
@@ -18,6 +19,7 @@ on:
       - 'tests/confirmed_choices.py'
       - 'tests/remote_picker.py'
       - 'tests/remote_stream.py'
+      - 'tests/remote_stream_send.py'
       - 'tests/remote_wait.py'
       - 'tests/interop.py'
       - 'tests/a2a_agent.mjs'
@@ -55,6 +57,7 @@ jobs:
       - name: Verify streaming and polling over both A2A bindings
         run: |
           uv run --python 3.12 --script tests/remote_stream.py
+          uv run --python 3.12 --script tests/remote_stream_send.py
           uv run --python 3.12 --script tests/remote_wait.py
       - name: Exercise confirmed choices, rejected actions, and retries
         run: uv run --python 3.12 --script tests/confirmed_choices.py

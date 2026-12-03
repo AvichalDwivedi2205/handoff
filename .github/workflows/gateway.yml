@@ -8,6 +8,8 @@ on:
       - 'tests/a2a_client.mjs'
       - 'tests/a2a_streams.py'
       - 'tests/a2a_turns.py'
+      - 'tests/remote_stream_turns.py'
+      - 'adapters/remote_mcp.py'
       - '.github/workflows/gateway.yml'
   push:
     branches: [main]
@@ -17,6 +19,8 @@ on:
       - 'tests/a2a_client.mjs'
       - 'tests/a2a_streams.py'
       - 'tests/a2a_turns.py'
+      - 'tests/remote_stream_turns.py'
+      - 'adapters/remote_mcp.py'
       - '.github/workflows/gateway.yml'
 
 permissions:
@@ -51,3 +55,5 @@ jobs:
           npm install --prefix sdk-fixture --ignore-scripts --no-audit --no-fund @a2a-js/sdk@1.3.0
           python tests/a2a_turns.py --bin target/debug/handoff
           python tests/a2a_streams.py --bin target/debug/handoff --node-dir sdk-fixture
+          python -m pip install uv==0.13.5
+          uv run --python 3.12 --script tests/remote_stream_turns.py --binary target/debug/handoff
