@@ -102,7 +102,11 @@ For a role that needs fresh owner input on every paused task, register this conn
   "mcpServers": {
     "confirmed_choices": {
       "command": "uv",
-      "args": ["run", "--script", "/absolute/path/to/handoff/adapters/confirmed_choices.py"],
+      "args": [
+        "tool", "run", "--from",
+        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@0349169254e800c409a42df4c1c00d7d9f36504f#subdirectory=adapters",
+        "handoff-confirmed-choices"
+      ],
       "env": {
         "HANDOFF_AGENT_URL": "http://127.0.0.1:8731",
         "HANDOFF_CHOICES_JSON": "[\"amber\",\"teal\"]"
@@ -112,9 +116,9 @@ For a role that needs fresh owner input on every paused task, register this conn
 }
 ~~~
 
-Supply `HANDOFF_A2A_TOKEN` through the host's secret configuration when required. The script imports the sibling `remote_mcp.py` and `remote_picker.py` from the same checkout. The model supplies the task and context. A trusted host with MCP form support displays the exact remote question and supplies the choice through its form callback. Acceptance sends one question-bound answer. Declining, canceling, an unsupported host or a stale form leaves the decision unsubmitted. After a question changes, open a fresh form and ask the owner again.
+Supply `HANDOFF_A2A_TOKEN` through the host's secret configuration when required. The first launch uses uv and Git to fetch this public commit and its Python dependencies. The package includes the three connector modules. A local checkout can also launch `uv run --script adapters/confirmed_choices.py` from its repository root. The model supplies the task and context. A trusted host with MCP form support displays the exact remote question and supplies the choice through its form callback. Acceptance sends one question-bound answer. Declining, canceling, an unsupported host or a stale form leaves the decision unsubmitted. After a question changes, open a fresh form and ask the owner again.
 
-Each form has a ten-minute lifetime and one stable outgoing message ID. A repeated, identical host response can retry an ambiguous send with that ID while the question remains open. If the task has already advanced, `action: check_task` reports its observed state. After a connector restart, read the original task and open a fresh form if it still needs input. This boundary applies to writes through this connector and its trusted host handler. Other processes, model-accessible HTTP credentials, a general-purpose decision writer and tools that can operate the host directly confer their own access. The host chooses how it identifies a person or handles scripted responses. [Connector](confirmed_choices.py) · [Stdio, retry and state-change checks](../tests/confirmed_choices.py)
+Each form has a ten-minute lifetime and one stable outgoing message ID. A repeated, identical host response can retry an ambiguous send with that ID while the question remains open. If the task has already advanced, `action: check_task` reports its observed state. After a connector restart, read the original task and open a fresh form if it still needs input. This boundary applies to writes through this connector and its trusted host handler. Other processes, model-accessible HTTP credentials, a general-purpose decision writer and tools that can operate the host directly confer their own access. The host chooses how it identifies a person or handles scripted responses. [Connector](confirmed_choices.py) · [Pinned installation check](../bench/a2a/confirmed-install.md) · [Stdio, retry and state-change checks](../tests/confirmed_choices.py)
 
 ### Cursor CLI project permissions
 
