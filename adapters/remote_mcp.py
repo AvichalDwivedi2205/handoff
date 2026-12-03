@@ -120,9 +120,9 @@ async def wait_for_task(client, task, seconds):
                     ):
                         continue
                     raise
-                if updated.id != task_id:
+                if updated.id != task_id or updated.context_id != task.context_id:
                     raise ValueError(
-                        "Agent returned a different task ID during the wait"
+                        "Agent changed the task or context during the wait"
                     )
                 task = updated
     except TimeoutError:
@@ -132,18 +132,40 @@ async def wait_for_task(client, task, seconds):
 
 @server.tool()
 async def a2a_ask(
-    text: str, message_id: str, ctx: Context, wait_seconds: WaitSeconds = 0
+    text: str,
+    message_id: str,
+    ctx: Context,
+    wait_seconds: WaitSeconds = 0,
+    task_id: str | None = None,
+    context_id: str | None = None,
 ) -> dict:
-    """Send one text request. Use a fresh message ID per logical request. Optionally wait up to 45 seconds after task acceptance for an answer or a request for input. A pending task can be checked by ID."""
+    """Send a user message. To answer a task's question, supply its task_id, its returned context_id if available, and a fresh message_id for the answer. Reuse the message ID only for the same message. Optionally wait up to 45 seconds after acceptance."""
     if not text.strip() or not message_id.strip():
         raise ValueError("Both text and message_id are required")
-    request = SendMessageRequest(
-        message=Message(
-            message_id=message_id, role=Role.ROLE_USER, parts=[Part(text=text)]
-        )
-    )
+    msg = Message(message_id=message_id, role=Role.ROLE_USER, parts=[Part(text=text)])
+    for name, value in (("task_id", task_id), ("context_id", context_id)):
+        if value is not None:
+            if not value.strip():
+                raise ValueError(f"{name} must be a nonempty identifier when supplied")
+            setattr(msg, name, value)
+    request = SendMessageRequest(message=msg)
     client = await ctx.request_context.lifespan_context()
     async for event in client.send_message(request):
+        if event.HasField("task"):
+            returned_id, returned_context = event.task.id, event.task.context_id
+        elif event.HasField("message"):
+            returned_id, returned_context = (
+                event.message.task_id,
+                event.message.context_id,
+            )
+        else:
+            raise RuntimeError("Agent returned no task or message")
+        if (task_id is not None and returned_id != task_id) or (
+            context_id is not None and returned_context != context_id
+        ):
+            raise ValueError(
+                "Agent returned a different task or context for this message"
+            )
         if wait_seconds and event.HasField("task"):
             task = await wait_for_task(client, event.task, wait_seconds)
             return {"task": MessageToDict(task)}
