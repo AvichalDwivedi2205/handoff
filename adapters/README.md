@@ -1,0 +1,166 @@
+# Connect a runtime to Handoff
+
+Use the Rust service on the computer that owns the project, keys and durable mailbox. Install from this checkout with `cargo install --locked --path .`. An operator who uses SSH deliveries should also install the binary in the SSH route’s expected location. [Pairing and SSH setup](../README.md#connect-existing-sessions)
+
+## Use an A2A client with a Handoff workspace
+
+Pair a source profile with one destination. Start `handoff --home "$PROFILE" serve` in one terminal. In a second terminal on that machine, start the A2A gateway. Retain the generated bearer token in the owner’s secret store and reuse it across restarts.
+
+~~~sh
+export HANDOFF_A2A_TOKEN="$(openssl rand -hex 32)"
+handoff --home "$PROFILE" a2a --peer teammate --listen 127.0.0.1:8731
+~~~
+
+An A2A client discovers the card at `http://127.0.0.1:8731/.well-known/agent-card.json`. Its JSON-RPC endpoint is `/a2a`. Send `Authorization: Bearer <token>` and `A2A-Version: 1.0` with RPC calls. For another computer, forward the same port with `ssh -N -L 8731:127.0.0.1:8731 workspace-host`. An HTTPS reverse proxy can serve both paths. In that deployment, set the gateway’s `--public-url` to its external HTTPS RPC URL, including its path.
+
+The gateway accepts one text part of up to 16,384 UTF-8 bytes. `SendMessage` commits the task and mapping from message ID to task ID in one SQLite transaction. Set `configuration.returnImmediately` to true for offline work. A blocking request waits up to 45 seconds. Its timeout response carries the durable task ID. Reuse the original message ID and unchanged message after a disconnect. A reply supplies an A2A text artifact. A delivery receipt alone leaves the task submitted. The client can retrieve it with `GetTask`.
+
+One gateway credential grants access to tasks created with that credential for that paired destination. Give separate callers who need isolation separate credentials and gateway instances. Rotating the token creates a new task namespace. Retain the original credential when continuity is required. The card is public and carries no workspace path or token. The A2A edge terminates HTTP authentication and can read task text. Handoff’s encrypted peer envelopes start at the local profile.
+
+The gateway implements discovery, single-turn text submission and retrieval. Unsupported operations include listing, streaming, push and cancellation. The local CLI and seven-tool MCP server also handle artifacts and revision-bound checks. Full A2A protocol conformance has yet to be tested. [Protocol and wire model](https://github.com/a2aproject/A2A/releases/tag/v1.0.1)
+
+## Connect an MCP host to any supported A2A endpoint
+
+Register the following command with an MCP client that can launch a stdio process. Replace the local script path and discovery base URL. Use the host’s secret injection facility for a bearer-protected endpoint. The SDK dependencies are pinned in the script and uv installs them on first use.
+
+~~~json
+{
+  "mcpServers": {
+    "handoff": {
+      "command": "uv",
+      "args": ["run", "--script", "/absolute/path/to/adapters/remote_mcp.py"],
+      "env": {
+        "HANDOFF_AGENT_URL": "http://127.0.0.1:8731",
+        "HANDOFF_A2A_TOKEN": "<gateway credential>"
+      }
+    }
+  }
+}
+~~~
+
+On Windows use the script’s local Windows path in the client configuration. The portable bridge needs Python 3.11 or later and network access to the configured endpoint. The same configuration shape works with a third-party JSON-RPC or HTTP+JSON service that provides a compatible Agent Card. An unauthenticated service can omit the token. The bridge restricts discovery and credentials to the configured HTTPS origin or an HTTP loopback tunnel. Every new bridge process discovers the agent on its first call.
+
+The two tools are `a2a_ask(text, message_id)` and `a2a_status(task_id)`. An external agent can return either a direct message or a task to poll. Store the message ID before sending, and keep the task ID when one is returned. Retry semantics for third-party agents depend on that service.
+
+## Receive work from another computer
+
+On the receiver, use a paired profile and choose the peer whose ordinary text requests this worker may handle. The following command starts an MCP server on stdin and stdout. A local MCP host can launch it directly.
+
+~~~sh
+handoff --home "$PROFILE" worker --peer source --name reviewer-1 --lease-seconds 120
+~~~
+
+For remote access, give each worker its own SSH key. On the receiver, bind that key to the same command with absolute paths in the profile owner’s `~/.ssh/authorized_keys`. Replace the paths and the public key below. Configure the client’s SSH alias `handoff-reviewer` to use that worker key and the receiver’s verified host key. [OpenSSH authorized key options](https://man.openbsd.org/sshd.8#AUTHORIZED_KEYS_FILE_FORMAT)
+
+~~~text
+restrict,command="/opt/handoff/bin/handoff --home /srv/handoff/review worker --peer source --name reviewer-1 --lease-seconds 120" ssh-ed25519 AAAA... reviewer-1
+~~~
+
+Give the remote harness this MCP entry. Its only local dependency for this connection is OpenSSH. A separate credential lets a user run multiple named workers against the same paired inbox.
+
+~~~json
+{"mcpServers":{"review":{"command":"ssh","args":["-T","-o","BatchMode=yes","-o","IdentitiesOnly=yes","-o","ControlPath=none","-o","StrictHostKeyChecking=yes","handoff-reviewer"]}}}
+~~~
+
+| Worker tool | Behavior |
+| --- | --- |
+| `handoff_claim(claim_id, wait_seconds?)` | Pass a fresh UUID per logical claim. Returns the oldest eligible text request, its request ID and the server’s lease expiry in Unix milliseconds. A wait of up to 45 seconds returns `empty` if no work arrives. Retry the same UUID after a disconnect to recover an existing assignment. |
+| `handoff_renew(claim_id)` | Extends a live lease by the owner-configured duration, up to the request’s expiry. Check the returned state before continuing. |
+| `handoff_release(claim_id)` | Makes an unfinished request immediately available to another worker. The released ID remains spent. |
+| `handoff_complete(claim_id, answer, claim_next?)` | Commits one answer and returns its durable reply ID. Repeat the same ID and answer if the acknowledgement is lost. A changed answer or an expired, released or superseded claim is refused. |
+| `handoff_exchange(completions, capacity)` | Commits 1–4 ready answers and reserves up to 0–4 new tasks in one SQLite transaction. Returns ordered arrays named `completed` and `next`. Available from 0.8. |
+
+A worker that is ready for another task can pass `"claim_next": true` on completion. Handoff commits the answer and reserves at most one eligible task in the same SQLite transaction. The response includes `next`. If its state is `held`, process its message using its returned claim ID. If it is `empty`, call `handoff_claim` with a fresh UUID and the desired wait. The completion call returns immediately when the queue is empty.
+
+After a lost response, repeat the original completion with the same answer and flag. The returned successor keeps its identity and reports its current lease state. An empty successor stays empty on replay, even when new work arrives. Only a live `held` lease permits work. On mixed versions, inspect the `handoff_complete` input schema from `tools/list` and use separate claims when the receiver omits `claim_next`.
+
+### Receive several tasks in one turn
+
+Check for `handoff_exchange` in `tools/list`. Begin with an ordinary `handoff_claim`. Once an answer is ready, pass its actual claim ID and the number of additional tasks the worker has room to accept. For example, a worker with three free slots can send these arguments.
+
+~~~json
+{
+  "completions": [
+    {"claim_id": "34ffbdef-8cd4-4ed7-8c29-103bf4529c06", "answer": "The build passed."}
+  ],
+  "capacity": 3
+}
+~~~
+
+Each entry in `completed` carries the original claim ID and the durable reply ID. Process each `held` entry in `next` with its own claim ID. The receiver returns available tasks immediately. A short or empty array is valid. Use capacity zero to submit the final answers and stop, or use a fresh ordinary claim with a wait when idle.
+
+To recover from a connection loss, save the ordered completions and capacity before sending. Reconnect under the same active worker identity and repeat those exact arguments. You get the same reply IDs and successor IDs in the same order, including an originally empty result. Check each successor’s current state before resuming work. If a first attempt contains a stale claim, the whole transaction rolls back. Inspect the claims with `handoff_claim` using each original ID, then submit the answers for the claims you still hold.
+
+The server accepts individually ready answers, so a worker can flush a fast answer while a slow task is still running. Choose capacity from the free slots and time left on the leases. Renew held tasks as needed. The four-task limit applies to one call. [Latency and mixed-duration measurements](../bench/a2a/batch-evaluation.md)
+
+### Return short answers while another task is running
+
+Python 3.11+ hosts can use the [ready worker](ready_worker.py) with an initialized MCP session connected to a Handoff worker over stdio or SSH. Check that the receiver advertises `handoff_exchange`. Add this checkout to the Python import path or copy the module into your adapter. Pass an asynchronous function that accepts a held assignment and returns answer text.
+
+~~~python
+from uuid import uuid4
+from adapters.ready_worker import work_once
+
+async def handle(assignment):
+    return await harness.answer(
+        assignment["message"]["goal"], request_id=assignment["request_id"]
+    )
+
+async def receive(session):
+    return await work_once(session, handle, claim_id=str(uuid4()), slots=4, wait_seconds=10)
+~~~
+
+Here `harness.answer` is your runtime’s own task handler. `work_once` waits for the initial task, then sends finished answers and requests replacements as slots open. It returns a count when the assignments run out. Call it again with a fresh claim ID to wait for more work. Use an actual slot budget your harness can run concurrently. Blocking code needs its own execution context. A lone slow first claim still occupies the worker until the first exchange.
+
+If the initial claim loses its response, reuse its claim ID. If an exchange fails, `ExchangeFailed.arguments` contains the exact ordered answers and capacity. Inspect the cause, then replay an uncertain exchange on a new session under the same worker identity. Pass the returned `next` array to `drain_ready(assignments, handle, exchange, slots=...)` to resume its live assignments. The `exchange` callback accepts the completions and capacity and returns the decoded tool result. A worker that must survive process death can persist the manifest **before** sending it in this callback. The convenience helper keeps its manifest in memory. On failure it cancels local handlers and the server can reassign their work after lease expiry. Use the request ID to deduplicate external effects, and renew leases for handlers that can outlive them. [Measured scheduling tradeoffs](../bench/a2a/ready-evaluation.md)
+
+A claim that returned `empty` can be retried with the same ID for new work. A claim ID that has held a request always refers to that request for the same peer and worker. The queue includes requests older than the 100 entries visible in the ordinary inbox. Attachments and private fixture checks stay with the profile’s existing tools. Trusted operators can still answer requests locally.
+
+The receiver’s ordinary delivery service sends committed replies. With a return-only pairing, the origin can call `collect` or run `serve --collect-from PEER`. Workers can lose a connection, reconnect elsewhere under the same credential and recover their assignment. Lease expiry can cause two workers to perform external work. Use the stable request ID as the idempotency key for external side effects.
+
+Disable a specific worker to release its active claims and invalidate its live sessions. Other workers can take over immediately. Re-enabling the name permits a fresh connection. Remove a retired worker’s SSH key before reusing the name with a different credential.
+
+~~~sh
+handoff --home "$PROFILE" worker-access --peer source --name reviewer-1 disable
+handoff --home "$PROFILE" worker-access --peer source --name reviewer-1 enable
+~~~
+
+## Let a custom host receive work
+
+Initialize a profile with a stable host label, for example `--host build-runner --thread review-42`. Pair it normally. The host can poll `inbox`, open a request with `read` and reply with `reply` through the CLI or the corresponding MCP tools. A host can set `HANDOFF_SESSION_ID` in the local MCP process environment to check its runtime session ID against the profile binding.
+
+To wake an idle session, set `HANDOFF_WAKE_ADAPTER` to the absolute path of an owner-selected executable in the receiving service’s environment, then start `serve --notify-incoming`. The process receives one JSON line on stdin.
+
+~~~json
+{"version":1,"kind":"request","host":"build-runner","session":"review-42","peer":"teammate","message_id":"<uuid>","request_id":null}
+~~~
+
+For a reply, `kind` is `reply` and `request_id` identifies the original outgoing request. Route the event to the bound session and read the content through the local profile. The callback has ten seconds to acknowledge submission. A nonzero exit or timeout leaves an uncertain dispatch record, and a successful exit establishes only adapter submission. Checking the returned content in the user’s session requires a separate observation. A polling host can leave notifications off.
+
+## Reproduce the checks
+
+~~~sh
+cargo build --locked
+sdk_dir="$(mktemp -d)"
+npm install --prefix "$sdk_dir" @a2a-js/sdk@1.3.0 express@5.3.0
+uv run --script tests/interop.py --node-dir "$sdk_dir"
+~~~
+
+To test just the portable client on a machine without a Unix profile service, use `uv run --script tests/interop.py --client-only --node-dir SDK_DIRECTORY`. This starts an independent JavaScript agent and exercises the bridge through an MCP client. On Windows, set SDK_DIRECTORY to the local directory in which you installed the two npm packages.
+
+Add `--offline-timeout` to test recovery from the blocking request deadline. Add `--claude` to exercise a live, authenticated Claude Code session with synthetic input. Add `--ssh-host ALIAS --ssh-config PATH` for a Python 3 client on a separate machine that allows SSH port forwarding. The suite makes fresh profiles and checks the exact answer held at the receiver. It also tests a separate JavaScript SDK agent that uses HTTP+JSON and returns a direct message. [Compatibility suite](../tests/interop.py)
+
+
+The receiver test drives eight independent MCP processes, exercises reconnects and worker takeover, then checks every answer at the sender. The larger run stops the sender listener until all workers finish. [Recorded run](../bench/workers-0.4.0.txt)
+
+~~~sh
+cargo build --release --locked
+uv run --script tests/workers.py --bin target/release/handoff
+uv run --script tests/workers.py --bin target/release/handoff --workers 16 --size 1024 --offline-return
+~~~
+
+For the cross-computer test, use a dedicated paired test origin, an empty receiver queue and an SSH alias configured for the worker command above. The origin needs a socket or SSH route that supports reply collection. The optional Claude Code turn uses a random test ticket.
+
+~~~sh
+uv run --script tests/ssh_worker.py --origin "$ORIGIN_PROFILE" --peer review --worker-host handoff-reviewer --ssh-config "$SSH_CONFIG" --claude
+~~~
