@@ -7,7 +7,7 @@ import { Kysely, SqliteDialect } from "kysely";
 import { AgentCard, Task } from "@a2a-js/sdk";
 import { AgentEvent, DefaultRequestHandler, InMemoryTaskStore } from "@a2a-js/sdk/server";
 import { DatabaseTaskStore } from "@a2a-js/sdk/server/database";
-import { jsonRpcHandler, UserBuilder } from "@a2a-js/sdk/server/express";
+import { agentCardHandler, jsonRpcHandler, UserBuilder } from "@a2a-js/sdk/server/express";
 
 const [file, mode] = process.argv.slice(2);
 let external;
@@ -19,7 +19,9 @@ if (file) {
   store = new DatabaseTaskStore(new Kysely({dialect: new SqliteDialect({database: db})}));
   if (mode === "leased") {
     const {leasedExecutor} = await import("./sdk_jobs.mjs");
-    external = await leasedExecutor(db, store, process.env.DIGEST_BENCH_GATE ? 2000 : 30000);
+    const leaseMs = Number(process.env.BENCH_WORKER_LEASE_MS ?? (process.env.DIGEST_BENCH_GATE ? 2000 : 30000));
+    if (!Number.isSafeInteger(leaseMs) || leaseMs < 1) throw Error("Invalid benchmark lease duration");
+    external = await leasedExecutor(db, store, leaseMs);
   }
 } else {
   store = new InMemoryTaskStore();
@@ -60,6 +62,7 @@ const server = app.listen(0, "127.0.0.1", () => {
     }
   };
   const requestHandler = new DefaultRequestHandler(card, store, external ?? executor);
+  app.use("/.well-known/agent-card.json", agentCardHandler({agentCardProvider: requestHandler}));
   app.use("/a2a", jsonRpcHandler({requestHandler, userBuilder: UserBuilder.noAuthentication}));
   console.log(url);
 });

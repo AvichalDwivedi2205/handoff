@@ -105,15 +105,25 @@ def run(root, action, jobs):
             "--project",
             origin.get("project", str(root)),
         )["public_key"]
-    if action == "await_request":
+    if action in ("await_request", "await_goal"):
         deadline = time.monotonic() + 30
         profile = (root / "profile/state.db").as_uri() + "?mode=ro"
         with closing(sqlite3.connect(profile, uri=True)) as db:
             while time.monotonic() < deadline:
-                if db.execute(
-                    "SELECT 1 FROM incoming WHERE id=?", (jobs["id"],)
-                ).fetchone():
-                    return
+                if action == "await_request":
+                    match = db.execute(
+                        "SELECT id FROM incoming WHERE id=?", (jobs["id"],)
+                    )
+                else:
+                    match = db.execute(
+                        "SELECT id FROM incoming WHERE json_extract(body,'$.goal')=?",
+                        (jobs["goal"],),
+                    )
+                ids = match.fetchall()
+                if len(ids) == 1:
+                    return ids[0][0]
+                if len(ids) > 1:
+                    raise RuntimeError("multiple requests matched one assignment")
                 time.sleep(0.05)
         raise TimeoutError("request did not arrive")
     if action == "send":
