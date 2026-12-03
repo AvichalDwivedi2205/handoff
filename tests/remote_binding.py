@@ -15,13 +15,14 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from mcp import Client, StdioServerParameters
+from mcp.server.mcpserver.exceptions import ToolError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "adapters"))
 from remote_mcp import QUESTION_BINDING, a2a_ask, remote
 
 
 class BindingTest(unittest.IsolatedAsyncioTestCase):
-    async def exercise(self, mode, error_message=None):
+    async def exercise(self, mode, error_message=None, *, via_stdio=False):
         methods = []
 
         class Endpoint(BaseHTTPRequestHandler):
@@ -78,7 +79,10 @@ class BindingTest(unittest.IsolatedAsyncioTestCase):
                 result = task if req["method"] == "GetTask" else {"task": task}
                 self.emit(
                     {"id": req["id"], "jsonrpc": "2.0", "result": result},
-                    echo=mode != "unacknowledged",
+                    echo=mode != "unacknowledged"
+                    and not (
+                        mode == "lost_send_echo" and req["method"] == "SendMessage"
+                    ),
                 )
 
         with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as service:
@@ -88,7 +92,7 @@ class BindingTest(unittest.IsolatedAsyncioTestCase):
             )
             thread.start()
             try:
-                if error_message:
+                if via_stdio or error_message:
                     server = StdioServerParameters(
                         command=sys.executable,
                         args=[
@@ -111,9 +115,10 @@ class BindingTest(unittest.IsolatedAsyncioTestCase):
                             },
                         )
                     self.assertTrue(result.is_error)
-                    return " ".join(
+                    detail = " ".join(
                         block.text for block in result.content if block.type == "text"
                     )
+                    return (methods, detail) if via_stdio else detail
                 with patch.dict(os.environ, HANDOFF_AGENT_URL=base):
                     async with remote(None) as discover:
                         ctx = SimpleNamespace(
@@ -131,7 +136,7 @@ class BindingTest(unittest.IsolatedAsyncioTestCase):
                             self.assertEqual((await call)["task"]["id"], "task")
                         else:
                             with self.assertRaisesRegex(
-                                ValueError,
+                                ToolError,
                                 {
                                     "absent": "advertise",
                                     "unacknowledged": "acknowledge",
@@ -163,6 +168,18 @@ class BindingTest(unittest.IsolatedAsyncioTestCase):
             with self.subTest(mode=mode):
                 seen = await self.exercise(mode)
                 self.assertEqual([req["method"] for req, _ in seen], want)
+
+    async def test_actual_mcp_reports_loss_of_activation_without_retrying(self):
+        for mode, methods, detail in (
+            ("absent", [], "was not sent"),
+            ("unacknowledged", ["GetTask"], "did not acknowledge"),
+            ("wrong", ["GetTask"], "was not sent"),
+            ("lost_send_echo", ["GetTask", "SendMessage"], "Read the original task"),
+        ):
+            with self.subTest(mode=mode):
+                seen, visible = await self.exercise(mode, via_stdio=True)
+                self.assertEqual([req["method"] for req, _ in seen], methods)
+                self.assertIn(detail, visible)
 
     async def test_retries_on_advanced_tasks_reach_the_servers_idempotency_check(self):
         seen = await self.exercise("active")

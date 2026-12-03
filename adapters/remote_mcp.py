@@ -80,7 +80,9 @@ async def remote(_server):
                 for uri in response.headers.get("a2a-extensions", "").split(",")
             )
             if QUESTION_BINDING not in active:
-                raise ValueError("Endpoint did not acknowledge question binding")
+                raise ToolError(
+                    "Endpoint did not acknowledge question binding. Read the original task before retrying the identical guarded message."
+                )
 
     async with httpx.AsyncClient(
         event_hooks={"request": [check_destination], "response": [check_activation]},
@@ -109,7 +111,9 @@ async def remote(_server):
                     client = factory.create(card)
                     supported = {ext.uri for ext in card.capabilities.extensions}
                 if require_binding and QUESTION_BINDING not in supported:
-                    raise ValueError("Endpoint does not advertise question binding")
+                    raise ToolError(
+                        "This endpoint does not advertise question binding. The guarded decision was not sent."
+                    )
                 return client
 
         yield discover
@@ -196,7 +200,9 @@ async def a2a_ask(
         if snapshot.id != task_id or (
             context_id is not None and snapshot.context_id != context_id
         ):
-            raise ValueError("Preflight returned a different task or context")
+            raise ToolError(
+                "Preflight returned a different task or context. The decision was not sent."
+            )
         msg.metadata.update(
             {QUESTION_BINDING: {"expectedQuestionMessageId": expected_question_id}}
         )
