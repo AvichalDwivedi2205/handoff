@@ -95,6 +95,12 @@ A scripted test operator used the real Codex terminal on the Mac to answer a Lin
 
 Both corrected assignments passed, taking 15.39 and 15.45 seconds including setup and audit. The first two registered attempts timed out because the test operator looked for a server-name heading that this Codex setup omits. No keys or decisions were sent in those attempts. Across all four attempts, two completed. The working cohort gave Codex the task and context IDs and explicit instructions to reopen a stale form. [Device plan](native-form-device-plan.md) · [First attempts](native-form-device-results.json) · [Corrected assignments and native observations](native-form-device-corrected-results.json) · [Device controller](native_form_device.py)
 
+### Can Codex reach the form from an ordinary request?
+
+In two additional clean tasks, the original requester supplied only “Please use the connected agent for this request” and a new record reference. There was no pre-created task. The prompt supplied no tool names, task IDs, question text, workflow instructions or tickets. In both cases Codex opened the correct form on its own. The scripted operator made one form selection per task and sent no follow-up chat message. Linux had made zero model calls and recorded zero selections before the form response. Both original terminals showed the matching Linux-only ticket after one Qwen call and one committed selection for the requested record.
+
+The amber assignment took 23.13 seconds and used four model-issued tools. Codex first tried different request text and an uncorrelated status read, then corrected itself. The teal assignment took 14.47 seconds and used two tools. The independent ledger counted records for the requested reference. These were two clean onboarding tasks. The competing-writer recovery above used explicit instructions. [Ordinary-language plan](native-form-onboarding-plan.md) · [Both native transcripts' recorded events and destination counts](native-form-onboarding-results.json) · [Controller](native_form_onboarding.py)
+
 ## Independent gateway processes
 
 In the registered local experiment, two gateway processes on a Mac shared the same SQLite profile and credential. The paired receiver used a return-only route. The two questions had different meanings, first a day and then a time. We sent a delayed day to the time question using a fresh message ID.
