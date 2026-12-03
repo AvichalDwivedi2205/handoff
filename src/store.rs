@@ -526,7 +526,9 @@ impl Store {
     ) -> Result<Value> {
         ensure!(seconds <= 45, "wait_seconds must be between 0 and 45");
         let deadline = std::time::Instant::now() + Duration::from_secs(seconds);
+        let mut pulse: Option<crate::pulse::Pulse> = None;
         loop {
+            let seen = pulse.as_ref().map(crate::pulse::Pulse::version);
             let mut result = self.status(id)?;
             let remaining = deadline.saturating_duration_since(std::time::Instant::now());
             if !result["result_at_origin_connector"].is_null() {
@@ -541,7 +543,16 @@ impl Store {
                 result["wait_outcome"] = json!("pending");
                 return Ok(result);
             }
-            std::thread::sleep(remaining.min(Duration::from_millis(35)));
+            if let (Some(pulse), Some(seen)) = (&pulse, seen) {
+                pulse.wait(seen, remaining.min(Duration::from_millis(35)));
+            } else {
+                // Subscribe only for a pending wait. Read SQLite again after subscribing
+                // so a commit between the first read and watcher setup cannot be missed.
+                pulse = Some(crate::pulse::Pulse::new(
+                    &self.home,
+                    crate::pulse::Topic::Reply,
+                ));
+            }
         }
     }
     pub fn status(&self, id: &str) -> Result<Value> {
