@@ -25,6 +25,8 @@ At completion the selected Linux value remained a separate artifact on all 30 te
 
 The JS control used the published `@a2a-js/sdk` 1.3.0 `DefaultRequestHandler` and SQLite-backed `DatabaseTaskStore`. Its executor deliberately supplied the original user message and the remote question when publishing the input-required task. The standard handler appended the continuation, merged persisted history and applied the requested positive limit. The updated Handoff gateway reached the same result with its existing history-free default. [Control application](control.mjs) · [Published request handler](https://github.com/a2aproject/a2a-js/blob/29417a5bb4038f804f310ce4fffd267a9375aa90/src/server/request_handler/default_request_handler.ts) · [Published task merger](https://github.com/a2aproject/a2a-js/blob/29417a5bb4038f804f310ce4fffd267a9375aa90/src/server/result_manager.ts)
 
+[Download chart for sharing](history-reads.png) · [Vector figure](history-reads.pdf) · [Render from the observations](chart.py)
+
 ## Reproduce
 
 Run the transcript verifier locally with Python. It recomputes suffixes, bindings, artifact separation, stage and ledger checks from the captured observations. It does not rerun a physical workflow.
