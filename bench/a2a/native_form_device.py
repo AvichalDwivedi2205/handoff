@@ -28,6 +28,7 @@ from question_binding_device import artifact_matches, question
 HERE = Path(__file__).resolve()
 CONFIRM = "a2a_confirm_choice"
 STATUS = "a2a_status"
+START = "a2a_start"
 CHOICES = ["amber", "teal"]
 RESTRICTED = ROOT / "adapters/confirmed_choices.py"
 
@@ -55,13 +56,19 @@ def wire(folder):
             if inbound and method == "tools/call":
                 args = params.get("arguments", {})
                 tool = params.get("name")
-                keyed = args.get("task_id") == config["task"]
+                keyed = (
+                    bool(config.get("task")) and args.get("task_id") == config["task"]
+                )
                 if tool == CONFIRM:
-                    keyed = keyed and args.get("context_id") == config["context"]
+                    keyed = keyed and args.get("context_id") == config.get("context")
+                if tool == START:
+                    keyed = (
+                        bool(config.get("goal")) and args.get("text") == config["goal"]
+                    )
                 calls[mid] = (tool, keyed)
                 event = {
                     "kind": "call",
-                    "tool": tool if tool in (CONFIRM, STATUS) else "other",
+                    "tool": tool if tool in (CONFIRM, STATUS, START) else "other",
                     "original": keyed,
                     "call": mid,
                 }
@@ -106,6 +113,14 @@ def wire(folder):
                         and "The displayed question changed. Open a fresh form." in txt,
                         "submitted": False,
                     }
+                    if tool == START and keyed and isinstance(payload, dict):
+                        result_task = payload.get("task", {})
+                        if result_task.get("id") and result_task.get("contextId"):
+                            config.update(
+                                task=result_task["id"], context=result_task["contextId"]
+                            )
+                            event["start_task_sha256"] = digest(config["task"])
+                            event["context_sha256"] = digest(config["context"])
                     if (
                         isinstance(payload, dict)
                         and tool == CONFIRM
@@ -157,7 +172,7 @@ def require(ok, category):
 
 
 @contextmanager
-def private_terminal(base, token, config):
+def private_terminal(base, token, config, *, natural=False):
     with tempfile.TemporaryDirectory(dir="/tmp", prefix="hf-native-") as tmp:
         folder = Path(tmp).resolve()
         work = folder / "project"
@@ -184,17 +199,24 @@ def private_terminal(base, token, config):
             HANDOFF_CHOICES_JSON=json.dumps(CHOICES),
         )
         prompt = (
-            f"Use a2a_confirm_choice on task_id {config['task']} and context_id {config['context']}. "
-            "Wait for the operator's native form. If the tool says its displayed question changed, "
-            "immediately open one fresh a2a_confirm_choice on the same task and context; wait again. "
-            "When submitted, if the task is still working use a2a_status on that task until completed. "
-            "Return the exact lookup ticket from the completed task to the user. Do not guess or use other tools."
+            f"Please use the connected agent for this request: {config['goal']}."
+            if natural
+            else (
+                f"Use a2a_confirm_choice on task_id {config['task']} and context_id {config['context']}. "
+                "Wait for the operator's native form. If the tool says its displayed question changed, "
+                "immediately open one fresh a2a_confirm_choice on the same task and context; wait again. "
+                "When submitted, if the task is still working use a2a_status on that task until completed. "
+                "Return the exact lookup ticket from the completed task to the user. Do not guess or use other tools."
+            )
         )
         args = codex_args(
             work,
             prompt=prompt,
             server_args=[str(HERE), "wire", str(folder)],
-            tools=(CONFIRM, STATUS),
+            tools=(START, STATUS, CONFIRM) if natural else (CONFIRM, STATUS),
+            notify=[sys.executable, str(HERE), "turn-ended", str(folder)]
+            if natural
+            else [],
             env_vars=["HANDOFF_AGENT_URL", "HANDOFF_A2A_TOKEN", "HANDOFF_CHOICES_JSON"],
         )
         launcher = folder / "launch.py"
@@ -233,7 +255,10 @@ def private_terminal(base, token, config):
             return [json.loads(x) for x in events.read_text().splitlines() if x]
 
         def key(ch):
-            require(ch in ("j", "k", "\r"), "invalid_operator_key")
+            allowed = {"j", "k", "\r"}
+            if natural:
+                allowed.add(config["owner_message"])
+            require(ch in allowed, "invalid_operator_key")
             require(screen(*ctl, "stuff", ch) == 0, "private_form_input_failed")
 
         try:
@@ -533,5 +558,19 @@ def main():
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "wire":
         wire(Path(sys.argv[2]))
+    elif len(sys.argv) == 4 and sys.argv[1] == "turn-ended":
+        notification = json.loads(sys.argv[3])
+        if notification.get("type") == "agent-turn-complete":
+            msg = notification.get("last-assistant-message") or ""
+            with (Path(sys.argv[2]) / "events.jsonl").open("a") as f:
+                f.write(
+                    json.dumps(
+                        {
+                            "kind": "turn_end",
+                            "offered_both": all(c in msg.lower() for c in CHOICES),
+                        }
+                    )
+                    + "\n"
+                )
     else:
         sys.exit(main())

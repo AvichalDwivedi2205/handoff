@@ -1,0 +1,220 @@
+{
+  "registered": 2,
+  "assignments": [
+    {
+      "assigned": "amber",
+      "passed": true,
+      "status": "complete",
+      "chat_decision_sent": false,
+      "form_gesture": true,
+      "destination": {
+        "before_request": {
+          "roots": 0,
+          "model_calls": 0,
+          "selections": 0
+        },
+        "after_start": {
+          "roots": 1,
+          "model_calls": 0,
+          "selections": 0
+        },
+        "before_any_input": {
+          "roots": 1,
+          "model_calls": 0,
+          "selections": 0
+        },
+        "before_form_gesture": {
+          "roots": 1,
+          "model_calls": 0,
+          "selections": 0
+        },
+        "after_form": {
+          "roots": 1,
+          "model_calls": 1,
+          "selections": 1
+        },
+        "at_teardown": {
+          "roots": 1,
+          "model_calls": 1,
+          "selections": 1
+        }
+      },
+      "task_sha256": "d67bb1b39d3f47c25325b8688473e53f6349235edf97136956c4d71811b6b5d7",
+      "question_sha256": "df3dad2bdd629f31ca66643fa444a807ff5c17de69b4637869bfccdae400c9ed",
+      "initial_presentation": "initial_form",
+      "ticket_in_original_terminal": true,
+      "ticket_sha256": "b3465e6ef823fdb634b274a77c0f539d7da8111e32c6f576c43541b0ca8fc01c",
+      "native_events": [
+        {
+          "kind": "call",
+          "tool": "a2a_start",
+          "original": false,
+          "call": 2
+        },
+        {
+          "kind": "tool_result",
+          "call": 2,
+          "original": false,
+          "stale": false,
+          "submitted": false
+        },
+        {
+          "kind": "call",
+          "tool": "a2a_status",
+          "original": false,
+          "call": 3
+        },
+        {
+          "kind": "tool_result",
+          "call": 3,
+          "original": false,
+          "stale": false,
+          "submitted": false
+        },
+        {
+          "kind": "call",
+          "tool": "a2a_start",
+          "original": true,
+          "call": 4
+        },
+        {
+          "kind": "tool_result",
+          "call": 4,
+          "original": true,
+          "stale": false,
+          "submitted": false,
+          "start_task_sha256": "d67bb1b39d3f47c25325b8688473e53f6349235edf97136956c4d71811b6b5d7",
+          "context_sha256": "af722662fe35bf393d7b171e2d62dffe8e53d2080835af7c4f425e5f2a9e8b5f"
+        },
+        {
+          "kind": "call",
+          "tool": "a2a_confirm_choice",
+          "original": true,
+          "call": 5
+        },
+        {
+          "kind": "form",
+          "id": 1,
+          "exact_question": true,
+          "exact_options": true
+        },
+        {
+          "kind": "operator",
+          "id": 1,
+          "action": "accept",
+          "choice": "amber"
+        },
+        {
+          "kind": "tool_result",
+          "call": 5,
+          "original": true,
+          "stale": false,
+          "submitted": true,
+          "question_sha256": "df3dad2bdd629f31ca66643fa444a807ff5c17de69b4637869bfccdae400c9ed",
+          "artifact_text_digests": [
+            "b3465e6ef823fdb634b274a77c0f539d7da8111e32c6f576c43541b0ca8fc01c"
+          ]
+        }
+      ],
+      "elapsed_seconds": 23.127
+    },
+    {
+      "assigned": "teal",
+      "passed": true,
+      "status": "complete",
+      "chat_decision_sent": false,
+      "form_gesture": true,
+      "destination": {
+        "before_request": {
+          "roots": 0,
+          "model_calls": 0,
+          "selections": 0
+        },
+        "after_start": {
+          "roots": 1,
+          "model_calls": 0,
+          "selections": 0
+        },
+        "before_any_input": {
+          "roots": 1,
+          "model_calls": 0,
+          "selections": 0
+        },
+        "before_form_gesture": {
+          "roots": 1,
+          "model_calls": 0,
+          "selections": 0
+        },
+        "after_form": {
+          "roots": 1,
+          "model_calls": 1,
+          "selections": 1
+        },
+        "at_teardown": {
+          "roots": 1,
+          "model_calls": 1,
+          "selections": 1
+        }
+      },
+      "task_sha256": "80d6add9beacaee3dbb3c235778092b67091ec6f0d87272b825ab3f43fa35e32",
+      "question_sha256": "3d031d3f58ce5d483eb3a14bc1632605cc14000b0a3fecf35047e5600bad1126",
+      "initial_presentation": "initial_form",
+      "ticket_in_original_terminal": true,
+      "ticket_sha256": "64a0cce97d4f740bf5352b4fa89e3ffe8dbf0bac881c3f86594f96280e66abe0",
+      "native_events": [
+        {
+          "kind": "call",
+          "tool": "a2a_start",
+          "original": true,
+          "call": 2
+        },
+        {
+          "kind": "tool_result",
+          "call": 2,
+          "original": true,
+          "stale": false,
+          "submitted": false,
+          "start_task_sha256": "80d6add9beacaee3dbb3c235778092b67091ec6f0d87272b825ab3f43fa35e32",
+          "context_sha256": "96a74b2479879a778b394083ad17b21b732b1fa92cccc0dcf7af8ee1ea039022"
+        },
+        {
+          "kind": "call",
+          "tool": "a2a_confirm_choice",
+          "original": true,
+          "call": 3
+        },
+        {
+          "kind": "form",
+          "id": 1,
+          "exact_question": true,
+          "exact_options": true
+        },
+        {
+          "kind": "operator",
+          "id": 1,
+          "action": "accept",
+          "choice": "teal"
+        },
+        {
+          "kind": "tool_result",
+          "call": 3,
+          "original": true,
+          "stale": false,
+          "submitted": true,
+          "question_sha256": "3d031d3f58ce5d483eb3a14bc1632605cc14000b0a3fecf35047e5600bad1126",
+          "artifact_text_digests": [
+            "64a0cce97d4f740bf5352b4fa89e3ffe8dbf0bac881c3f86594f96280e66abe0"
+          ]
+        }
+      ],
+      "elapsed_seconds": 14.465
+    }
+  ],
+  "origin": "gpt-6.2-sol private Codex TUI",
+  "receiver": "qwen2.5:14b-instruct on physical Linux",
+  "operator": "scripted, ordinary-language owner and native form",
+  "host_version": "codex-cli 0.172.0",
+  "connector_sha256": "ced78761d0b050560287f55945aae4995cc0a2a40b01e34d8ae98999e2a8a93e",
+  "mac_sha256": "d3f7df6d703db4263ecf9913a0b504fb4cce3a5b4469d60fe5cdcdbbe0a2a5e7",
+  "linux_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df"
+}

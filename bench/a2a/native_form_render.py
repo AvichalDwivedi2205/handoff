@@ -38,6 +38,7 @@ def codex_args(
     server_args=None,
     env_vars=None,
     tools=("a2a_confirm_choice",),
+    notify=None,
 ):
     user_cfg = (
         Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
@@ -65,7 +66,7 @@ def codex_args(
         "model_reasoning_effort": "low",
         "history.persistence": "none",
         "tui.notifications": False,
-        "notify": [],
+        "notify": notify or [],
         "check_for_update_on_startup": False,
     }
     args = [
