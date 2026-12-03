@@ -81,7 +81,9 @@ Register the following command with an MCP client that can launch a stdio proces
 
 On Windows use the script’s local Windows path in the client configuration. The portable bridge needs Python 3.11 or later and network access to the configured endpoint. The same configuration shape works with a third-party JSON-RPC or HTTP+JSON service that provides a compatible Agent Card. An unauthenticated service can omit the token. The bridge restricts discovery and credentials to the configured HTTPS origin or an HTTP loopback tunnel. Every new bridge process discovers the agent on its first call.
 
-The two tools are `a2a_ask(text, message_id)` and `a2a_status(task_id)`. An external agent can return either a direct message or a task to poll. Store the message ID before sending, and keep the task ID when one is returned. Retry semantics for third-party agents depend on that service.
+Call `a2a_ask(text, message_id)` to send a new request or `a2a_status(task_id)` to read an existing task. By default both return the first observation. Store the message ID before sending and keep any returned task ID. Retry semantics for third-party agents depend on that service.
+
+For a caller that needs the answer in the current conversation, add `"wait_seconds": 30` to either tool. The bridge follows an accepted task through submitted and working states for up to 45 seconds, using that task ID for status reads. A direct message, a completed task, or a request for input or authorization returns immediately. If the observation window expires, the caller gets the last confirmed task snapshot with its ID. It can resume with `a2a_status` without resending the request. The wait begins after the initial submission or status read has returned.
 
 ## Receive work from another computer
 
