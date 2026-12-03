@@ -1,0 +1,502 @@
+{
+  "rows": [
+    {
+      "block": 1,
+      "choice": "amber",
+      "arm": "blocking",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 117.22,
+        "methods": [
+          "card",
+          "SendMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 4557.43,
+        "methods": [
+          "SendMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 1,
+      "choice": "amber",
+      "arm": "streaming",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 85.1,
+        "methods": [
+          "card",
+          "SendStreamingMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 663.92,
+        "methods": [
+          "SendStreamingMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 1,
+      "choice": "amber",
+      "arm": "opt_in",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 83.8,
+        "methods": [
+          "card",
+          "SendStreamingMessage",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 742.58,
+        "methods": [
+          "SendStreamingMessage",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 1,
+      "choice": "amber",
+      "arm": "default",
+      "cohort": "auxiliary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 78.86,
+        "methods": [
+          "card",
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 702.34,
+        "methods": [
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "arm": "streaming",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 75.12,
+        "methods": [
+          "card",
+          "SendStreamingMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 711.59,
+        "methods": [
+          "SendStreamingMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "arm": "opt_in",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 80.77,
+        "methods": [
+          "card",
+          "SendStreamingMessage",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 698.89,
+        "methods": [
+          "SendStreamingMessage",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "arm": "blocking",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 78.82,
+        "methods": [
+          "card",
+          "SendMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 665.1,
+        "methods": [
+          "SendMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "arm": "default",
+      "cohort": "auxiliary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 80.94,
+        "methods": [
+          "card",
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 709.91,
+        "methods": [
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 3,
+      "choice": "amber",
+      "arm": "opt_in",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 80.93,
+        "methods": [
+          "card",
+          "SendStreamingMessage",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 629.84,
+        "methods": [
+          "SendStreamingMessage",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 3,
+      "choice": "amber",
+      "arm": "blocking",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 76.15,
+        "methods": [
+          "card",
+          "SendMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 688.44,
+        "methods": [
+          "SendMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 3,
+      "choice": "amber",
+      "arm": "streaming",
+      "cohort": "primary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 92.09,
+        "methods": [
+          "card",
+          "SendStreamingMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 682.06,
+        "methods": [
+          "SendStreamingMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    },
+    {
+      "block": 3,
+      "choice": "amber",
+      "arm": "default",
+      "cohort": "auxiliary",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 79.77,
+        "methods": [
+          "card",
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 676.1,
+        "methods": [
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1,
+      "one_executing_send_per_turn": true,
+      "configured_method_used": true
+    }
+  ],
+  "packages": {
+    "a2a-sdk": "1.4.0",
+    "mcp": "2.3.0",
+    "httpx": "0.29.0"
+  },
+  "option": "HANDOFF_A2A_STREAM_SEND",
+  "gateway_source_revision": "5d3545a9c853a1be1a97a3708ee051ff6d7900b0",
+  "sha256": {
+    "gateway": "27f81ca519fde58a1e3860b5903050f0155bd63498895d9e694c929c168350c7",
+    "gateway_source": "d23a5017f67bbc53a9f700b9fc0f26087fc85637112909956ca9c209c40eac2d",
+    "original_driver": "952fbea50f144bd890339c04eabb02cf00bb5d46e51a7e9e675328491b6f9af9",
+    "driver": "c1b463c809b1b7ef5329ac2c9473b6c7fe65b817398fb6b18f305af7260c62f2",
+    "plan": "6438f4e1139ac27a1787c71cb751212a55dd989d95efed9ecf8885823bc32e6d",
+    "linux_app": "03accfa5553d532c13c915d64acef5fc0b43239a5e995c1cb417385925f4b43c",
+    "paired_devices": "ad00953de886e635ba34d9acceb3790887e86419f64baba6c3cf97eba0a335c6",
+    "endpoint_setup": "c12a3aab1641919e3948feb30fde373736062fbb563a7580033db5950827cede",
+    "bridge": "1f93acb6c1507d0bda2f1c75e06d7980268ff4634c9875f9978fd32dca1bf983",
+    "linux_binary": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df"
+  },
+  "launcher_sha256": {
+    "opt_in": "51bf6d9af026303086b0171578a39b0d1bd7b3e82b2ec6eeb67917bb0e511c98",
+    "default": "f2cec35999de062ec47e76ba32b6c8e03410c113819404e0d0d6376a49a4c08f"
+  },
+  "summary": {
+    "blocking": {
+      "passed": 3,
+      "assigned": 3,
+      "question": {
+        "observed": 3,
+        "methods": {
+          "card": 3,
+          "SendMessage": 3
+        },
+        "median_ms": 78.82
+      },
+      "answer": {
+        "observed": 3,
+        "methods": {
+          "SendMessage": 3
+        },
+        "median_ms": 688.44
+      },
+      "business_calls": 6,
+      "model_calls": 3,
+      "durable_effects": 3
+    },
+    "streaming": {
+      "passed": 3,
+      "assigned": 3,
+      "question": {
+        "observed": 3,
+        "methods": {
+          "card": 3,
+          "SendStreamingMessage": 3
+        },
+        "median_ms": 85.1
+      },
+      "answer": {
+        "observed": 3,
+        "methods": {
+          "SendStreamingMessage": 3
+        },
+        "median_ms": 682.06
+      },
+      "business_calls": 6,
+      "model_calls": 3,
+      "durable_effects": 3
+    },
+    "opt_in": {
+      "passed": 3,
+      "assigned": 3,
+      "question": {
+        "observed": 3,
+        "methods": {
+          "card": 3,
+          "SendStreamingMessage": 3,
+          "GetTask": 3
+        },
+        "median_ms": 80.93
+      },
+      "answer": {
+        "observed": 3,
+        "methods": {
+          "SendStreamingMessage": 3,
+          "GetTask": 3
+        },
+        "median_ms": 698.89
+      },
+      "business_calls": 12,
+      "model_calls": 3,
+      "durable_effects": 3
+    },
+    "default": {
+      "passed": 3,
+      "assigned": 3,
+      "question": {
+        "observed": 3,
+        "methods": {
+          "card": 3,
+          "SendMessage": 3,
+          "SubscribeToTask": 3,
+          "GetTask": 3
+        },
+        "median_ms": 79.77
+      },
+      "answer": {
+        "observed": 3,
+        "methods": {
+          "SendMessage": 3,
+          "SubscribeToTask": 3,
+          "GetTask": 3
+        },
+        "median_ms": 702.34
+      },
+      "business_calls": 18,
+      "model_calls": 3,
+      "durable_effects": 3
+    }
+  },
+  "gate": true
+}
