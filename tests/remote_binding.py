@@ -61,6 +61,18 @@ class BindingTest(unittest.IsolatedAsyncioTestCase):
             def do_POST(self):
                 req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 methods.append((req, self.headers.get("A2A-Extensions")))
+                if mode == "unknown_task":
+                    self.emit(
+                        {
+                            "id": req["id"],
+                            "jsonrpc": "2.0",
+                            "error": {
+                                "code": -32001,
+                                "message": "private upstream detail",
+                            },
+                        }
+                    )
+                    return
                 task = {
                     "id": "task",
                     "contextId": "other" if mode == "wrong" else "ctx",
@@ -104,16 +116,22 @@ class BindingTest(unittest.IsolatedAsyncioTestCase):
                         env={"HANDOFF_AGENT_URL": base},
                     )
                     async with Client(server) as client:
-                        result = await client.call_tool(
-                            "a2a_ask",
-                            {
-                                "text": "teal",
-                                "message_id": "decision",
-                                "task_id": "task",
-                                "context_id": "ctx",
-                                "expected_question_id": "question",
-                            },
-                        )
+                        if mode == "unknown_task":
+                            result = await client.call_tool(
+                                "a2a_status",
+                                {"task_id": "record-application-reference"},
+                            )
+                        else:
+                            result = await client.call_tool(
+                                "a2a_ask",
+                                {
+                                    "text": "teal",
+                                    "message_id": "decision",
+                                    "task_id": "task",
+                                    "context_id": "ctx",
+                                    "expected_question_id": "question",
+                                },
+                            )
                     self.assertTrue(result.is_error)
                     detail = " ".join(
                         block.text for block in result.content if block.type == "text"
@@ -180,6 +198,13 @@ class BindingTest(unittest.IsolatedAsyncioTestCase):
                 seen, visible = await self.exercise(mode, via_stdio=True)
                 self.assertEqual([req["method"] for req, _ in seen], methods)
                 self.assertIn(detail, visible)
+
+    async def test_missing_task_explains_routing_without_sending_any_work(self):
+        seen, visible = await self.exercise("unknown_task", via_stdio=True)
+        self.assertEqual([req["method"] for req, _ in seen], ["GetTask"])
+        self.assertIn("No accessible A2A task has that ID", visible)
+        self.assertIn("a2a_ask", visible)
+        self.assertNotIn("private upstream detail", visible)
 
     async def test_retries_on_advanced_tasks_reach_the_servers_idempotency_check(self):
         seen = await self.exercise("active")

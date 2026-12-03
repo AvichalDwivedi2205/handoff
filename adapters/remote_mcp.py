@@ -15,7 +15,7 @@ import httpx
 from a2a.client import A2ACardResolver, ClientCallContext, ClientConfig, ClientFactory
 from a2a.client.errors import A2AClientError, A2AClientTimeoutError
 from a2a.types import GetTaskRequest, Message, Part, Role, SendMessageRequest, TaskState
-from a2a.utils.errors import UnsupportedOperationError
+from a2a.utils.errors import TaskNotFoundError, UnsupportedOperationError
 from google.protobuf.json_format import MessageToDict
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -245,7 +245,13 @@ async def a2a_ask(
 async def a2a_status(task_id: str, ctx: Context, wait_seconds: WaitSeconds = 0) -> dict:
     """Read a task and its output artifacts. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input."""
     client = await ctx.request_context.lifespan_context()
-    task = await client.get_task(GetTaskRequest(id=task_id))
+    try:
+        task = await client.get_task(GetTaskRequest(id=task_id))
+    except TaskNotFoundError as error:
+        raise ToolError(
+            "No accessible A2A task has that ID. Use a2a_status for a task ID returned by the agent. "
+            "To send a new request or an application record reference, use a2a_ask with a fresh message_id."
+        ) from error
     if task.id != task_id:
         raise ValueError("Agent returned a different task ID")
     return MessageToDict(await wait_for_task(client, task, wait_seconds))
