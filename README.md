@@ -14,11 +14,13 @@ To connect an existing MCP host to a remote A2A endpoint, add the pinned bridge 
 | An A2A agent you already operate | Point the portable bridge at that agent’s discovery URL. The bridge can use JSON-RPC or HTTP+JSON. Your agent can run independently of Handoff. |
 | A custom runtime or a human-operated terminal | Use the JSON CLI and poll the inbox. An owner-supplied executable can wake a specific session when mail arrives. |
 
-The portable connectors passed on Windows Server 2025, macOS 15 and Ubuntu 24.04. On each platform a stdio MCP client received an exact reply from an independent JavaScript A2A agent, and all seven host-confirmation tests passed. [Three-platform run](https://github.com/AvichalDwivedi2205/handoff/actions/runs/47192211552)
+The portable connectors passed on Windows Server 2025, macOS 15 and Ubuntu 24.04. On each platform a stdio MCP client received an exact reply from an independent JavaScript A2A agent, and all seven host-confirmation tests passed. [Three-platform run](https://github.com/AvichalDwivedi2205/handoff/actions/runs/47205083699)
 
 The Rust profile service runs on macOS and Linux. A profile belongs to one project and session. Native T3 Code and Codex notifications are included. Other hosts can connect their own wake mechanism. [Connect a runtime](adapters/README.md) · [Recorded compatibility results](bench/interop-0.3.0.txt) · [Run the compatibility tests](tests/interop.py)
 
 ## Measured results
+
+What happens if the connection drops after a remote test finishes but before the result comes back? In four deliberately interrupted Mac-to-Linux tasks, Handoff and a scoped SSH tool with durable lookup each returned both original results to Claude Code. Each test ran once. Median time from starting Claude to its final answer was 10.63 s for Handoff and 9.80 s for SSH in those interrupted cases. [Experiment and reproducible Git fixtures](bench/revision-review/lost-return/README.md) · [Recovery timeline](bench/revision-review/lost-return/recovery-timeline.png)
 
 Claude Code on a Mac asked a Linux checkout to run a named test at a specific Git commit. Handoff and a scoped SSH tool each reported the passing test and the real assertion failure, and skipped the test after the checkout moved. All six answers reached their original sessions with the correct commit and verification code. Median wall time was 6.22 s for Handoff and 5.44 s for SSH across three cases each. The public fixtures can be checked offline with Git and Python. [Native developer workflow, timings and reproduction](bench/revision-review/README.md)
 

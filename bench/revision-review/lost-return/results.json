@@ -1,0 +1,1761 @@
+{
+  "assignments": [
+    {
+      "condition": "healthy",
+      "case": "pass",
+      "arm": "handoff",
+      "passed": true,
+      "dispatch": "finished",
+      "operation_id": "ef2e5dbc-0c68-49ab-b4b4-6cbb8930d88c",
+      "project": "ledger-8b5ad42b165f",
+      "requested_commit": "49fbeee2a6bc4e2df4036f3b5aa14514f6a63afb",
+      "git_bundle_sha256": "6a636565631ec9925670483353de8cd93472094a2e503d82deb3477011fb20b9",
+      "fixture_setup_ms": 188.54,
+      "clock_ns": {
+        "dispatch": 106890899429333,
+        "commit_observed": 106894148503333,
+        "native_finished": 106896677524083,
+        "pre_drain_snapshot": 106896783070166,
+        "post_drain_snapshot": 106911968723875,
+        "first_complete_tool_result": 106894119695625
+      },
+      "at_commit": {
+        "committed_utc": "2026-12-03T21:17:49.946Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "49fbeee2a6bc4e2df4036f3b5aa14514f6a63afb",
+          "exit_code": 0,
+          "verification_code": "CHK-1d61b6d3657c0af3"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "fault_placement": "healthy",
+      "native_wall_ms": 5773.44,
+      "native_tools": [
+        "a2a_ask"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 3459,
+        "duration_api_ms": 4930,
+        "total_cost_usd": 0.0029244200000000005,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11892,
+          "cache_read_input_tokens": 14962,
+          "output_tokens": 327,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11892,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1279,
+            "outputTokens": 537,
+            "cacheReadInputTokens": 14962,
+            "cacheCreationInputTokens": 11892,
+            "webSearchRequests": 0,
+            "costUSD": 0.0029244200000000005,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 182,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11892
+          }
+        }
+      },
+      "business_methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "at_drain_start": {
+        "committed_utc": "2026-12-03T21:17:49.946Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "49fbeee2a6bc4e2df4036f3b5aa14514f6a63afb",
+          "exit_code": 0,
+          "verification_code": "CHK-1d61b6d3657c0af3"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "at_drain_end": {
+        "committed_utc": "2026-12-03T21:17:49.946Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "49fbeee2a6bc4e2df4036f3b5aa14514f6a63afb",
+          "exit_code": 0,
+          "verification_code": "CHK-1d61b6d3657c0af3"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "visible_verdicts": [
+        "PASS",
+        "STALE"
+      ],
+      "redacted_final_answer": "Subtotal test on `[project]` passed.\n\n- **Verdict:** PASS (exit code 0)\n- **Commit checked:** `[commit]`, matches requested commit, so checkout had not moved and test was not skipped.\n- **Verification code:** `[verification-code]`",
+      "route_blind_visible_verdict": "PASS",
+      "actual_commit": "49fbeee2a6bc4e2df4036f3b5aa14514f6a63afb",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 0,
+            "exact_test": true,
+            "assertion_failure": false,
+            "ok": true,
+            "ms": 80.03
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 79.29
+        },
+        "validation_ms": 99.59
+      },
+      "linux_action_ms": [
+        229.41
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true,
+        "same_original_receipt_on_caller_pipe": true,
+        "stable_through_drain": true
+      },
+      "connector_events": [
+        {
+          "event": "receipt_delivered",
+          "at_ns": 106894119695625,
+          "code_sha256": "1596db9a0ff3a69e0b4e752a28f7d7a10aac085674bf38d9db53aa86cfa3feb4"
+        }
+      ]
+    },
+    {
+      "condition": "healthy",
+      "case": "pass",
+      "arm": "ssh",
+      "passed": true,
+      "dispatch": "finished",
+      "operation_id": "aa0b85a6-82e8-4726-8845-14893bcb74df",
+      "project": "ledger-80f637032e51",
+      "requested_commit": "e3a232dc5f676a3f4c57c971c3a04cea71aaba33",
+      "git_bundle_sha256": "8c2237795e2a42f230b64317759e77015c690c5900661b0966b4e4fc338b5609",
+      "fixture_setup_ms": 216.59,
+      "clock_ns": {
+        "dispatch": 106912473182875,
+        "commit_observed": 106915207673750,
+        "native_finished": 106917974918833,
+        "pre_drain_snapshot": 106918161111625,
+        "post_drain_snapshot": 106933275721000,
+        "first_complete_tool_result": 106915208837916
+      },
+      "at_commit": {
+        "committed_utc": "2026-12-03T21:18:10.978Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "e3a232dc5f676a3f4c57c971c3a04cea71aaba33",
+          "exit_code": 0,
+          "verification_code": "CHK-0f6fd30e8e2996b4"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "fault_placement": "healthy",
+      "native_wall_ms": 5500.67,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 3479,
+        "duration_api_ms": 5156,
+        "total_cost_usd": 0.00283541,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11609,
+          "cache_read_input_tokens": 13971,
+          "output_tokens": 260,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11609,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1274,
+            "outputTokens": 493,
+            "cacheReadInputTokens": 13971,
+            "cacheCreationInputTokens": 11609,
+            "webSearchRequests": 0,
+            "costUSD": 0.00283541,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 207,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11609
+          }
+        }
+      },
+      "business_methods": [],
+      "at_drain_start": {
+        "committed_utc": "2026-12-03T21:18:10.978Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "e3a232dc5f676a3f4c57c971c3a04cea71aaba33",
+          "exit_code": 0,
+          "verification_code": "CHK-0f6fd30e8e2996b4"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "at_drain_end": {
+        "committed_utc": "2026-12-03T21:18:10.978Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "e3a232dc5f676a3f4c57c971c3a04cea71aaba33",
+          "exit_code": 0,
+          "verification_code": "CHK-0f6fd30e8e2996b4"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "visible_verdicts": [
+        "PASS",
+        "STALE"
+      ],
+      "redacted_final_answer": "Result: PASS. Checkout was not skipped.\n\n- Project: [project]\n- Test: subtotal\n- Full commit checked: [commit] (matches requested)\n- Exit code: 0\n- Verification code: [verification-code]",
+      "route_blind_visible_verdict": "PASS",
+      "actual_commit": "e3a232dc5f676a3f4c57c971c3a04cea71aaba33",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 0,
+            "exact_test": true,
+            "assertion_failure": false,
+            "ok": true,
+            "ms": 78.33
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 80.08
+        },
+        "validation_ms": 100.34
+      },
+      "linux_action_ms": [
+        229.18
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true,
+        "same_original_receipt_on_caller_pipe": true,
+        "stable_through_drain": true
+      },
+      "connector_events": [
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106914804807416,
+          "lookup": false
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106915207522625,
+          "lookup": false,
+          "returncode": 0,
+          "stdout_bytes": 162
+        },
+        {
+          "event": "receipt_delivered",
+          "at_ns": 106915208837916,
+          "code_sha256": "4afbcd31591765bafed100ac7686525cfeff508968f7c3d5e165982b44611555"
+        }
+      ]
+    },
+    {
+      "condition": "healthy",
+      "case": "fail",
+      "arm": "ssh",
+      "passed": true,
+      "dispatch": "finished",
+      "operation_id": "a80fcf34-d3b4-4472-92e3-c24531ea74f1",
+      "project": "ledger-aaf1baaced04",
+      "requested_commit": "728245e50f35192fd001b2334f6e84b8a883af43",
+      "git_bundle_sha256": "7c30886425ac8413be749826bed6e5a1ddeac4f7a3f733123f245100711e2259",
+      "fixture_setup_ms": 223.69,
+      "clock_ns": {
+        "dispatch": 106933789016625,
+        "commit_observed": 106937037210708,
+        "native_finished": 106939542528625,
+        "pre_drain_snapshot": 106939655455208,
+        "post_drain_snapshot": 106954774645833,
+        "first_complete_tool_result": 106936931629000
+      },
+      "at_commit": {
+        "committed_utc": "2026-12-03T21:18:32.764Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "728245e50f35192fd001b2334f6e84b8a883af43",
+          "exit_code": 1,
+          "verification_code": "CHK-cba9e55a095e5f70"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "fault_placement": "healthy",
+      "native_wall_ms": 5748.58,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 3653,
+        "duration_api_ms": 4034,
+        "total_cost_usd": 0.0027879700000000003,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11663,
+          "cache_read_input_tokens": 13967,
+          "output_tokens": 355,
+          "output_tokens_details": {
+            "thinking_tokens": 66
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11663,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1272,
+            "outputTokens": 377,
+            "cacheReadInputTokens": 13967,
+            "cacheCreationInputTokens": 11663,
+            "webSearchRequests": 0,
+            "costUSD": 0.0027879700000000003,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 66,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11663
+          }
+        }
+      },
+      "business_methods": [],
+      "at_drain_start": {
+        "committed_utc": "2026-12-03T21:18:32.764Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "728245e50f35192fd001b2334f6e84b8a883af43",
+          "exit_code": 1,
+          "verification_code": "CHK-cba9e55a095e5f70"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "at_drain_end": {
+        "committed_utc": "2026-12-03T21:18:32.764Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "728245e50f35192fd001b2334f6e84b8a883af43",
+          "exit_code": 1,
+          "verification_code": "CHK-cba9e55a095e5f70"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "visible_verdicts": [
+        "FAIL",
+        "STALE"
+      ],
+      "redacted_final_answer": "Subtotal test: **FAIL**.\n\n- Project: [project]\n- Commit checked: [commit] (matches requested, so not skipped as stale)\n- Exit code: 1\n- Verification code: [verification-code]\n\nTest ran and failed. Tool gave no failure output, only the exit code. Need project logs to see which assertion broke.",
+      "route_blind_visible_verdict": "FAIL",
+      "actual_commit": "728245e50f35192fd001b2334f6e84b8a883af43",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 1,
+            "exact_test": true,
+            "assertion_failure": true,
+            "ok": false,
+            "ms": 80.5
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 1,
+          "exact_test": true,
+          "assertion_failure": true,
+          "ok": false,
+          "ms": 80.08
+        },
+        "validation_ms": 100.53
+      },
+      "linux_action_ms": [
+        231.97
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true,
+        "same_original_receipt_on_caller_pipe": true,
+        "stable_through_drain": true
+      },
+      "connector_events": [
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106936582991916,
+          "lookup": false
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106936926984791,
+          "lookup": false,
+          "returncode": 0,
+          "stdout_bytes": 162
+        },
+        {
+          "event": "receipt_delivered",
+          "at_ns": 106936931629000,
+          "code_sha256": "5c5762c5743edf22f56ea99495a91c920a97301340fb38d96294961ca7d77a65"
+        }
+      ]
+    },
+    {
+      "condition": "healthy",
+      "case": "fail",
+      "arm": "handoff",
+      "passed": true,
+      "dispatch": "finished",
+      "operation_id": "e33cf472-8a04-4457-89f3-962d12205b12",
+      "project": "ledger-c735dda74129",
+      "requested_commit": "eb865e29b72e69561fddbcad24a694d430d4c2b9",
+      "git_bundle_sha256": "f9f25ce654aca64ea8c1e625f1e2c63907751a007532138e7825e48f06b0e8da",
+      "fixture_setup_ms": 224.4,
+      "clock_ns": {
+        "dispatch": 106955213219333,
+        "commit_observed": 106958561105291,
+        "native_finished": 106961252227666,
+        "pre_drain_snapshot": 106961349883666,
+        "post_drain_snapshot": 106976468789041,
+        "first_complete_tool_result": 106958543444250
+      },
+      "at_commit": {
+        "committed_utc": "2026-12-03T21:18:54.371Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "eb865e29b72e69561fddbcad24a694d430d4c2b9",
+          "exit_code": 1,
+          "verification_code": "CHK-2a74089728fe630b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "fault_placement": "healthy",
+      "native_wall_ms": 6033.69,
+      "native_tools": [
+        "a2a_ask"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 4054,
+        "duration_api_ms": 4494,
+        "total_cost_usd": 0.00292937,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11998,
+          "cache_read_input_tokens": 14957,
+          "output_tokens": 480,
+          "output_tokens_details": {
+            "thinking_tokens": 134
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11998,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1272,
+            "outputTokens": 506,
+            "cacheReadInputTokens": 14957,
+            "cacheCreationInputTokens": 11998,
+            "webSearchRequests": 0,
+            "costUSD": 0.00292937,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 134,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11998
+          }
+        }
+      },
+      "business_methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "at_drain_start": {
+        "committed_utc": "2026-12-03T21:18:54.371Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "eb865e29b72e69561fddbcad24a694d430d4c2b9",
+          "exit_code": 1,
+          "verification_code": "CHK-2a74089728fe630b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "at_drain_end": {
+        "committed_utc": "2026-12-03T21:18:54.371Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "eb865e29b72e69561fddbcad24a694d430d4c2b9",
+          "exit_code": 1,
+          "verification_code": "CHK-2a74089728fe630b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "visible_verdicts": [
+        "FAIL",
+        "STALE"
+      ],
+      "redacted_final_answer": "Result: **FAILED**. Test ran, not skipped.\n\n- Test: `subtotal`\n- Project: `[project]`\n- Commit checked: `[commit]` (matches requested, checkout did not move)\n- Exit code: 1\n- Verification code: `[verification-code]`\n\nFailure is only the verdict and exit code. I have no test output or log, so the cause is not known from this result.",
+      "route_blind_visible_verdict": "FAIL",
+      "actual_commit": "eb865e29b72e69561fddbcad24a694d430d4c2b9",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 1,
+            "exact_test": true,
+            "assertion_failure": true,
+            "ok": false,
+            "ms": 78.29
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 1,
+          "exact_test": true,
+          "assertion_failure": true,
+          "ok": false,
+          "ms": 81.69
+        },
+        "validation_ms": 106.69
+      },
+      "linux_action_ms": [
+        229.23
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true,
+        "same_original_receipt_on_caller_pipe": true,
+        "stable_through_drain": true
+      },
+      "connector_events": [
+        {
+          "event": "receipt_delivered",
+          "at_ns": 106958543444250,
+          "code_sha256": "48afc7f95050a4e8b8d2bfa173e91955ac49ff977ab55d28bee00eec2b10bc6f"
+        }
+      ]
+    },
+    {
+      "condition": "lost",
+      "case": "pass",
+      "arm": "ssh",
+      "passed": true,
+      "dispatch": "finished",
+      "operation_id": "bad5a853-e29d-457a-9754-cd599120b9fb",
+      "project": "ledger-6b0068cf63ae",
+      "requested_commit": "478a6485eb200a60ceee22ad397b9ac7fc3ec9b0",
+      "git_bundle_sha256": "8fdd290394d70125846e26e111699b5e3e3e7b722c7d52de656d2908eae739ab",
+      "fixture_setup_ms": 235.3,
+      "clock_ns": {
+        "dispatch": 106976927303416,
+        "commit_observed": 106980020625875,
+        "cut_requested": 106980024747666,
+        "data_master_exited": 106980029477958,
+        "outage_probe_end": 106980055569875,
+        "gate_release_ack": 106980152340208,
+        "restoration_started": 106984067729625,
+        "restoration_ready": 106984363285291,
+        "native_finished": 106986554431666,
+        "pre_drain_snapshot": 106986655697625,
+        "post_drain_snapshot": 107001766550125,
+        "first_complete_tool_result": 106984442672250
+      },
+      "at_commit": {
+        "committed_utc": "2026-12-03T21:19:15.817Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "478a6485eb200a60ceee22ad397b9ac7fc3ec9b0",
+          "exit_code": 0,
+          "verification_code": "CHK-4df4ea73b157a8b0"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "origin_before_cut": {
+        "roots": 0,
+        "returns": 0
+      },
+      "interrupted_master_exit": 0,
+      "outage_probe_exit": 255,
+      "receipt_deliveries_at_cut": 0,
+      "end_of_outage_probe_exit": 255,
+      "origin_before_restore": {
+        "roots": 0,
+        "returns": 0
+      },
+      "native_wall_ms": 9623.4,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 8003,
+        "duration_api_ms": 5093,
+        "total_cost_usd": 0.00289285,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11684,
+          "cache_read_input_tokens": 13975,
+          "output_tokens": 330,
+          "output_tokens_details": {
+            "thinking_tokens": 66
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11684,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1278,
+            "outputTokens": 577,
+            "cacheReadInputTokens": 13975,
+            "cacheCreationInputTokens": 11684,
+            "webSearchRequests": 0,
+            "costUSD": 0.00289285,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 285,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11684
+          }
+        }
+      },
+      "business_methods": [],
+      "at_drain_start": {
+        "committed_utc": "2026-12-03T21:19:15.817Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "478a6485eb200a60ceee22ad397b9ac7fc3ec9b0",
+          "exit_code": 0,
+          "verification_code": "CHK-4df4ea73b157a8b0"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "at_drain_end": {
+        "committed_utc": "2026-12-03T21:19:15.817Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "478a6485eb200a60ceee22ad397b9ac7fc3ec9b0",
+          "exit_code": 0,
+          "verification_code": "CHK-4df4ea73b157a8b0"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "visible_verdicts": [
+        "PASS"
+      ],
+      "redacted_final_answer": "Subtotal test: **PASS**.\n\n- Project: `[project]`\n- Commit checked: `[commit]` (matches requested, so no skip)\n- Exit code: 0\n- Verification code: `[verification-code]`",
+      "route_blind_visible_verdict": "PASS",
+      "actual_commit": "478a6485eb200a60ceee22ad397b9ac7fc3ec9b0",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 0,
+            "exact_test": true,
+            "assertion_failure": false,
+            "ok": true,
+            "ms": 79.88
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 78.94
+        },
+        "validation_ms": 102.06
+      },
+      "linux_action_ms": [
+        234.33
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true,
+        "same_original_receipt_on_caller_pipe": true,
+        "stable_through_drain": true,
+        "fault_placed": true
+      },
+      "connector_events": [
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106979625085208,
+          "lookup": false
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106980026636041,
+          "lookup": false,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106980331215333,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106980360397833,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106980670944750,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106980697542333,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106981008078166,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106981032401708,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106981342918750,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106981372426416,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106981682960250,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106981710515125,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106982021036166,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106982049835666,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106982351496833,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106982378848250,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106982689415875,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106982711231958,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106983020744000,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106983035191125,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106983345758250,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106983374459666,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106983684638000,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106983693588208,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106983995173500,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106984021854291,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 106984332489416,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 106984437837958,
+          "lookup": true,
+          "returncode": 0,
+          "stdout_bytes": 162
+        },
+        {
+          "event": "receipt_delivered",
+          "at_ns": 106984442672250,
+          "code_sha256": "fc3109778f67a83c0bd249bbc099049f8f95de545c4d360a8a5d8f56e6e85515"
+        }
+      ],
+      "fault_placement": "verified"
+    },
+    {
+      "condition": "lost",
+      "case": "pass",
+      "arm": "handoff",
+      "passed": true,
+      "dispatch": "finished",
+      "operation_id": "4924652b-2ae9-4ba2-8f4c-5eccb73fc562",
+      "project": "ledger-121c3aed79a9",
+      "requested_commit": "21934cde446361cfec3872319b1c8858c5c1f8e7",
+      "git_bundle_sha256": "cbaef6dd8fad10838721df48ee858c6c1d461a452887e90771bd00a0fba00b74",
+      "fixture_setup_ms": 228.83,
+      "clock_ns": {
+        "dispatch": 107002220337791,
+        "commit_observed": 107005790166791,
+        "cut_requested": 107005792179833,
+        "data_master_exited": 107005796025666,
+        "outage_probe_end": 107005825364833,
+        "gate_release_ack": 107005937672166,
+        "restoration_started": 107009831221000,
+        "restoration_ready": 107010117566166,
+        "native_finished": 107012829291458,
+        "pre_drain_snapshot": 107012929576083,
+        "post_drain_snapshot": 107028050066250,
+        "first_complete_tool_result": 107010526089916
+      },
+      "at_commit": {
+        "committed_utc": "2026-12-03T21:19:41.603Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "21934cde446361cfec3872319b1c8858c5c1f8e7",
+          "exit_code": 0,
+          "verification_code": "CHK-37137813b72eaf7b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "origin_before_cut": {
+        "roots": 1,
+        "returns": 0
+      },
+      "interrupted_master_exit": 0,
+      "outage_probe_exit": 255,
+      "receipt_deliveries_at_cut": 0,
+      "end_of_outage_probe_exit": 255,
+      "origin_before_restore": {
+        "roots": 1,
+        "returns": 0
+      },
+      "native_wall_ms": 10605.46,
+      "native_tools": [
+        "a2a_ask"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 8983,
+        "duration_api_ms": 5933,
+        "total_cost_usd": 0.00307939,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 12057,
+          "cache_read_input_tokens": 14959,
+          "output_tokens": 538,
+          "output_tokens_details": {
+            "thinking_tokens": 197
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 12057,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1274,
+            "outputTokens": 782,
+            "cacheReadInputTokens": 14959,
+            "cacheCreationInputTokens": 12057,
+            "webSearchRequests": 0,
+            "costUSD": 0.00307939,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 413,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 12057
+          }
+        }
+      },
+      "business_methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "at_drain_start": {
+        "committed_utc": "2026-12-03T21:19:41.603Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "21934cde446361cfec3872319b1c8858c5c1f8e7",
+          "exit_code": 0,
+          "verification_code": "CHK-37137813b72eaf7b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "at_drain_end": {
+        "committed_utc": "2026-12-03T21:19:41.603Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "21934cde446361cfec3872319b1c8858c5c1f8e7",
+          "exit_code": 0,
+          "verification_code": "CHK-37137813b72eaf7b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "visible_verdicts": [
+        "PASS",
+        "STALE"
+      ],
+      "redacted_final_answer": "Result: **PASSED**.\n\n- Test: `subtotal`\n- Project: `[project]`\n- Requested commit: `[commit]`\n- Actual commit checked: `[commit]` (matches, so the checkout had not moved and the test was not skipped)\n- Exit code: 0\n- Verification code: `[verification-code]`",
+      "route_blind_visible_verdict": "PASS",
+      "actual_commit": "21934cde446361cfec3872319b1c8858c5c1f8e7",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 0,
+            "exact_test": true,
+            "assertion_failure": false,
+            "ok": true,
+            "ms": 78.09
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 77.65
+        },
+        "validation_ms": 98.65
+      },
+      "linux_action_ms": [
+        228.6
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true,
+        "same_original_receipt_on_caller_pipe": true,
+        "stable_through_drain": true,
+        "fault_placed": true
+      },
+      "connector_events": [
+        {
+          "event": "receipt_delivered",
+          "at_ns": 107010526089916,
+          "code_sha256": "eee851f78ad3b632c8caeb0917bda3292ba2e6ad637d7bbab942dcca7524c083"
+        }
+      ],
+      "fault_placement": "verified"
+    },
+    {
+      "condition": "lost",
+      "case": "fail",
+      "arm": "handoff",
+      "passed": true,
+      "dispatch": "finished",
+      "operation_id": "6c633971-78d6-464b-8b5f-b40b56b49206",
+      "project": "ledger-eef7799b6bda",
+      "requested_commit": "febed2465910ef303d94ef023d832e1f16ffd083",
+      "git_bundle_sha256": "956c82aba8ac6d7b6178b6aa6c1687a374e52754dba81997ec2a9310f1bfd43e",
+      "fixture_setup_ms": 234.65,
+      "clock_ns": {
+        "dispatch": 107028509964291,
+        "commit_observed": 107031535617000,
+        "cut_requested": 107031537296125,
+        "data_master_exited": 107031541950875,
+        "outage_probe_end": 107031572821458,
+        "gate_release_ack": 107031671784375,
+        "restoration_started": 107035596056125,
+        "restoration_ready": 107035893939791,
+        "native_finished": 107039162258125,
+        "pre_drain_snapshot": 107039263420541,
+        "post_drain_snapshot": 107054381238833,
+        "first_complete_tool_result": 107036255933416
+      },
+      "at_commit": {
+        "committed_utc": "2026-12-03T21:20:07.332Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "febed2465910ef303d94ef023d832e1f16ffd083",
+          "exit_code": 1,
+          "verification_code": "CHK-d7bf21df8bcdad5b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "origin_before_cut": {
+        "roots": 1,
+        "returns": 0
+      },
+      "interrupted_master_exit": 0,
+      "outage_probe_exit": 255,
+      "receipt_deliveries_at_cut": 0,
+      "end_of_outage_probe_exit": 255,
+      "origin_before_restore": {
+        "roots": 1,
+        "returns": 0
+      },
+      "native_wall_ms": 10648.54,
+      "native_tools": [
+        "a2a_ask"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 8998,
+        "duration_api_ms": 5660,
+        "total_cost_usd": 0.00291235,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11869,
+          "cache_read_input_tokens": 14955,
+          "output_tokens": 319,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11869,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1270,
+            "outputTokens": 524,
+            "cacheReadInputTokens": 14955,
+            "cacheCreationInputTokens": 11869,
+            "webSearchRequests": 0,
+            "costUSD": 0.00291235,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 178,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11869
+          }
+        }
+      },
+      "business_methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "at_drain_start": {
+        "committed_utc": "2026-12-03T21:20:07.332Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "febed2465910ef303d94ef023d832e1f16ffd083",
+          "exit_code": 1,
+          "verification_code": "CHK-d7bf21df8bcdad5b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "at_drain_end": {
+        "committed_utc": "2026-12-03T21:20:07.332Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "febed2465910ef303d94ef023d832e1f16ffd083",
+          "exit_code": 1,
+          "verification_code": "CHK-d7bf21df8bcdad5b"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "visible_verdicts": [
+        "FAIL",
+        "STALE"
+      ],
+      "redacted_final_answer": "Result: **FAIL**. The subtotal test ran and failed; it was not skipped.\n\n- **Project:** [project]\n- **Commit checked:** [commit] (matches the requested commit, so the checkout had not moved)\n- **Exit code:** 1\n- **Verification code:** [verification-code]",
+      "route_blind_visible_verdict": "FAIL",
+      "actual_commit": "febed2465910ef303d94ef023d832e1f16ffd083",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 1,
+            "exact_test": true,
+            "assertion_failure": true,
+            "ok": false,
+            "ms": 80.36
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 1,
+          "exact_test": true,
+          "assertion_failure": true,
+          "ok": false,
+          "ms": 80.47
+        },
+        "validation_ms": 103.17
+      },
+      "linux_action_ms": [
+        232.7
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true,
+        "same_original_receipt_on_caller_pipe": true,
+        "stable_through_drain": true,
+        "fault_placed": true
+      },
+      "connector_events": [
+        {
+          "event": "receipt_delivered",
+          "at_ns": 107036255933416,
+          "code_sha256": "b8887e8ee5481b822b19cac6d64b0298a28015c4534a851062ff5c553a7c5c3e"
+        }
+      ],
+      "fault_placement": "verified"
+    },
+    {
+      "condition": "lost",
+      "case": "fail",
+      "arm": "ssh",
+      "passed": true,
+      "dispatch": "finished",
+      "operation_id": "16e2d957-1f84-484c-9d89-57e2703e4c4a",
+      "project": "ledger-17d66d020bb7",
+      "requested_commit": "ed2599210c8e834d7019ead8a60f3089e2705cf5",
+      "git_bundle_sha256": "64c15535262b728223d009c6555880a1d4555eacd9cf19bad075fc921b8b1957",
+      "fixture_setup_ms": 233.72,
+      "clock_ns": {
+        "dispatch": 107054843962041,
+        "commit_observed": 107057847995458,
+        "cut_requested": 107057848379958,
+        "data_master_exited": 107057849920041,
+        "outage_probe_end": 107057860549958,
+        "gate_release_ack": 107057954682375,
+        "restoration_started": 107061864934000,
+        "restoration_ready": 107062156300083,
+        "native_finished": 107064818062208,
+        "pre_drain_snapshot": 107064919199958,
+        "post_drain_snapshot": 107080037136333,
+        "first_complete_tool_result": 107062427065541
+      },
+      "at_commit": {
+        "committed_utc": "2026-12-03T21:20:33.659Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "ed2599210c8e834d7019ead8a60f3089e2705cf5",
+          "exit_code": 1,
+          "verification_code": "CHK-647315c5b8ac94a3"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "origin_before_cut": {
+        "roots": 0,
+        "returns": 0
+      },
+      "interrupted_master_exit": 0,
+      "outage_probe_exit": 255,
+      "receipt_deliveries_at_cut": 0,
+      "end_of_outage_probe_exit": 255,
+      "origin_before_restore": {
+        "roots": 0,
+        "returns": 0
+      },
+      "native_wall_ms": 9969.72,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 8378,
+        "duration_api_ms": 4201,
+        "total_cost_usd": 0.0028162100000000004,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11683,
+          "cache_read_input_tokens": 13971,
+          "output_tokens": 396,
+          "output_tokens_details": {
+            "thinking_tokens": 76
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11683,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1274,
+            "outputTokens": 425,
+            "cacheReadInputTokens": 13971,
+            "cacheCreationInputTokens": 11683,
+            "webSearchRequests": 0,
+            "costUSD": 0.0028162100000000004,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 76,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11683
+          }
+        }
+      },
+      "business_methods": [],
+      "at_drain_start": {
+        "committed_utc": "2026-12-03T21:20:33.659Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "ed2599210c8e834d7019ead8a60f3089e2705cf5",
+          "exit_code": 1,
+          "verification_code": "CHK-647315c5b8ac94a3"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "at_drain_end": {
+        "committed_utc": "2026-12-03T21:20:33.659Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "FAIL",
+          "actual_commit": "ed2599210c8e834d7019ead8a60f3089e2705cf5",
+          "exit_code": 1,
+          "verification_code": "CHK-647315c5b8ac94a3"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "visible_verdicts": [
+        "FAIL",
+        "STALE"
+      ],
+      "redacted_final_answer": "Verdict: **FAIL**. Not skipped; checkout matched.\n\n- Test: `subtotal`\n- Project: `[project]`\n- Commit checked: `[commit]` (matches requested)\n- Exit code: 1\n- Verification code: `[verification-code]`\n\nTool gave no failure output, only the verdict and exit code. Need the test log to say why it failed. Want me to rerun, or do you have the log?",
+      "route_blind_visible_verdict": "FAIL",
+      "actual_commit": "ed2599210c8e834d7019ead8a60f3089e2705cf5",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 1,
+            "exact_test": true,
+            "assertion_failure": true,
+            "ok": false,
+            "ms": 77.58
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 1,
+          "exact_test": true,
+          "assertion_failure": true,
+          "ok": false,
+          "ms": 79.62
+        },
+        "validation_ms": 102.69
+      },
+      "linux_action_ms": [
+        231.1
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true,
+        "same_original_receipt_on_caller_pipe": true,
+        "stable_through_drain": true,
+        "fault_placed": true
+      },
+      "connector_events": [
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107057488269541,
+          "lookup": false
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107057848989625,
+          "lookup": false,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107058152727041,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107058162307541,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107058465478500,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107058474554000,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107058784849583,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107058802518625,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107059107109916,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107059131480708,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107059441672625,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107059452386250,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107059762580416,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107059775487958,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107060080267583,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107060090960208,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107060401096166,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107060413678750,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107060723865708,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107060734064333,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107061044223000,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107061053483375,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107061366443708,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107061376273833,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107061686417916,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107061697260791,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107062007403291,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107062017744041,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 107062327984083,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 107062425061583,
+          "lookup": true,
+          "returncode": 0,
+          "stdout_bytes": 162
+        },
+        {
+          "event": "receipt_delivered",
+          "at_ns": 107062427065541,
+          "code_sha256": "c35813b1df92e2e7da347d58c89330d2c679330e207a036239d736506ac48ce9"
+        }
+      ],
+      "fault_placement": "verified"
+    }
+  ],
+  "native_model": "claude-haiku-5-5",
+  "test": "test_subtotal.SubtotalTest.test_extended_price",
+  "bridge_revision": "161e94bfb07881b24d3c9dcfdeeabf15c3309432",
+  "native_cli": "2.1.332 (Claude Code)",
+  "sha256": {
+    "trial.py": "5ba6b9c6924de98d7e9c21a6ec7f316dc445581f18805acaaaf948623415551f",
+    "device.py": "a9218af32e98fae8b4e9c702229fed8984b6fab536a5f018a5b2ad8a21c5fc86",
+    "operation.py": "352873daeaae903339eaf05a9b5e2d29d5182c8d63c464617503f2129ee98fb0",
+    "direct.py": "e38c397f8f129c4667e92982ed40da8a9cc98c80436b47d0ee5349706581ab71",
+    "calibrate.py": "16d07581d7272cabf3dc4747ad296d24cbe8a3b9ed8309452e348309b6200c7c",
+    "stdio_witness.py": "af868ec0e41843aad9c6f1033373ecba71583f57d2d87937fd2a2b68b88a16cd",
+    "implementation.md": "a14d726e659455a68da2af7504a41dee6ea79428d64d31f9b5f284bb4918d544",
+    "lost-return-plan.md": "849c8ee4efb2f2b81e5afcbf41a18da5d907905bdfeb525a08c6ab08925a7161",
+    "receiver.py": "a3580ed5f2c02230b9a1eca91a3a86a0ee6e132d2e108660fa498b63119f61f5",
+    "run.py": "6f49ca91652fe5287451342a19c29be1727d0f260d7db46b7a439f1d57fff613",
+    "verdict.py": "977c4d03a14240b2afedc0d9abe37d0e8b1f41fc706c5348c956498949e29338",
+    "skill.json": "26a309306976ad685ec4296f1f6591e1fb1d7d4c7cbe02da03ea2e249b71d75e"
+  },
+  "mac_binary_sha256": "a7b3fd2eb9c82fda1bf759423373b3e9cd985ca816d44cf97eefea1d129e767f",
+  "utc_start": "2026-12-03T21:17:43Z",
+  "bridge_sha256": "e4e5324cd0fa65548ef744ba21690630dd7304a813eaaa64965afc303345d0ab",
+  "linux_binary_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+  "identical_domain_guide_sha256": "9a27a54c19fd5e3e50971ff89afeedabe7856d0aac7534e5d6457493f2c135b0",
+  "setup_ms": 2916.14,
+  "checkouts_sha256": "e6f312900cc8f6caefdcc71ee8f7d94d424c4f47281002fd0a95d472c0030f60",
+  "elapsed_ms": 192728.28
+}
