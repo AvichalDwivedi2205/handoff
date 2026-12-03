@@ -15,6 +15,19 @@ Each guarded stale submission returned a specific conflict, and every second que
 
 An earlier physical run stopped on its first ordinary assignment. The stale value had already committed and the later valid selection was refused. The MCP SDK hid the reason in a generic tool error, so the evaluator could not classify the refusal. All eight registrations from that attempt are in the data. The bridge now forwards two recognized conflict messages to its caller. A fresh complete run supplied the table above. [MCP error and negotiation regressions](../../tests/remote_binding.py)
 
+## Could an existing A2A application do this itself?
+
+Yes. An independent service built on the official A2A JavaScript SDK 1.3.0 ran the same forced conflict on the same two machines. The scripted Mac caller used the official A2A Python SDK 1.4.0. The ordinary service received the decision word in a text part. For the stronger control, the application received a small JSON object in a standard text part and ran a conditional SQLite update checking its own saved question ID before invoking its worker. Both versions used the upstream SDK request handler, the SDK SQLite task store, a separate application ledger, the same Qwen model and fresh databases. The service restarted while the second question was open.
+
+| Official JS SDK application, four assignments per mode | Stale selections committed | Intended selections committed |
+| --- | ---: | ---: |
+| Standard task and context IDs | 4/4 | 0/4 |
+| Application checks its current question in SQLite | 0/4 | 4/4 |
+
+All eight SDK assignments invoked Qwen exactly once and produced one selection. **Handoff and the guarded SDK application tied** on stale-write prevention and on completing the current decision. Handoff supplies a discoverable condition that a bridge can apply to cooperating services. The app-owned control achieves the behavior using application-specific text and storage. The SDK control used direct client calls and Handoff used a stdio MCP bridge, so the cross-backend comparison measures the final outcome. Both services restarted at a known pause. The comparison leaves crash behavior between an application's conditional update and its business action unmeasured. [SDK plan](question-binding-sdk-plan.md) · [All SDK assignments and source hashes](question-binding-sdk-results.json.gz) · [Application-owned SQLite check](sdk_question_guard.mjs)
+
+![Every unguarded physical trial committed the stale choice. Every guarded trial committed the intended choice on both servers.](question-binding.png)
+
 ## Independent gateway processes
 
 In the registered local experiment, two gateway processes on a Mac shared the same SQLite profile and credential. The paired receiver used a return-only route. The two questions had different meanings, first a day and then a time. We sent a delayed day to the time question using a fresh message ID.
@@ -36,4 +49,13 @@ cargo build --release --locked
 python3 tests/a2a_question_binding.py --blocks 24 --output /tmp/handoff-local-bounds.json
 uv run --script tests/remote_binding.py
 uv run --script bench/a2a/question_binding_device.py "$host" --output /tmp/handoff-device-bounds.json
+```
+
+
+For the independent SDK cohort, stage the comparison application alongside the pinned npm dependencies described in the multi-turn setup. The controller checks the remote source digests and uses a fresh service for each assignment.
+
+```sh
+rsync -a bench/a2a/{clarification_host.py,clarification_agent.mjs,sdk_question_guard.mjs,package-lock.json} "$host:$sdk_dir/"
+uv run --script bench/a2a/question_binding_sdk.py "$host" --sdk-dir "$sdk_dir" --output /tmp/sdk-device-bounds.json
+uv run --with matplotlib python bench/a2a/question_binding_card.py
 ```

@@ -1,5 +1,8 @@
 # Handoff
 
+A delayed answer can land on the wrong question even when it carries the right task ID. In four deliberately forced Mac-to-Linux conflicts, Handoff's optional question-ID check prevented all four stale selections and committed all four current choices. An independent official A2A SDK application with a SQLite check matched it. [Benchmark and reproduction](bench/a2a/question-binding.md) · [Shareable chart](bench/a2a/question-binding.png) · [Add a host-displayed choice](adapters/remote-picker.md)
+
+
 Development is staying at 0.8.0. In the latest single-machine replication, a Codex user got six of six correct answers back in the original turn from an idle Claude Code receiver. The direct native control also completed six of six and had a lower median latency. Six Handoff lookups also recovered after an eight-second service interruption with only an outbound return path. The separate T3 enrollment pilot still requires direct user confirmation. [Live results and reproduction](bench/RECEIVER-PILOT.md) · [Connect a receiving session](adapters/README.md#connect-a-receiving-session) · [Current milestones](ROADMAP.md)
 
 Codex and Claude Code on a Mac recovered the original ticket from a crashed Linux worker through both Handoff and the official A2A JavaScript SDK. Waiting inside the portable MCP tool took 16 model-issued calls for 16 requests. Immediate return took 34 calls for 16 requests. Both modes were exact on every assignment. [Cross-device comparison and data](bench/a2a/native-effect.md) · [Chart for sharing](bench/a2a/native-effect.png)
