@@ -242,9 +242,36 @@ async fn card(State(g): State<Arc<Gateway>>, request: HeaderMap) -> Response {
     response
 }
 
-fn task(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapshot> {
+const MAX_HISTORY: usize = 32;
+
+fn history_limit(value: &Value) -> Rpc<usize> {
+    if value.is_null() {
+        return Ok(0);
+    }
+    value
+        .as_u64()
+        .filter(|n| *n <= i32::MAX as u64)
+        .map(|n| (n as usize).min(MAX_HISTORY))
+        .ok_or(INVALID)
+}
+
+fn task(
+    st: &Store,
+    scope: &str,
+    id: &str,
+    turn: Option<&str>,
+    history: usize,
+) -> Rpc<TaskSnapshot> {
+    let read = || -> Rpc<TaskSnapshot> {
+        let mut snapshot = task_snapshot(st, scope, id, turn)?;
+        if history > 0 {
+            snapshot.view["history"] =
+                Value::Array(task_history(st, scope, id, &snapshot, history)?);
+        }
+        Ok(snapshot)
+    };
     let tx = st.db.unchecked_transaction().map_err(|_| INTERNAL)?;
-    let snapshot = task_snapshot(st, scope, id, turn)?;
+    let snapshot = read()?;
     tx.commit().map_err(|_| INTERNAL)?;
     if !snapshot.needs_expiry_pin {
         return Ok(snapshot);
@@ -253,7 +280,7 @@ fn task(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapsh
     // response or valid continuation may have committed during the first read.
     let tx = rusqlite::Transaction::new_unchecked(&st.db, TransactionBehavior::Immediate)
         .map_err(|_| INTERNAL)?;
-    let snapshot = task_snapshot(st, scope, id, turn)?;
+    let snapshot = read()?;
     if snapshot.needs_expiry_pin {
         pin_failure(&tx, id)?;
     }
@@ -272,6 +299,71 @@ struct TaskSnapshot {
     view: Value,
     current: String,
     needs_expiry_pin: bool,
+}
+
+// Follow the linked turns backwards within the already-authorized snapshot. Each
+// turn contributes at least its user message, so at most 'limit' turns are needed.
+fn task_history(
+    st: &Store,
+    scope: &str,
+    root: &str,
+    snapshot: &TaskSnapshot,
+    limit: usize,
+) -> Rpc<Vec<Value>> {
+    let mut statement = st.db.prepare_cached(
+        "WITH RECURSIVE recent(turn, depth) AS (
+            VALUES (?2, 0)
+            UNION ALL
+            SELECT t.previous, r.depth + 1 FROM recent r
+            JOIN a2a_turns t ON t.turn=r.turn AND t.root=?1 AND t.scope=?3
+            WHERE r.depth + 1 < ?4
+         )
+         SELECT r.depth, COALESCE(t.message, a.message), json_extract(o.body, '$.goal'),
+                i.id, json_extract(i.body, '$.text')
+         FROM recent r
+         JOIN outgoing o ON o.id=r.turn
+         JOIN outgoing origin ON origin.id=?1 AND origin.peer=o.peer
+         LEFT JOIN a2a_turns t ON t.turn=r.turn AND t.root=?1 AND t.scope=?3
+         LEFT JOIN a2a_tasks a ON a.id=r.turn AND a.id=?1 AND a.scope=?3
+         LEFT JOIN returns ret ON ret.request=r.turn AND ret.peer=o.peer
+         LEFT JOIN incoming i ON i.id=ret.reply AND i.peer=ret.peer AND json_extract(i.body,'$.kind')='turn_status'
+         ORDER BY r.depth"
+    ).map_err(|_| INTERNAL)?;
+    let message = |id: String, role: &str, text: String| {
+        json!({
+            "messageId":id,"taskId":root,"contextId":snapshot.view["contextId"],"role":role,"parts":[{"text":text}]
+        })
+    };
+    let mut result = Vec::with_capacity(limit);
+    let mut rows = statement
+        .query(params![root, snapshot.current, scope, limit])
+        .map_err(|_| INTERNAL)?;
+    while let Some(row) = rows.next().map_err(|_| INTERNAL)? {
+        let depth: usize = row.get(0).map_err(|_| INTERNAL)?;
+        // A final failure can be pinned before a late question arrives. Include a
+        // current agent message only if this same snapshot actually exposes it.
+        if (depth != 0 || snapshot.view["status"]["message"].is_object())
+            && let Some(reply) = row.get::<_, Option<String>>(3).map_err(|_| INTERNAL)?
+        {
+            result.push(message(
+                reply,
+                "ROLE_AGENT",
+                row.get(4).map_err(|_| INTERNAL)?,
+            ));
+        }
+        if result.len() < limit {
+            result.push(message(
+                row.get(1).map_err(|_| INTERNAL)?,
+                "ROLE_USER",
+                row.get(2).map_err(|_| INTERNAL)?,
+            ));
+        }
+        if result.len() == limit {
+            break;
+        }
+    }
+    result.reverse();
+    Ok(result)
 }
 
 // Caller holds a SQLite transaction so scope, current turn and its result agree.
@@ -377,9 +469,6 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value, pin_new_turn: bool) -> R
         || cfg
             .get("acceptedOutputModes")
             .is_some_and(|v| !v.is_array())
-        || cfg
-            .get("historyLength")
-            .is_some_and(|v| v.as_u64().is_none())
     {
         return Err(INVALID);
     }
@@ -493,12 +582,19 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value, pin_new_turn: bool) -> R
     };
     tx.commit().map_err(|_| INTERNAL)?;
     crate::pulse::Topic::Outbox.signal(&st.home);
-    task(st, &g.scope, &id, turn.as_deref())
+    task(st, &g.scope, &id, turn.as_deref(), 0)
 }
 
 enum Operation {
-    Send { params: Value, pin_new_turn: bool },
-    Read { id: String, turn: Option<String> },
+    Send {
+        params: Value,
+        pin_new_turn: bool,
+    },
+    Read {
+        id: String,
+        turn: Option<String>,
+        history: usize,
+    },
 }
 
 async fn database(g: &Arc<Gateway>, op: Operation) -> Rpc<TaskSnapshot> {
@@ -512,19 +608,44 @@ async fn database(g: &Arc<Gateway>, op: Operation) -> Rpc<TaskSnapshot> {
                 params,
                 pin_new_turn,
             } => submit(&st, &g, &pk, &params, pin_new_turn),
-            Operation::Read { id, turn } => task(&st, &g.scope, &id, turn.as_deref()),
+            Operation::Read { id, turn, history } => {
+                task(&st, &g.scope, &id, turn.as_deref(), history)
+            }
         }
     })
     .await
     .map_err(|_| INTERNAL)?
 }
 
-async fn read(g: &Arc<Gateway>, p: &Value) -> Rpc<TaskSnapshot> {
+async fn read(g: &Arc<Gateway>, p: &Value, history: usize) -> Rpc<TaskSnapshot> {
     database(
         g,
         Operation::Read {
             id: field(p, "id")?.into(),
             turn: None,
+            history,
+        },
+    )
+    .await
+}
+
+// Only materialize history when returning a task to a client, and bind it to
+// the exact turn that satisfied the send even if a continuation has since arrived.
+async fn send_result(
+    g: &Arc<Gateway>,
+    state: Rpc<TaskSnapshot>,
+    history: usize,
+) -> Rpc<TaskSnapshot> {
+    let snapshot = state?;
+    if history == 0 {
+        return Ok(snapshot);
+    }
+    database(
+        g,
+        Operation::Read {
+            id: snapshot.view["id"].as_str().ok_or(INTERNAL)?.into(),
+            turn: Some(snapshot.current),
+            history,
         },
     )
     .await
@@ -560,6 +681,7 @@ async fn stream_task(
     p: &Value,
     id: &Value,
     binding: bool,
+    history: usize,
 ) -> Response {
     let Ok(slot) = g.streams.clone().try_acquire_owned() else {
         return (
@@ -573,16 +695,17 @@ async fn stream_task(
         if let Err(e) = question_binding(&p["message"], binding) {
             return rpc_error(id, e);
         }
-        database(
+        let state = database(
             g,
             Operation::Send {
                 params: p.clone(),
                 pin_new_turn: true,
             },
         )
-        .await
+        .await;
+        send_result(g, state, history).await
     } else {
-        read(g, p).await
+        read(g, p, 0).await
     };
     let initial = match initial {
         Ok(task) => task,
@@ -610,7 +733,7 @@ async fn stream_task(
         if !pending { return; }
         let mut poll = Duration::from_millis(50);
         loop {
-            let lookup = Operation::Read { id: root.clone(), turn: Some(initial.current.clone()) };
+            let lookup = Operation::Read { id: root.clone(), turn: Some(initial.current.clone()), history: 0 };
             let view = match database(&g, lookup).await {
                 Ok(snapshot) => snapshot.view,
                 Err(e) => {
@@ -704,6 +827,17 @@ async fn call(g: &Arc<Gateway>, method: &str, p: &Value, id: &Value, binding: bo
     let Ok(_request) = g.requests.try_acquire() else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
+    let history = match method {
+        "SendMessage" | "SendStreamingMessage" => {
+            history_limit(&p["configuration"]["historyLength"])
+        }
+        "GetTask" => history_limit(&p["historyLength"]),
+        _ => Ok(0),
+    };
+    let history = match history {
+        Ok(n) => n,
+        Err(fault) => return rpc_error(id, fault),
+    };
     let result = match method {
         "SendMessage" => {
             if let Err(fault) = question_binding(&p["message"], binding) {
@@ -745,20 +879,23 @@ async fn call(g: &Arc<Gateway>, method: &str, p: &Value, id: &Value, binding: bo
                 let lookup = Operation::Read {
                     id: root.to_owned(),
                     turn: Some(pending.current.clone()),
+                    history: 0,
                 };
                 wait_for_reply(&mut replies, poll).await;
                 poll = (poll * 2).min(Duration::from_millis(500));
                 state = database(g, lookup).await;
             }
-            state.map(|t| json!({"task":t.view}))
+            send_result(g, state, history)
+                .await
+                .map(|t| json!({"task":t.view}))
         }
-        "GetTask" => read(g, p).await.map(|t| t.view),
-        "CancelTask" => read(g, p).await.and(Err(Fault(
+        "GetTask" => read(g, p, history).await.map(|t| t.view),
+        "CancelTask" => read(g, p, 0).await.and(Err(Fault(
             -32002,
             "Dispatched handoffs cannot be cancelled",
         ))),
         "SendStreamingMessage" | "SubscribeToTask" => {
-            return stream_task(g, method, p, id, binding).await;
+            return stream_task(g, method, p, id, binding, history).await;
         }
         "ListTasks" => Err(UNSUPPORTED),
         "GetExtendedAgentCard" => Err(Fault(-32007, "No extended agent card")),
@@ -894,7 +1031,7 @@ mod tests {
                     writer.db.execute_batch("COMMIT")
                 });
                 assert_eq!(
-                    task(&st, "scope", id, None).unwrap().view["status"]["state"],
+                    task(&st, "scope", id, None, 0).unwrap().view["status"]["state"],
                     "TASK_STATE_FAILED"
                 );
                 release.join().unwrap()?;
@@ -914,7 +1051,7 @@ mod tests {
             )?;
             st.receive(&late, false)?;
             assert_eq!(
-                task(&st, "scope", id, None).unwrap().view["status"]["state"],
+                task(&st, "scope", id, None, 0).unwrap().view["status"]["state"],
                 "TASK_STATE_FAILED"
             );
         }

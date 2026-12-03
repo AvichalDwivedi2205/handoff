@@ -62,10 +62,10 @@ def run(binary, fixture, tmp, cleanup):
         flush=True,
     )
 
-    def sdk(endpoint, operation, msg_id):
+    def sdk(endpoint, operation, msg_id, *options):
         base, token = endpoint
         proc = subprocess.Popen(
-            ["node", fixture, base.removesuffix("/a2a"), operation, msg_id],
+            ["node", fixture, base.removesuffix("/a2a"), operation, msg_id, *options],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             bufsize=0,
@@ -143,6 +143,11 @@ def run(binary, fixture, tmp, cleanup):
     assert status["status"] == final["status"] == {"state": "TASK_STATE_COMPLETED"}
     assert rest(sdk(origin, "subscribe", root)) == [{"error": -32004}]
     assert rest(sdk(origin, "stream", msg_id)) == [{"task": final}]
+    (historical,) = rest(sdk(origin, "stream", msg_id, "2"))
+    assert [m["messageId"] for m in historical["task"]["history"]] == [
+        question,
+        follow["messageId"],
+    ]
     origin_home = tmp / "origin"
     pair.cli(origin_home, "sync")
     incoming = {
@@ -156,7 +161,7 @@ def run(binary, fixture, tmp, cleanup):
 
     # A blocking SendMessage also observes the turn whose work it dispatched.
     blocked_id = uid()
-    blocked = sdk(origin, "blocking", blocked_id)
+    blocked = sdk(origin, "blocking", blocked_id, "8")
     with closing(sqlite3.connect(origin_home / "state.db")) as db:
         deadline = time.monotonic() + 8
         while True:
@@ -183,6 +188,10 @@ def run(binary, fixture, tmp, cleanup):
     (observed,) = rest(blocked)
     assert observed["status"]["state"] == "TASK_STATE_INPUT_REQUIRED", observed
     assert observed["status"]["message"]["messageId"] == blocked_question
+    assert [m["messageId"] for m in observed["history"]] == [
+        blocked_id,
+        blocked_question,
+    ]
     assert (
         get(writer, blocked_root)["result"]["status"]["state"] == "TASK_STATE_COMPLETED"
     )

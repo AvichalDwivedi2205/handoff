@@ -225,6 +225,13 @@ def run(binary, previous, tmp, cleanup):
     assert endpoint == old
     assert send(endpoint, initial)["result"]["task"] == original
     assert get(endpoint, root)["result"] == original
+
+    def history(endpoint, task, length):
+        return rpc(endpoint, "GetTask", {"id": task, "historyLength": length})
+
+    assert history(endpoint, root, 1)["result"]["history"] == [
+        {**initial, "taskId": root, "contextId": original["contextId"]}
+    ]
     print(
         "PASS one-turn mapping, completion artifact and message replay after gateway restart",
         flush=True,
@@ -255,6 +262,7 @@ def run(binary, previous, tmp, cleanup):
 
     _, other = gateway(binary, secrets.token_hex(32))
     assert get(other, root)["error"]["code"] == -32001
+    assert history(other, root, 32)["error"]["code"] == -32001
     assert (
         send(other, message("attempt", taskId=root, contextId=context))["error"]["code"]
         == -32001
@@ -316,6 +324,35 @@ def run(binary, previous, tmp, cleanup):
         "TASK_STATE_COMPLETED",
     )
     assert final["artifacts"][0]["parts"] == [{"text": "Job scheduled."}]
+    expected = [
+        {**start, "taskId": root, "contextId": context},
+        paused["status"]["message"],
+        {**day, "contextId": context},
+        {
+            "role": "ROLE_AGENT",
+            "messageId": second_reply,
+            "parts": [{"text": "What time?"}],
+            "taskId": root,
+            "contextId": context,
+        },
+        winner,
+    ]
+    for limit in (0, 1, 2, 4, 5, 32, 2**31 - 1):
+        observed = history(endpoint, root, limit)["result"]
+        assert observed == ({**final, "history": expected[-limit:]} if limit else final)
+    for invalid in (False, -1, 1.2, 2**31, {}):
+        assert history(endpoint, root, invalid)["error"]["code"] == -32602
+        request = {
+            "message": message("Must not be queued"),
+            "configuration": {"historyLength": invalid, "returnImmediately": True},
+        }
+        assert rpc(endpoint, "SendMessage", request)["error"]["code"] == -32602
+    replay = rpc(
+        endpoint,
+        "SendMessage",
+        {"message": winner, "configuration": {"historyLength": 2}},
+    )
+    assert replay["result"]["task"] == {**final, "history": expected[-2:]}
     for turn in (start, day, winner):
         assert send(endpoint, turn)["result"]["task"] == final
     assert send(endpoint, message("new turn", taskId=root))["error"]["code"] == -32004
@@ -356,6 +393,10 @@ def run(binary, previous, tmp, cleanup):
         send(endpoint, message("reopen", taskId=cancel_root))["error"]["code"] == -32004
     )
     assert get(endpoint, root)["result"] == final
+    assert history(endpoint, root, 32)["result"]["history"] == expected
+    sibling = history(endpoint, cancel_root, 32)["result"]
+    assert sibling["history"][-1] == sibling["status"]["message"]
+    assert {m["taskId"] for m in sibling["history"]} == {cancel_root}
     print(
         "PASS distinct continuations race, terminal cancellation and isolated sibling task in a shared context",
         flush=True,
@@ -371,9 +412,31 @@ def run(binary, previous, tmp, cleanup):
             db.execute("UPDATE outgoing SET issued=0 WHERE id=?", (rid,)).rowcount == 1
         )
     assert get(endpoint, root)["result"]["status"]["state"] == "TASK_STATE_FAILED"
+    assert history(endpoint, root, 32)["result"]["history"] == [
+        {
+            **start,
+            "taskId": root,
+            "contextId": get(endpoint, root)["result"]["contextId"],
+        }
+    ]
     assert send(endpoint, message("late", taskId=root))["error"]["code"] == -32004
+    long_start = message("first of many")
+    long_root = send(endpoint, long_start)["result"]["task"]["id"]
+    turn, claim = receive("first of many", root=long_root)
+    ids = [long_start["messageId"]]
+    for step in range(17):
+        ids.append(respond(turn, claim, f"question {step}", "input-required"))
+        answer = message(f"answer {step}", taskId=long_root)
+        ids.append(answer["messageId"])
+        send(endpoint, answer)
+        turn, claim = receive(f"answer {step}", root=long_root, parent=turn)
+    respond(turn, claim, "final artifact")
+    capped = history(endpoint, long_root, 2**31 - 1)["result"]["history"]
+    assert [entry["messageId"] for entry in capped] == ids[-32:]
     cli(origin, "sync")
     assert {i["id"] for i in cli(dest, "inbox") if i["kind"] == "ask"} == seen
+    cli(origin, "revoke", "dest")
+    assert history(endpoint, root, 1)["error"]["code"] == -32001
     print(
         "PASS expired question rejects new input without creating receiver work",
         flush=True,
