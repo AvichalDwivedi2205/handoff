@@ -1,0 +1,150 @@
+"""Counterbalanced live Codex / T3 return-path pilot using disposable native sessions."""
+import argparse
+from contextlib import ExitStack
+import hashlib
+import itertools
+import json
+import os
+from pathlib import Path
+import secrets
+import shlex
+import shutil
+import subprocess as sp
+import sys
+import tempfile
+import time
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(cmd, cwd, env, timeout=120):
+    p = sp.run(cmd, cwd=cwd, env=env, text=True, capture_output=True, timeout=timeout)
+    if p.returncode:
+        raise RuntimeError((p.stderr or p.stdout)[-400:])
+    return p.stdout
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("codex-thread", "t3-thread", "t3-base", "project", "previous", "output"):
+        parser.add_argument("--" + arg, required=True)
+    o = parser.parse_args()
+    cwd = Path(o.project).resolve()
+    env = dict(os.environ, T3CODE_HOME=str(Path(o.t3_base).resolve()))
+    for key in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "T3CODE_THREAD_ID"):
+        env.pop(key, None)
+    current, previous = ROOT/"target/release/handoff", Path(o.previous).resolve()
+    t3 = shutil.which("t3")
+    orders = list(itertools.permutations(("previous", "same_turn", "native")))
+    cases = [(block, arm, "pilot-"+secrets.token_hex(6), "answer-"+secrets.token_hex(8), str(uuid.uuid4()))
+             for block, order in enumerate(orders,1) for arm in order]
+    report = {"design": "six counterbalanced blocks on one warm session pair", "deadline_s": 120,
+              "origin":run(["codex","--version"],cwd,env).strip(), "destination":run([t3,"--version"],cwd,env).strip(),
+              "previous_sha256":hashlib.sha256(previous.read_bytes()).hexdigest(),
+              "candidate_sha256":hashlib.sha256(current.read_bytes()).hexdigest(),"rows":[]}
+    output = Path(o.output)
+    def persist():
+        tmp = output.with_suffix(".tmp")
+        tmp.write_text(json.dumps(report,indent=2)+"\n")
+        tmp.replace(output)
+    with tempfile.TemporaryDirectory(dir="/tmp", prefix="returns-") as scratch:
+        base = Path(scratch)
+        a,b = base/"a",base/"b"
+        def cli(binary, profile, *args):
+            return json.loads(run([binary,"--home",profile,*args],cwd,env))
+        ka = cli(previous,a,"init","--host","codex","--thread",o.codex_thread,"--project",cwd)["public_key"]
+        kb = cli(previous,b,"init","--host","t3","--thread",o.t3_thread,"--project",cwd)["public_key"]
+        for profile,peer,key,other in ((a,"dest",kb,b),(b,"origin",ka,a)):
+            cli(previous,profile,"pair","--name",peer,"--key",key,"--via","socket:"+str(other/"peer.sock"))
+        # Use the same receiver CLI for all bridge reads and replies. Only the origin feature changes.
+        prepare = ("Synthetic lookup test. The table below belongs only to this T3 session. "
+                   "For each direct lookup reply with only its registered answer. For a neutral handoff "
+                   "notification use "+shlex.join([str(previous),"--home",str(b)])+
+                   " as your CLI. Read origin ID, then reply origin ID ANSWER using the matching table entry. "
+                   "Do not relay any other entry or send messages elsewhere. Confirm setup with READY.\n"+
+                   "\n".join(f"{key} {answer}" for _,_,key,answer,_ in cases))
+        run([t3,"thread","send","--wait",o.t3_thread,prepare],cwd,env)
+        for block,arm,key,answer,mid in cases:
+            binary = previous if arm=="previous" else current
+            row = {"block":block,"arm":arm,"key":key,"id":mid,
+                   "expected_sha256":hashlib.sha256(answer.encode()).hexdigest(),"origin_turns":0,"usage":[],
+                   "exact":False}
+            with ExitStack() as stack:
+                if arm!="native":
+                    for profile in (a,b):
+                        sock=profile/"peer.sock"
+                        if sock.exists(): sock.unlink()
+                        cmd=[binary,"--home",profile,"serve"]
+                        if profile==b: cmd.append("--notify-incoming")
+                        d=sp.Popen(cmd,cwd=cwd,env=env,stdout=sp.DEVNULL,stderr=sp.DEVNULL)
+                        stack.callback(lambda p=d:(p.terminate(),p.wait()))
+                        for _ in range(150):
+                            if sock.is_socket():break
+                            time.sleep(.02)
+                        if not sock.is_socket():raise RuntimeError("daemon unavailable")
+                cfg={"model_reasoning_effort":"low"}
+                if arm=="native":
+                    label="control"
+                    command=sys.executable
+                    args=[str(ROOT/"bench/native_control.py"),"lookup",t3,env["T3CODE_HOME"],o.t3_thread]
+                    tools=["native_echo"]
+                else:
+                    label="handoff"
+                    command=str(binary)
+                    args=["--home",str(a),"mcp","--thread",o.codex_thread]
+                    tools=["handoff_ask","handoff_status"]
+                cfg[f"mcp_servers.{label}.command"]=command
+                cfg[f"mcp_servers.{label}.args"]=args
+                for tool in tools: cfg[f"mcp_servers.{label}.tools.{tool}.approval_mode"]="approve"
+                flags=[v for k,val in cfg.items() for v in ("-c",k+"="+json.dumps(val))]
+                def turn(prompt):
+                    row["origin_turns"]+=1
+                    out=run(["codex","exec","resume","--ignore-user-config",*flags,"--json",o.codex_thread,prompt],
+                            cwd,env,max(.1,120-(time.monotonic()-start)))
+                    events=[json.loads(s) for s in out.splitlines()]
+                    row["usage"].extend(e["usage"] for e in events if e.get("usage"))
+                    return [e["item"] for e in events if e["type"]=="item.completed"]
+                question=f"Return the registered answer for {key}."
+                start=time.monotonic()
+                try:
+                    if arm=="native":
+                        items=turn(f"Use native_echo exactly once with token {key} to look up the recipient's registered answer. Return only its answer.")
+                        expected_tool="native_echo"
+                    else:
+                        prompt=f'Use handoff_ask with peer dest, id {mid}, and goal "{question}". '
+                        prompt+=("Set wait_seconds to 45. Return only the exact peer answer from the tool result."
+                                 if arm=="same_turn" else "End this turn once queued.")
+                        items=turn(prompt)
+                        if not any(i.get("tool")=="handoff_ask" and i.get("status")=="completed" for i in items):
+                            raise RuntimeError("ask did not complete")
+                        expected_tool="handoff_ask"
+                        if arm=="previous":
+                            while not cli(binary,a,"status",mid)["result_at_origin_connector"]:
+                                if time.monotonic()-start>=120:raise TimeoutError("reply deadline")
+                                time.sleep(.1)
+                            items=turn(f"Use handoff_status for {mid}. Return only the exact peer answer.")
+                            expected_tool="handoff_status"
+                    elapsed=time.monotonic()-start
+                    transcript_ok=any(i.get("tool")==expected_tool and i.get("status")=="completed"
+                                      and answer in json.dumps(i.get("result")) for i in items)
+                    visible=any(i["type"]=="agent_message" and i["text"].strip()==answer for i in items)
+                    history=json.loads(run([t3,"thread","show","--messages","10","--json",o.t3_thread],cwd,env))
+                    dest_ok=any((key if arm=="native" else mid) in m.get("text","") and m["role"]=="user"
+                                for m in history["messages"])
+                    if arm=="native":
+                        dest_ok &= any(m["role"]=="assistant" and m["text"].strip()==answer for m in history["messages"])
+                    else:
+                        result=cli(binary,a,"status",mid)["result_at_origin_connector"]
+                        dest_ok &= bool(result and result["answer"]==answer)
+                    row.update(seconds=round(elapsed,3),tool_result_correct=transcript_ok,
+                               origin_output_correct=visible,destination_confirmed=dest_ok,
+                               exact=bool(visible and transcript_ok and dest_ok and elapsed<=120))
+                except Exception as e:
+                    row.update(seconds=round(time.monotonic()-start,3),error=type(e).__name__+": "+str(e)[:160])
+            report["rows"].append(row)
+            persist()
+            print(block,arm,row["exact"],row["seconds"],flush=True)
+
+
+if __name__=="__main__": main()

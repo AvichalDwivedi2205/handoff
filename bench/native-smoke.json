@@ -1,0 +1,12 @@
+{
+  "trial": "smoke test, explicit origin pull",
+  "codex": "codex-cli 0.172.0",
+  "t3": "t3 v0.1.13",
+  "request_sent_by_native_mcp": true,
+  "request_id_visible_in_t3_history": true,
+  "peer_answer_exact": true,
+  "origin_dispatch": "submitted_with_warning_check_host",
+  "explicit_origin_read_matched": true,
+  "seconds_to_observe_connector_reply": 22.313,
+  "seconds_to_explicit_origin_observation": 34.495
+}

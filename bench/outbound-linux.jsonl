@@ -1,0 +1,2 @@
+{"outbound_only": true, "simple_ssh_cmp_correct": true, "remote_os": "Linux 6.12.111+deb13-cloud-arm64 aarch64", "case": "match", "authenticated_receipt": true, "returned_correct_verdict": true}
+{"outbound_only": true, "simple_ssh_cmp_correct": true, "remote_os": "Linux 6.12.111+deb13-cloud-arm64 aarch64", "case": "different", "authenticated_receipt": true, "returned_correct_verdict": true}

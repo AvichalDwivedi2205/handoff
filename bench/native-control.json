@@ -1,0 +1,5 @@
+{
+  "trial": "one warm native text echo via synchronous t3 thread send --wait and scoped MCP wrapper",
+  "exact_answer_in_t3_and_codex": true,
+  "seconds_to_origin_observation": 20.179
+}

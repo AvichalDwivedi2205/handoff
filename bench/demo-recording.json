@@ -1,0 +1,42 @@
+{
+  "command": "./examples/demo.sh",
+  "build": "warm release",
+  "events": [
+    {
+      "seconds": 0.18,
+      "text": "Bob is offline. Alice queues a revision-bound fixture check."
+    },
+    {
+      "seconds": 0.203,
+      "text": "Pending request 2b76e417-94fd-4a45-becc-44b1aaa05c66"
+    },
+    {
+      "seconds": 0.203,
+      "text": "Bob reconnects. His service can check this fixture for Alice and has no outbound route to her."
+    },
+    {
+      "seconds": 2.319,
+      "text": "MATCH    Alice collected the verdict on the original request."
+    },
+    {
+      "seconds": 2.319,
+      "text": "Revision 5b08d48b0d41964394261d5217446708222593d1"
+    },
+    {
+      "seconds": 2.319,
+      "text": "SHA-256  cea23dd4b87e8b00d19fb9ccaaef93e97353c7353e2070f3baf05aeb3995dff4"
+    },
+    {
+      "seconds": 2.448,
+      "text": "DIFFERENT    A changed sample returned a negative verdict in the same call."
+    },
+    {
+      "seconds": 2.476,
+      "text": "fixture check unavailable: stale checkout; no verdict issued"
+    },
+    {
+      "seconds": 2.576,
+      "text": "UNAVAILABLE  Bob withheld the verdict for a stale revision."
+    }
+  ]
+}

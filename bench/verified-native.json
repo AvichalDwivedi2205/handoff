@@ -1,0 +1,263 @@
+{
+  "host_os": "Darwin",
+  "guest_os": "Linux 6.12.111+deb13-cloud-arm64 aarch64",
+  "return_route": "return-only",
+  "local_binary": "0da238f29ce7e03bdccec006ceae8599d34e286d6a6b68794ea42a854f5f821d",
+  "guest_binary": "3235c60e90588e666545f8668ca4ac6736bb36532b88cb35298181202acf870a",
+  "scripted_model_calls": 0,
+  "cases": [
+    {
+      "kind": "different",
+      "seconds": 0.1275,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0102,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.1278,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0106,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1201,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.01,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1704,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0103,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.0913,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0102,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.123,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0105,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1338,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0101,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1281,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0107,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1247,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0097,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1266,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0102,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.1293,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0094,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1267,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0099,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1245,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0102,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1636,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0106,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.0863,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.01,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.1684,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0103,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.0903,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0118,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.163,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0101,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.0867,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0101,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1648,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0104,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.0851,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0104,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1683,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0105,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.0932,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.012,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1276,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0104,
+      "ssh_cmp_correct": true
+    }
+  ],
+  "restart": {
+    "pending_before_restart": true,
+    "correct_after_restart": true,
+    "receiver_request_rows": 1
+  },
+  "native_trials": [
+    {
+      "kind": "different",
+      "seconds": 12.132,
+      "source_turns": 1,
+      "mcp_calls": 1,
+      "single_tool_contains_verified_answer": true,
+      "native_output_correct": true,
+      "exit_code": 0,
+      "usage": [
+        {
+          "input_tokens": 85087,
+          "cached_input_tokens": 70016,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 177,
+          "reasoning_output_tokens": 0
+        }
+      ]
+    },
+    {
+      "kind": "match",
+      "seconds": 11.763,
+      "source_turns": 1,
+      "mcp_calls": 1,
+      "single_tool_contains_verified_answer": true,
+      "native_output_correct": true,
+      "exit_code": 0,
+      "usage": [
+        {
+          "input_tokens": 143417,
+          "cached_input_tokens": 127360,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 349,
+          "reasoning_output_tokens": 0
+        }
+      ]
+    },
+    {
+      "kind": "stale",
+      "seconds": 12.883,
+      "source_turns": 1,
+      "mcp_calls": 1,
+      "single_tool_contains_verified_answer": true,
+      "native_output_correct": true,
+      "exit_code": 0,
+      "usage": [
+        {
+          "input_tokens": 203073,
+          "cached_input_tokens": 186240,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 521,
+          "reasoning_output_tokens": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "observed_at_utc": "2026-12-02T11:48:19.588630+00:00",
+  "source": "read-only run projection in the disposable T3 instance",
+  "runs": [
+    {
+      "ordinal": 7,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:20:58.086Z",
+      "started_at": "2026-12-02T11:20:58.125Z",
+      "completed_at": "2026-12-02T11:21:42.364Z"
+    },
+    {
+      "ordinal": 8,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:21:51.168Z",
+      "started_at": "2026-12-02T11:21:51.187Z",
+      "completed_at": "2026-12-02T11:25:28.533Z"
+    },
+    {
+      "ordinal": 9,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:22:47.423Z",
+      "started_at": "2026-12-02T11:25:28.662Z",
+      "completed_at": "2026-12-02T11:25:36.602Z"
+    },
+    {
+      "ordinal": 10,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:24:37.473Z",
+      "started_at": "2026-12-02T11:25:36.718Z",
+      "completed_at": "2026-12-02T11:26:10.944Z"
+    },
+    {
+      "ordinal": 11,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:26:19.081Z",
+      "started_at": "2026-12-02T11:26:19.099Z",
+      "completed_at": "2026-12-02T11:34:56.566Z"
+    },
+    {
+      "ordinal": 12,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:28:10.406Z",
+      "started_at": "2026-12-02T11:34:56.737Z",
+      "completed_at": "2026-12-02T11:35:28.913Z"
+    },
+    {
+      "ordinal": 13,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:29:09.851Z",
+      "started_at": "2026-12-02T11:35:29.065Z",
+      "completed_at": "2026-12-02T11:36:02.978Z"
+    },
+    {
+      "ordinal": 14,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:30:07.228Z",
+      "started_at": "2026-12-02T11:36:03.094Z",
+      "completed_at": "2026-12-02T11:36:34.314Z"
+    },
+    {
+      "ordinal": 15,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:32:06.882Z",
+      "started_at": "2026-12-02T11:36:34.538Z",
+      "completed_at": "2026-12-02T11:36:38.412Z"
+    },
+    {
+      "ordinal": 16,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:33:56.944Z",
+      "started_at": "2026-12-02T11:36:38.530Z",
+      "completed_at": "2026-12-02T11:45:30.526Z"
+    },
+    {
+      "ordinal": 17,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:34:53.987Z",
+      "started_at": "2026-12-02T11:45:30.740Z",
+      "completed_at": "2026-12-02T11:45:39.357Z"
+    },
+    {
+      "ordinal": 18,
+      "status": "completed",
+      "requested_at": "2026-12-02T11:36:44.630Z",
+      "started_at": "2026-12-02T11:45:39.458Z",
+      "completed_at": "2026-12-02T11:46:26.100Z"
+    },
+    {
+      "ordinal": 19,
+      "status": "running",
+      "requested_at": "2026-12-02T11:38:44.008Z",
+      "started_at": "2026-12-02T11:46:26.258Z",
+      "completed_at": null
+    },
+    {
+      "ordinal": 20,
+      "status": "queued",
+      "requested_at": "2026-12-02T11:40:33.530Z",
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "ordinal": 21,
+      "status": "queued",
+      "requested_at": "2026-12-02T11:42:34.466Z",
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "ordinal": 22,
+      "status": "queued",
+      "requested_at": "2026-12-02T11:43:32.001Z",
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "ordinal": 23,
+      "status": "queued",
+      "requested_at": "2026-12-02T11:45:22.965Z",
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "ordinal": 24,
+      "status": "queued",
+      "requested_at": "2026-12-02T11:46:20.374Z",
+      "started_at": null,
+      "completed_at": null
+    }
+  ]
+}

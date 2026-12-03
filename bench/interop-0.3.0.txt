@@ -1,0 +1,12 @@
+Handoff 0.3.0 compatibility run, 2026-12-02
+Installed Rust release binary on macOS. Separate Ubuntu arm64 guest with no shared project mount.
+Python a2a-sdk 1.4.0, mcp 2.3.0, JavaScript @a2a-js/sdk 1.3.0, Claude Code 2.1.332.
+tests/interop.py --bin INSTALLED_BINARY --node-dir SDK_DIR --ssh-host GUEST --ssh-config CONFIG --claude --offline-timeout
+
+PASS blocking offline send timed out with the original recoverable task ID
+PASS Python A2A SDK, offline send, eight concurrent replays, restart, scoped access, exact reply and one wake
+PASS portable MCP-to-A2A bridge, discovery, ask and status through official Python clients
+PASS JavaScript A2A SDK, resumed Python task and completed a separate blocking send
+PASS MCP bridge called a separate HTTP+JSON JavaScript SDK agent, receiving a direct message
+PASS Linux guest submitted and received the exact answer over an SSH tunnel
+PASS Claude Code returned the exact receiver-only ticket via MCP and A2A

@@ -1,0 +1,30 @@
+{
+  "case": "reply authored after originating Codex turn exits",
+  "codex": "codex-cli 0.172.0",
+  "trials": [
+    {
+      "notification_dispatch": "submitted_visibility_unobserved",
+      "notice_in_native_history": true,
+      "tool_return_contains_private_answer": true,
+      "exact_visible_native_reply": true,
+      "additional_driver_prompts": 0,
+      "seconds_after_peer_reply": 8.96
+    },
+    {
+      "notification_dispatch": "submitted_visibility_unobserved",
+      "notice_in_native_history": true,
+      "tool_return_contains_private_answer": true,
+      "exact_visible_native_reply": true,
+      "additional_driver_prompts": 0,
+      "seconds_after_peer_reply": 8.95
+    },
+    {
+      "notification_dispatch": "submitted_visibility_unobserved",
+      "notice_in_native_history": true,
+      "tool_return_contains_private_answer": true,
+      "exact_visible_native_reply": true,
+      "additional_driver_prompts": 0,
+      "seconds_after_peer_reply": 9.207
+    }
+  ]
+}

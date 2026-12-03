@@ -1,0 +1,15 @@
+Handoff 0.4.0 worker integration run, 2026-12-02
+
+macOS release build, loopback sockets, temporary profiles, Python MCP SDK 2.3.0.
+uv run --script tests/workers.py --bin target/release/handoff --workers 16 --size 1024 --offline-return
+PASS lost claim response, renewal, expired and released worker fencing, completion replay after reconnect
+PASS dropped both MCP acknowledgements, killed the worker, recovered the original committed reply
+PASS sender listener offline throughout processing; 1024 queued replies arrived after restart
+PASS 1024/1024 distinct exact replies with 16 concurrent MCP workers; oldest item recovered beyond the 100-item display
+PASS peer isolation, attachment exclusion, owner override, selective suspension, re-enable fencing and peer revocation
+
+macOS A2A sender, Ubuntu arm64 receiver with a return-only route, independent SSH worker credential.
+Python A2A SDK 1.4.0 and a live Claude Code 2.1.332 session. The sender collected its reply over SSH.
+uv run --script tests/ssh_worker.py --origin PROFILE --peer review --worker-host work --ssh-config CONFIG --claude
+PASS A2A task received by a scoped MCP worker over SSH, reclaimed after disconnect, exact answer collected at origin
+PASS Claude Code claimed the remote task and committed its exact ticket back to the A2A sender

@@ -1,0 +1,207 @@
+{
+  "host_os": "Darwin",
+  "guest_os": "Linux 6.12.111+deb13-cloud-arm64 aarch64",
+  "return_route": "return-only",
+  "local_binary": "b010aeca265547c0cabecf867309c6b958f9c3066e5b5e96c142e20573feffce",
+  "guest_binary": "287aad8a03dff8638ded83c66232ba085cee616f835e89a20c40b29d415a7f3f",
+  "scripted_model_calls": 0,
+  "cases": [
+    {
+      "kind": "different",
+      "seconds": 0.1317,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.01,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.1253,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0105,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.123,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0102,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1642,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.01,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.1194,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0103,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.1277,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0106,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1229,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0101,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1262,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0099,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1221,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0102,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1587,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0105,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.0861,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0103,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1683,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0105,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.0851,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.011,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1645,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0105,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.0893,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0199,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.1633,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0102,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.0908,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.01,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1642,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0107,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1198,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0098,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1312,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0193,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.0884,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0101,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "stale",
+      "seconds": 0.1632,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0102,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "different",
+      "seconds": 0.0818,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0113,
+      "ssh_cmp_correct": true
+    },
+    {
+      "kind": "match",
+      "seconds": 0.1644,
+      "same_call": true,
+      "correct": true,
+      "ssh_cmp_seconds": 0.0094,
+      "ssh_cmp_correct": true
+    }
+  ],
+  "restart": {
+    "pending_before_restart": true,
+    "correct_after_restart": true,
+    "receiver_request_rows": 1
+  }
+}

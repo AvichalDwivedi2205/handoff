@@ -1,0 +1,43 @@
+{
+  "case": "Codex turn ends with the Linux verifier offline; origin collects over SSH and resumes via local app server",
+  "codex": "codex-cli 0.172.0",
+  "trials": [
+    {
+      "notification_dispatch": "submitted_visibility_unobserved",
+      "notice_in_native_history": true,
+      "tool_return_contains_private_answer": true,
+      "exact_visible_native_reply": true,
+      "additional_driver_prompts": 0,
+      "kind": "match",
+      "linux_verifier_offline_at_turn_end": true,
+      "reverse_route": "return-only",
+      "peer_verified": true,
+      "seconds_from_verifier_restart": 9.239
+    },
+    {
+      "notification_dispatch": "submitted_visibility_unobserved",
+      "notice_in_native_history": true,
+      "tool_return_contains_private_answer": true,
+      "exact_visible_native_reply": true,
+      "additional_driver_prompts": 0,
+      "kind": "different",
+      "linux_verifier_offline_at_turn_end": true,
+      "reverse_route": "return-only",
+      "peer_verified": true,
+      "seconds_from_verifier_restart": 10.469
+    },
+    {
+      "notification_dispatch": "submitted_visibility_unobserved",
+      "notice_in_native_history": true,
+      "tool_return_contains_private_answer": true,
+      "exact_visible_native_reply": true,
+      "additional_driver_prompts": 0,
+      "kind": "stale",
+      "linux_verifier_offline_at_turn_end": true,
+      "reverse_route": "return-only",
+      "peer_verified": true,
+      "seconds_from_verifier_restart": 10.294
+    }
+  ],
+  "guest": "Linux 6.12.111+deb13-cloud-arm64 aarch64"
+}
