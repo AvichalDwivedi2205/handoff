@@ -38,6 +38,7 @@ async def session(command, args):
         assert {t.name for t in (await client.list_tools()).tools} in (
             TOOLS,
             TOOLS | {"handoff_exchange"},
+            TOOLS | {"handoff_exchange", "handoff_ready"},
         )
         yield client
 
@@ -158,6 +159,34 @@ async def run(binary, size, workers, folder, offline_return, compat=None):
             supports_exchange = any(t.name == "handoff_exchange" for t in tools)
             supports_next = "claim_next" in complete.input_schema["properties"]
             next_args = {"claim_next": True} if supports_next else {}
+            if any(t.name == "handoff_ready" for t in tools):
+                ready = await one.call_tool("handoff_ready", {})
+                grant = json.loads(ready.content[0].text)
+                assert grant == {
+                    "peer": "source",
+                    "peer_key": keys["source"],
+                    "receiver_key": keys["receiver"],
+                    "worker": "one",
+                    "scope": "text_requests",
+                }
+                for unavailable in (hidden, restricted, uid()):
+                    assert (await call(one, "claim", uid(), request_id=unavailable))[
+                        "state"
+                    ] == "empty"
+                selected = ask("source", "later addressed notice")
+                claim = uid()
+                addressed = await call(one, "claim", claim, request_id=selected)
+                assert addressed["request_id"] == selected
+                assert (
+                    await call(one, "claim", claim, request_id=selected)
+                ) == addressed
+                await call(one, "claim", claim, request_id=req, error=True)
+                await call(one, "complete", claim, answer="only the selected notice")
+                await answer_at_origin(selected, "only the selected notice")
+                print(
+                    "PASS live grant identity, exact notice selection, isolation and immutable claim replay",
+                    flush=True,
+                )
             first = await call(one, "claim", old)
             assert first["state"] == "held" and first["request_id"] == req
         async with worker("one", 2) as one, worker("two", 5) as two:

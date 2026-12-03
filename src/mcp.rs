@@ -16,10 +16,16 @@ fn tools(worker: bool) -> Vec<Value> {
     let specs: &[(&str, &str, &[&str], &[&str])] = if worker {
         &[
             (
+                "handoff_ready",
+                "Verify this live receiver's enabled peer and worker identity without opening or claiming work.",
+                &[],
+                &[],
+            ),
+            (
                 "handoff_claim",
-                "Claim the oldest available text request from your assigned peer. Supply a fresh UUID for each claim and reuse that UUID after a disconnect.",
+                "Claim an eligible text request from your assigned peer. With request_id, claim only that notice. Otherwise claim the oldest. Supply a fresh UUID for each claim and reuse that UUID after a disconnect.",
                 &["claim_id"],
-                &["wait_seconds"],
+                &["wait_seconds", "request_id"],
             ),
             (
                 "handoff_exchange",
@@ -140,7 +146,8 @@ fn call(
     if let Some(worker) = worker {
         let allowed: &[&str] = match name {
             "handoff_exchange" => &["completions", "capacity"],
-            "handoff_claim" => &["claim_id", "wait_seconds"],
+            "handoff_ready" => &[],
+            "handoff_claim" => &["claim_id", "wait_seconds", "request_id"],
             "handoff_renew" | "handoff_release" => &["claim_id"],
             "handoff_complete" => &["claim_id", "answer", "claim_next"],
             _ => bail!("unknown worker tool"),
@@ -150,6 +157,9 @@ fn call(
                 .is_some_and(|o| o.keys().all(|k| allowed.contains(&k.as_str()))),
             "unexpected worker arguments"
         );
+        if name == "handoff_ready" {
+            return worker.ready(st);
+        }
         if name == "handoff_exchange" {
             let items = args["completions"]
                 .as_array()
@@ -169,7 +179,20 @@ fn call(
             .context("claim_id must be a UUID")?
             .to_string();
         return match name {
-            "handoff_claim" => worker.claim(st, &claim_id, wait.unwrap_or(0), cancelled),
+            "handoff_claim" => {
+                let request = args
+                    .get("request_id")
+                    .map(|_| Uuid::parse_str(s("request_id")?).context("request_id must be a UUID"))
+                    .transpose()?
+                    .map(|id| id.to_string());
+                worker.claim(
+                    st,
+                    &claim_id,
+                    request.as_deref(),
+                    wait.unwrap_or(0),
+                    cancelled,
+                )
+            }
             "handoff_renew" | "handoff_release" => {
                 worker.update(st, &claim_id, name == "handoff_renew")
             }

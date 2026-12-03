@@ -189,12 +189,25 @@ impl Worker {
         (now + self.lease_ms).min((issued + wire::TTL + 1) * 1000)
     }
 
-    fn claim_once(&self, st: &Store, id: &str) -> Result<Option<Value>> {
+    pub fn ready(&self, st: &Store) -> Result<Value> {
+        let (tx, pk, _) = self.transaction(st)?;
+        tx.commit()?;
+        Ok(
+            json!({"receiver_key":st.identity.public,"peer":self.peer,"peer_key":pk,
+                  "worker":self.name,"scope":"text_requests"}),
+        )
+    }
+
+    fn claim_once(&self, st: &Store, id: &str, request: Option<&str>) -> Result<Option<Value>> {
         let (tx, pk, now) = self.transaction(st)?;
         let result = if let Some(prior) = self.lookup(&tx, &pk, id, now)? {
+            ensure!(
+                request.is_none_or(|rid| rid == prior.request),
+                "claim already bound to a different request"
+            );
             Some(self.assignment(st, id, &prior)?)
         } else {
-            self.take_available(st, &tx, &pk, id, now)?
+            self.take_available(st, &tx, &pk, id, now, request)?
         };
         tx.commit()?;
         Ok(result)
@@ -207,19 +220,31 @@ impl Worker {
         pk: &str,
         id: &str,
         now: i64,
+        request: Option<&str>,
     ) -> Result<Option<Value>> {
         // Selection does not depend on the recent-inbox display limit or on a
         // client's wall clock. An older worker loses its claim before reassignment.
-        let next: Option<(String, i64)> = tx.query_row(
-                "SELECT i.id,i.issued FROM incoming i WHERE i.peer=? AND i.reply IS NULL
+        const ELIGIBLE: &str = "SELECT i.id,i.issued FROM incoming i WHERE i.peer=?1 AND i.reply IS NULL
                  AND json_extract(i.body,'$.kind')='ask' AND json_extract(i.body,'$.artifact') IS NULL
-                 AND json_extract(i.body,'$.request_check') IS NOT 1 AND i.issued>=?
+                 AND json_extract(i.body,'$.request_check') IS NOT 1 AND i.issued>=?2
                  AND NOT EXISTS (SELECT 1 FROM worker_claims c WHERE c.peer=i.peer AND c.request=i.id
-                                 AND c.state='held' AND c.expires>?)
-                 ORDER BY i.rowid LIMIT 1",
-                params![pk, now / 1000 - wire::TTL, now],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            ).optional()?;
+                                 AND c.state='held' AND c.expires>?3)";
+        let cutoff = now / 1000 - wire::TTL;
+        let read = |row: &rusqlite::Row<'_>| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?));
+        let next = if let Some(rid) = request {
+            tx.query_row(
+                &format!("{ELIGIBLE} AND i.id=?4"),
+                params![pk, cutoff, now, rid],
+                read,
+            )
+        } else {
+            tx.query_row(
+                &format!("{ELIGIBLE} ORDER BY i.rowid LIMIT 1"),
+                params![pk, cutoff, now],
+                read,
+            )
+        }
+        .optional()?;
         let Some((request, issued)) = next else {
             return Ok(None);
         };
@@ -253,14 +278,21 @@ impl Worker {
         Ok(result)
     }
 
-    pub fn claim(&self, st: &Store, id: &str, wait: u64, cancelled: &AtomicBool) -> Result<Value> {
+    pub fn claim(
+        &self,
+        st: &Store,
+        id: &str,
+        request: Option<&str>,
+        wait: u64,
+        cancelled: &AtomicBool,
+    ) -> Result<Value> {
         let deadline = Instant::now() + Duration::from_secs(wait);
         loop {
             if cancelled.load(Ordering::Relaxed) {
                 return Ok(json!({"state":"cancelled","claim_id":id}));
             }
             let seen = self.work.version();
-            if let Some(result) = self.claim_once(st, id)? {
+            if let Some(result) = self.claim_once(st, id, request)? {
                 return Ok(result);
             }
             let remaining = deadline.saturating_duration_since(Instant::now());
@@ -315,7 +347,7 @@ impl Worker {
             return self.assignment(st, &id, &claim);
         }
         let id = uuid::Uuid::new_v4().to_string();
-        let next = self.take_available(st, tx, pk, &id, now)?;
+        let next = self.take_available(st, tx, pk, &id, now, None)?;
         tx.execute(
             "INSERT INTO worker_successors(peer,worker,completed_claim,next_claim) VALUES(?,?,?,?)",
             params![pk, self.name, completed, next.as_ref().map(|_| &id)],
@@ -402,7 +434,7 @@ impl Worker {
             let mut ids = Vec::new();
             for _ in 0..capacity {
                 let id = uuid::Uuid::new_v4().to_string();
-                let Some(assignment) = self.take_available(st, &tx, &pk, &id, now)? else {
+                let Some(assignment) = self.take_available(st, &tx, &pk, &id, now, None)? else {
                     break;
                 };
                 ids.push(id);
@@ -480,7 +512,10 @@ mod tests {
         )?;
         let w = Worker::open(&st, "source".into(), "test".into(), 30)?;
         let claim_id = Uuid::new_v4().to_string();
-        assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["request_id"], id);
+        assert_eq!(
+            w.claim_once(&st, &claim_id, None)?.unwrap()["request_id"],
+            id
+        );
         st.db.execute_batch(
             "CREATE TEMP TRIGGER fault BEFORE UPDATE OF state ON worker_claims
             WHEN NEW.state='completed' BEGIN SELECT RAISE(ABORT,'simulated commit failure'); END;",
@@ -495,7 +530,10 @@ mod tests {
         };
         assert_eq!(queued()?, 0);
         assert!(st.inbox(None)?[0]["reply_id"].is_null());
-        assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["state"], "held");
+        assert_eq!(
+            w.claim_once(&st, &claim_id, None)?.unwrap()["state"],
+            "held"
+        );
         st.db.execute_batch("DROP TRIGGER fault")?;
         st.db.execute_batch(
             "CREATE TEMP TRIGGER fault BEFORE INSERT ON worker_successors
@@ -503,7 +541,10 @@ mod tests {
         )?;
         assert!(w.complete(&st, &claim_id, "answer", true).is_err());
         assert_eq!(queued()?, 0);
-        assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["state"], "held");
+        assert_eq!(
+            w.claim_once(&st, &claim_id, None)?.unwrap()["state"],
+            "held"
+        );
         st.db.execute_batch("DROP TRIGGER fault")?;
         let next_request = Uuid::new_v4().to_string();
         st.receive(
@@ -533,7 +574,10 @@ mod tests {
         }];
         assert!(w.exchange(&st, &batch, 4).is_err());
         assert_eq!(queued()?, 0);
-        assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["state"], "held");
+        assert_eq!(
+            w.claim_once(&st, &claim_id, None)?.unwrap()["state"],
+            "held"
+        );
         let count: i64 = st.db.query_row(
             "SELECT count(*) FROM worker_claims WHERE request=?",
             [&next_request],

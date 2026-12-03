@@ -148,6 +148,12 @@ enum Cmd {
         /// Stable identity fixed by the owner for this worker or SSH credential.
         #[arg(long)]
         name: String,
+        /// Print an MCP client configuration for this receiver and exit.
+        #[arg(long)]
+        print_config: bool,
+        /// Run one scoped action as JSON for a host with CLI access. Omit to serve MCP.
+        #[command(subcommand)]
+        action: Option<WorkerAction>,
         /// Initial and renewed lease duration on the profile computer.
         #[arg(long, default_value_t = 120, value_parser=clap::value_parser!(u32).range(1..=3600))]
         lease_seconds: u32,
@@ -158,6 +164,20 @@ enum Cmd {
         thread: String,
     },
 }
+#[derive(Subcommand)]
+enum WorkerAction {
+    /// Inspect the current grant without consuming any message.
+    Ready,
+    /// Open only this notice under an exclusive text-request lease.
+    Open {
+        request_id: Uuid,
+        #[arg(long)]
+        claim_id: Uuid,
+    },
+    /// Return an answer under an existing claim.
+    Complete { claim_id: Uuid, answer: String },
+}
+
 #[derive(Clone, clap::ValueEnum)]
 enum Access {
     Enable,
@@ -372,9 +392,40 @@ fn run() -> Result<()> {
             peer,
             name,
             lease_seconds,
+            print_config,
+            action,
         } => {
-            let worker = worker::Worker::open(&st, peer, name, lease_seconds)?;
-            return mcp::session(st, Some(worker));
+            ensure!(
+                !(print_config && action.is_some()),
+                "choose --print-config or one scoped action"
+            );
+            let worker = worker::Worker::open(&st, peer.clone(), name.clone(), lease_seconds)?;
+            if let Some(action) = action {
+                match action {
+                    WorkerAction::Ready => worker.ready(&st)?,
+                    WorkerAction::Open {
+                        request_id,
+                        claim_id,
+                    } => worker.claim(
+                        &st,
+                        &claim_id.to_string(),
+                        Some(&request_id.to_string()),
+                        0,
+                        &AtomicBool::new(false),
+                    )?,
+                    WorkerAction::Complete { claim_id, answer } => {
+                        worker.complete(&st, &claim_id.to_string(), &answer, false)?
+                    }
+                }
+            } else if print_config {
+                json!({"mcpServers":{"handoff_receiver":{
+                    "command":std::env::current_exe()?,
+                    "args":["--home",st.home.canonicalize()?,"worker","--peer",peer,"--name",name,
+                            "--lease-seconds",lease_seconds.to_string()]
+                }}})
+            } else {
+                return mcp::session(st, Some(worker));
+            }
         }
         Cmd::Mcp { thread } => return mcp::run(st, &thread),
     };
