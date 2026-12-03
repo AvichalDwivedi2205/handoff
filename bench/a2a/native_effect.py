@@ -18,6 +18,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import claude_turn
 from effect_crash import ROOT, paired_devices, stop
 from effect_native import cli_output
 
@@ -35,7 +36,7 @@ def next_line(stream, timeout):
 
 @contextmanager
 def routes(opts, thread, project, token):
-    origin = {"host": "codex", "thread": thread, "project": str(project)}
+    origin = {"host": opts.harness, "thread": thread, "project": str(project)}
     with ExitStack() as stack:
         _, there, local, digest = stack.enter_context(
             paired_devices(opts.host, opts.binary, None, origin)
@@ -147,10 +148,21 @@ def routes(opts, thread, project, token):
         )
 
 
-def score(row, events, evidence, thread, elapsed, exit_code):
+def codex_turn(events, thread):
     items = [e["item"] for e in events if e["type"] == "item.completed"]
     calls = [i for i in items if i["type"] == "mcp_tool_call"]
     finals = [i["text"].strip() for i in items if i["type"] == "agent_message"]
+    same_thread = any(
+        e["type"] == "thread.started" and e["thread_id"] == thread for e in events
+    )
+    usage = [
+        e["usage"] for e in events if e["type"] == "turn.completed" and "usage" in e
+    ]
+    return calls, finals, same_thread, usage
+
+
+def score(row, turn, evidence, elapsed, exit_code):
+    calls, finals, row["same_thread"], row["usage"] = turn
     row.update(
         observed=True,
         seconds_to_final=round(elapsed, 3),
@@ -161,12 +173,6 @@ def score(row, events, evidence, thread, elapsed, exit_code):
         asks=sum(c.get("tool") == "a2a_ask" for c in calls),
         statuses=sum(c.get("tool") == "a2a_status" for c in calls),
     )
-    row["same_thread"] = any(
-        e["type"] == "thread.started" and e["thread_id"] == thread for e in events
-    )
-    row["usage"] = [
-        e["usage"] for e in events if e["type"] == "turn.completed" and "usage" in e
-    ]
     if len(evidence["first"]) != 1:
         return
     tid, first_id = evidence["first"][0]
@@ -216,7 +222,7 @@ def score(row, events, evidence, thread, elapsed, exit_code):
     )
 
 
-def trial(row, endpoint, run_worker, token, thread, project, env):
+def trial(row, endpoint, run_worker, token, thread, project, env, opts):
     goal = "ticket-" + secrets.token_hex(12)
     params = {"text": goal, "message_id": str(uuid.uuid4())}
     if row["wait"]:
@@ -227,6 +233,7 @@ def trial(row, endpoint, run_worker, token, thread, project, env):
         + ". If pending, call a2a_status with only its task ID until complete. "
         "Return only the ticket ID from the completed task's output artifact. Do not use other tools."
     )
+    env = dict(env, HANDOFF_AGENT_URL=endpoint, HANDOFF_A2A_TOKEN=token)
     cfg = {
         "mcp_servers.remote.command": shutil.which("uv"),
         "mcp_servers.remote.args": [
@@ -241,39 +248,45 @@ def trial(row, endpoint, run_worker, token, thread, project, env):
         "model_reasoning_effort": "low",
     }
     flags = [v for k, x in cfg.items() for v in ("-c", k + "=" + json.dumps(x))]
+    command = [
+        "codex",
+        "exec",
+        "resume",
+        "--ignore-user-config",
+        *flags,
+        "--json",
+        thread,
+        prompt,
+    ]
+    if opts.harness == "claude":
+        server = {
+            "command": cfg["mcp_servers.remote.command"],
+            "args": cfg["mcp_servers.remote.args"],
+        }
+        command = claude_turn.resume_command(
+            thread, opts.model, server, project, env, prompt
+        )
     start = time.monotonic()
-    with sp.Popen(
-        [
-            "codex",
-            "exec",
-            "resume",
-            "--ignore-user-config",
-            *flags,
-            "--json",
-            thread,
-            prompt,
-        ],
-        cwd=project,
-        stdin=sp.DEVNULL,
-        env=dict(env, HANDOFF_AGENT_URL=endpoint, HANDOFF_A2A_TOKEN=token),
-        stdout=sp.PIPE,
-        stderr=sp.DEVNULL,
-        text=True,
-    ) as model:
+    with (
+        tempfile.TemporaryFile(mode="w+") as transcript,
+        sp.Popen(
+            command,
+            cwd=project,
+            stdin=sp.DEVNULL,
+            env=env,
+            stdout=transcript,
+            stderr=sp.DEVNULL,
+            text=True,
+        ) as model,
+    ):
         try:
             evidence = run_worker(goal)
-            output, _ = model.communicate(
-                timeout=max(0.01, 120 - (time.monotonic() - start))
-            )
+            model.wait(timeout=max(0.01, 120 - (time.monotonic() - start)))
             elapsed = time.monotonic() - start
-            score(
-                row,
-                [json.loads(s) for s in output.splitlines() if s.strip()],
-                evidence,
-                thread,
-                elapsed,
-                model.returncode,
-            )
+            transcript.seek(0)
+            events = [json.loads(line) for line in transcript if line.strip()]
+            decode = claude_turn.read_turn if opts.harness == "claude" else codex_turn
+            score(row, decode(events, thread), evidence, elapsed, model.returncode)
         finally:
             if model.poll() is None:
                 model.kill()
@@ -290,15 +303,20 @@ def main():
     )
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--binary", type=Path, default=ROOT / "target/release/handoff")
-    p.add_argument("--model", default="gpt-6.2-sol")
+    p.add_argument("--harness", choices=["codex", "claude"], default="codex")
+    p.add_argument("--model")
     opts = p.parse_args()
+    opts.model = opts.model or (
+        "claude-haiku-5-5" if opts.harness == "claude" else "gpt-6.2-sol"
+    )
     if not opts.sdk_dir.is_absolute() or opts.output.exists():
         p.error("provide an absolute SDK path and a new output file")
     opts.binary = opts.binary.resolve()
     env = {
         k: v
         for k, v in os.environ.items()
-        if k not in {"T3CODE_THREAD_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID"}
+        if k
+        not in {"T3CODE_THREAD_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDECODE"}
     }
     conditions = [("handoff", False), ("sdk", True), ("sdk", False), ("handoff", True)]
     rows = [
@@ -314,7 +332,10 @@ def main():
     ]
     report = {
         "model": opts.model,
-        "codex": sp.check_output(["codex", "--version"], text=True).strip(),
+        "harness": opts.harness,
+        "harness_version": sp.check_output(
+            [opts.harness, "--version"], text=True
+        ).strip(),
         "mac_sha256": hashlib.sha256(opts.binary.read_bytes()).hexdigest(),
         "assignments": rows,
     }
@@ -337,26 +358,29 @@ def main():
             with tempfile.TemporaryDirectory(prefix="native-ticket-") as tmp:
                 project = Path(tmp)
                 sp.run(["git", "init", "-q", project], check=True)
-                events = cli_output(
-                    [
-                        "codex",
-                        "exec",
-                        "--ignore-user-config",
-                        "-s",
-                        "read-only",
-                        "-m",
-                        opts.model,
-                        "-c",
-                        'model_reasoning_effort="low"',
-                        "--json",
-                        "Respond only READY.",
-                    ],
-                    project,
-                    env,
-                )
-                thread = next(
-                    e["thread_id"] for e in events if e["type"] == "thread.started"
-                )
+                if opts.harness == "claude":
+                    thread = claude_turn.create_session(opts.model, project, env)
+                else:
+                    events = cli_output(
+                        [
+                            "codex",
+                            "exec",
+                            "--ignore-user-config",
+                            "-s",
+                            "read-only",
+                            "-m",
+                            opts.model,
+                            "-c",
+                            'model_reasoning_effort="low"',
+                            "--json",
+                            "Respond only READY.",
+                        ],
+                        project,
+                        env,
+                    )
+                    thread = next(
+                        e["thread_id"] for e in events if e["type"] == "thread.started"
+                    )
                 token = secrets.token_hex(32)
                 with routes(opts, thread, project, token) as (backends, versions):
                     report.update(versions)
@@ -369,6 +393,7 @@ def main():
                                 thread,
                                 project,
                                 env,
+                                opts,
                             )
                         except errors as e:
                             row["error"] = type(e).__name__
