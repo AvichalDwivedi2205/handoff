@@ -1,0 +1,9 @@
+# Ready-answer worker evaluation
+
+Keep the 0.8.0 wire protocol and binary fixed. Test whether immediately sending completed answers and reusing freed slots reduces the median wait for short tasks. A worker starts with one ordinary claim, has four execution slots, and has at most one exchange in flight. The policy may use completion state and available capacity. It receives no duration hints.
+
+Compare four configurations on the same inputs. Use Handoff with four concurrent slots and a barrier at the end of each batch, Handoff with four concurrent slots and immediate flushing, the existing serial Handoff batch worker as an ablation, and the JS SDK leased queue with the same four-slot immediate-flush schedule over pipelined ordinary RPCs. All receive the same independent HTTP pool budget and model one round trip per flush.
+
+Use five fresh paired starts, 24 randomized rounds per start, and eight outstanding requests. For the primary workload inject 8 ms of worker RTT and one randomly placed 40 ms asynchronous stall per burst, seed 861401. Define success before observation as at least a 15% pooled reduction in fast-request median versus the concurrent barrier, faster in four of five starts, with mixed all-request p95 at most 10% worse. On the identical workload without the stall (seed 861402), allow at most a 10% regression in all-request p95. Require verification of every digest and retrieval after every endpoint restart. Report the equally scheduled JS result separately. If a gate fails, keep immediate flushing opt-in and report the failure. No field-wide ranking follows from this experiment.
+
+Replication, specified after reading the first run. Repeat the unchanged workloads and gates on seeds 861411 and 861412 after finishing the public MCP callback and replay entry points. Retain and report both runs separately.

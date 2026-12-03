@@ -1,0 +1,8 @@
+PASS lost claim response, renewal, expired and released worker fencing, completion replay after reconnect
+PASS lost completion response and restarted worker recovered the original reply and successor; empty replay stayed empty
+PASS ready worker reconnected after lost acknowledgement and refilled a free slot while a sibling was blocked
+PASS lost batch response, concurrent replay, immutable reservation, wrong worker and all-or-nothing validation
+PASS expired batch leases were reassigned; a suspended worker could not replay a batch
+PASS sender listener offline throughout processing; 256 queued replies arrived after restart
+PASS 256/256 distinct exact replies with 8 concurrent MCP workers; oldest item recovered beyond the 100-item display
+PASS peer isolation, attachment exclusion, owner override, selective suspension, re-enable fencing and peer revocation
