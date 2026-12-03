@@ -37,3 +37,18 @@ python3 bench/a2a/observer/run.py --host YOUR_SSH_ALIAS \
   --candidate-revision 08736d4330b0eb2ff3f819614319701ae696aa2b \
   --plan 7b86b8010405b071237a3a0b8107e13ade684161 --output /tmp/handoff-observer-repeat.json
 ```
+
+### Install a read-only connector on the other machine
+
+A fresh Linux MCP host cold-installed the public connector with `--read-only` and a reader bearer for a gateway on a Mac. The host listed exactly one tool, `a2a_status`. It read the original request and question while paused, then the complete three-message history and the exact Linux-generated artifact after the Mac owner answered. Calling the absent `a2a_ask` tool returned an unknown-tool error locally and sent **zero HTTP requests**. The connector made one discovery request and two GetTask calls in total. The independent Linux ledger showed one selection. [Installation evidence](install.json) · [Driver and verifier](install.py) · [Pinned connector](https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/0f1296ad8b6147c216361f62be42d29c38056a31/adapters/remote_mcp.py)
+
+The viewing host and connector ran on Linux with Python 3.12.11 and uv 0.12.20. The Mac hosted the writer, gateway and counting relay. A loopback-only SSH reverse forward connected the devices. The setup verified the downloaded file and the running connector’s script against its pinned SHA-256. The viewer started in an empty working directory with an empty connector package cache. This is one scripted installation on an already authorized device pair.
+
+```sh
+uv run --python 3.12 --script bench/a2a/observer/install.py --verify bench/a2a/observer/install.json
+uv run --python 3.12 --script bench/a2a/observer/install.py \
+  --host YOUR_SSH_ALIAS --binary /path/to/updated/handoff \
+  --commit 0f1296ad8b6147c216361f62be42d29c38056a31 \
+  --sha256 01d7a9855c3309bc9e905ce4a6aeb1a6e9db7d91475e8389ee9bd497e7759317 \
+  --out /tmp/handoff-linux-reader-install.json
+```

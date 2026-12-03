@@ -1,0 +1,229 @@
+{
+  "url": "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/0f1296ad8b6147c216361f62be42d29c38056a31/adapters/remote_mcp.py",
+  "source_sha256": "01d7a9855c3309bc9e905ce4a6aeb1a6e9db7d91475e8389ee9bd497e7759317",
+  "rust_sha256": "fb608077b52a048dc74e79953fb5f687a9c3e983d274a397190a01ae04d1083c",
+  "writer": "Mac",
+  "viewer": "Linux",
+  "worker": "Linux",
+  "passed": true,
+  "record": "5da46874b0e21135",
+  "task_id": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+  "context_id": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+  "root_message": {
+    "messageId": "bc0bdf4a-a427-4564-a0f8-b4e49f38f1b2",
+    "parts": [
+      {
+        "text": "record-5da46874b0e21135"
+      }
+    ],
+    "role": "ROLE_USER"
+  },
+  "question_oracle": {
+    "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+    "messageId": "4e83ab1f-0cce-4a65-95c9-53ea381c9381",
+    "parts": [
+      {
+        "text": "Choose amber or teal for 5da46874b0e21135."
+      }
+    ],
+    "role": "ROLE_AGENT",
+    "taskId": "f92a3a40-1882-4f01-a9d9-6590ea57685a"
+  },
+  "host": {
+    "os": "Linux",
+    "python": "3.12.11",
+    "uv": "uv 0.12.20 (2274b80d6 2026-09-28 x86_64-unknown-linux-gnu)",
+    "tools": [
+      "a2a_status"
+    ],
+    "protocol": "2026-07-28",
+    "download_sha256": "01d7a9855c3309bc9e905ce4a6aeb1a6e9db7d91475e8389ee9bd497e7759317",
+    "empty_workdir": true,
+    "empty_connector_cache": true,
+    "executed_source_sha256_matches": true
+  },
+  "traffic": {
+    "startup": [],
+    "paused": [
+      "card",
+      "GetTask"
+    ],
+    "hidden_tool_call": [],
+    "terminal": [
+      "GetTask"
+    ]
+  },
+  "paused": {
+    "id": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+    "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+    "status": {
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "message": {
+        "messageId": "4e83ab1f-0cce-4a65-95c9-53ea381c9381",
+        "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+        "taskId": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for 5da46874b0e21135."
+          }
+        ]
+      }
+    },
+    "history": [
+      {
+        "messageId": "bc0bdf4a-a427-4564-a0f8-b4e49f38f1b2",
+        "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+        "taskId": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "record-5da46874b0e21135"
+          }
+        ]
+      },
+      {
+        "messageId": "4e83ab1f-0cce-4a65-95c9-53ea381c9381",
+        "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+        "taskId": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for 5da46874b0e21135."
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "handoffCustody": "received"
+    }
+  },
+  "before_local_rejection": [
+    {
+      "task": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+      "tag": "5da46874b0e21135",
+      "amber": "f532d11cadbc758fd658ad56",
+      "teal": "99708f98fe1dd3c400dd600b",
+      "selected": null,
+      "answer": null,
+      "opens": 1,
+      "continuations": 0,
+      "effects": 0,
+      "committed": null
+    }
+  ],
+  "hidden_tool_call": {
+    "rejected": true,
+    "error_category": "tool_result",
+    "mentions_unknown_tool": true
+  },
+  "after_local_rejection": [
+    {
+      "task": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+      "tag": "5da46874b0e21135",
+      "amber": "f532d11cadbc758fd658ad56",
+      "teal": "99708f98fe1dd3c400dd600b",
+      "selected": null,
+      "answer": null,
+      "opens": 1,
+      "continuations": 0,
+      "effects": 0,
+      "committed": null
+    }
+  ],
+  "owner_message": {
+    "messageId": "9ef04d17-b007-4134-b8bf-09acbea5b9da",
+    "parts": [
+      {
+        "text": "teal"
+      }
+    ],
+    "role": "ROLE_USER",
+    "taskId": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+    "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353"
+  },
+  "before_terminal_read": [
+    {
+      "task": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+      "tag": "5da46874b0e21135",
+      "amber": "f532d11cadbc758fd658ad56",
+      "teal": "99708f98fe1dd3c400dd600b",
+      "selected": "teal",
+      "answer": "99708f98fe1dd3c400dd600b",
+      "opens": 1,
+      "continuations": 1,
+      "effects": 1,
+      "committed": "99708f98fe1dd3c400dd600b"
+    }
+  ],
+  "terminal": {
+    "id": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+    "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+    "status": {
+      "state": "TASK_STATE_COMPLETED"
+    },
+    "artifacts": [
+      {
+        "artifactId": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+        "name": "Reply",
+        "parts": [
+          {
+            "text": "99708f98fe1dd3c400dd600b"
+          }
+        ]
+      }
+    ],
+    "history": [
+      {
+        "messageId": "bc0bdf4a-a427-4564-a0f8-b4e49f38f1b2",
+        "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+        "taskId": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "record-5da46874b0e21135"
+          }
+        ]
+      },
+      {
+        "messageId": "4e83ab1f-0cce-4a65-95c9-53ea381c9381",
+        "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+        "taskId": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for 5da46874b0e21135."
+          }
+        ]
+      },
+      {
+        "messageId": "9ef04d17-b007-4134-b8bf-09acbea5b9da",
+        "contextId": "f07a7d8e-30c1-41e6-9242-6d0a57963353",
+        "taskId": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "teal"
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "handoffCustody": "received"
+    }
+  },
+  "after_terminal_read": [
+    {
+      "task": "f92a3a40-1882-4f01-a9d9-6590ea57685a",
+      "tag": "5da46874b0e21135",
+      "amber": "f532d11cadbc758fd658ad56",
+      "teal": "99708f98fe1dd3c400dd600b",
+      "selected": "teal",
+      "answer": "99708f98fe1dd3c400dd600b",
+      "opens": 1,
+      "continuations": 1,
+      "effects": 1,
+      "committed": "99708f98fe1dd3c400dd600b"
+    }
+  ]
+}
