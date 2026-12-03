@@ -18,6 +18,8 @@ The older gateway honored the writer credential as configured, and both tasks le
 
 At the Mac HTTP boundary, the native configuration required only the gateway to authenticate callers. The comparison configuration required both a gateway and a separate service holding the upstream writer credential. That service checked the reader, forwarded only GetTask and SubscribeToTask, and streamed events to the caller. All configurations also used the same paired-device transport and Linux worker. This is a comparison of configured components. Operator setup time, host-native usability and latency were unmeasured. The fixture gave the observer a known task ID. The new credential represents a read role across that gateway's existing scope, with no per-task grant or individual identity. [Proxy implementation](proxy.py)
 
+[Chart for sharing](observer-choices.png) · [Vector figure](observer-choices.pdf) · [Chart source](chart.py)
+
 ## Reproduce
 
 The account-free verifier checks the actual subscription frames, both transcript snapshots, message identities, HTTP statuses and destination records.
