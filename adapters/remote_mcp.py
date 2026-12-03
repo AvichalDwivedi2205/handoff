@@ -6,6 +6,7 @@
 
 import asyncio
 import ipaddress
+import json
 import os
 from collections.abc import Callable
 from contextlib import aclosing, asynccontextmanager
@@ -61,6 +62,7 @@ class AgentOperations:
     get_task: Callable
     subscribe: Callable | None
     stream_send: Callable | None = None
+    input_guide: str | None = None
 
 
 def origin(url):
@@ -84,6 +86,43 @@ def origin(url):
         parsed.hostname,
         parsed.port or (443 if parsed.scheme == "https" else 80),
     )
+
+
+def skill_hint(card, skill_id):
+    matches = [skill for skill in card.skills if skill.id == skill_id]
+    if len(matches) != 1 or not matches[0].description.strip():
+        return None
+    skill = matches[0]
+    guide = {
+        "id": skill.id,
+        "description": skill.description,
+        "examples": list(skill.examples[:4]),
+    }
+    if sum(map(len, (skill.id, skill.description, *guide["examples"]))) > 4096:
+        return None
+    encoded = json.dumps(guide, ensure_ascii=False, separators=(",", ":"))
+    if len(encoded.encode("utf-8")) > 4096:
+        return None
+    return "Selected A2A skill (application-supplied input documentation): " + encoded
+
+
+async def describe_selected_skill(ctx, call_next):
+    result = await call_next(ctx)
+    if ctx.method != "tools/list" or not os.environ.get("HANDOFF_A2A_SKILL_ID"):
+        return result
+    try:
+        async with asyncio.timeout(2):
+            client = await ctx.lifespan_context()
+    except (A2AClientError, ValueError, httpx.HTTPError, TimeoutError):
+        # Discovery of the local tools also works when the remote agent is offline.
+        return result
+    if client.input_guide:
+        if not isinstance(result, dict):
+            result = result.model_dump(by_alias=True, exclude_none=True)
+        for tool in result["tools"]:
+            if tool["name"] == "a2a_ask":
+                tool["description"] += "\n\n" + client.input_guide
+    return result
 
 
 @asynccontextmanager
@@ -148,8 +187,13 @@ async def remote(_server, *, allow_stream_send=False):
                         subscribe = stream.subscribe
                         if allow_stream_send:
                             stream_send = stream.send_message
+                    selected_id = os.environ.get("HANDOFF_A2A_SKILL_ID")
                     client = AgentOperations(
-                        unary.send_message, unary.get_task, subscribe, stream_send
+                        unary.send_message,
+                        unary.get_task,
+                        subscribe,
+                        stream_send,
+                        skill_hint(card, selected_id) if selected_id else None,
                     )
                     supported = {ext.uri for ext in card.capabilities.extensions}
                 if require_binding and QUESTION_BINDING not in supported:
@@ -163,6 +207,7 @@ async def remote(_server, *, allow_stream_send=False):
 
 server = MCPServer(
     "Handoff remote",
+    middleware=[describe_selected_skill],
     lifespan=partial(remote, allow_stream_send=True),
     log_level="WARNING",
 )
