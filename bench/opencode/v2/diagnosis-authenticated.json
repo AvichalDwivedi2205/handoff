@@ -1,0 +1,42 @@
+{
+  "upstream": "v2.4.4",
+  "fixture": "disabled local sentinel, no MCP subprocess",
+  "standalone": {
+    "exit": 0,
+    "elapsed": 2.27,
+    "output": "No MCP servers configured"
+  },
+  "private_server_snapshots": [
+    {
+      "exit": 0,
+      "elapsed": 0.062,
+      "output": "No MCP servers configured"
+    },
+    {
+      "exit": 0,
+      "elapsed": 0.044,
+      "output": "\u25cb diag-sentinel  disabled"
+    },
+    {
+      "exit": 0,
+      "elapsed": 0.079,
+      "output": "\u25cb diag-sentinel  disabled"
+    },
+    {
+      "exit": 0,
+      "elapsed": 0.058,
+      "output": "\u25cb diag-sentinel  disabled"
+    },
+    {
+      "exit": 0,
+      "elapsed": 0.074,
+      "output": "\u25cb diag-sentinel  disabled"
+    }
+  ],
+  "debug_config_file_in_output": true,
+  "debug_config": {
+    "exit": 0,
+    "elapsed": 0.041,
+    "output": "[\n  {\n    \"type\": \"directory\",\n    \"path\": \"[scratch]/home/config/opencode\"\n  },\n  {\n    \"type\": \"document\",\n    \"path\": \"/private[scratch]/project/opencode.jsonc\",\n    \"info\": {\n      \"mcp\": {\n        \"servers\": {\n          \"diag-sentinel\": {\n            \"type\": \"local\",\n            \"command\": [\n              \"/usr/bin/false\"\n            ],\n            \"disabled\": true\n          }\n        }\n      }\n    }\n  }\n]"
+  }
+}

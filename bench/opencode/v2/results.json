@@ -1,0 +1,81 @@
+{
+  "registration": "8e55e109d36f14bc898ddc713e6fb0e48117628c",
+  "case_fixture": "b5b99f1a188badb1fc95e59773ba3338f9fe07c1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "asset": "opencode-darwin-arm64.zip",
+  "release": "v2.4.4",
+  "adapter_revision": "0c8425436611d191869ce25d1d2b37eeed1a4b8d",
+  "script_sha256": "5138f1de8cc4ce185271787c714020b83cf00d6b6dc193526bd9186a703accbd",
+  "rows": [
+    {
+      "assignment": "records",
+      "dispatch": "finished",
+      "passed": false,
+      "preflight_exit": 0,
+      "preflight": {
+        "scope": "agent_card_discovery",
+        "status": "selected",
+        "execution_requests": 0
+      },
+      "preflight_seconds": 4.132,
+      "preflight_timeout": false,
+      "preflight_traffic": [
+        "card"
+      ],
+      "native_output": "No MCP servers configured",
+      "native_exit": 0,
+      "native_timeout": false,
+      "host_seconds": 0.768,
+      "connected": false,
+      "host_stdio": [],
+      "all_peer_traffic": [
+        "card"
+      ],
+      "checks": {
+        "correct_preflight": true,
+        "connected": false,
+        "actual_host_tools_and_guidance": false,
+        "zero_execution_and_authenticated_discovery": true
+      }
+    },
+    {
+      "assignment": "recrods",
+      "dispatch": "finished",
+      "passed": false,
+      "preflight_exit": 1,
+      "preflight": {
+        "scope": "agent_card_discovery",
+        "status": "missing",
+        "execution_requests": 0
+      },
+      "preflight_seconds": 0.579,
+      "preflight_timeout": false,
+      "preflight_traffic": [
+        "card"
+      ],
+      "native_output": "No MCP servers configured",
+      "native_exit": 0,
+      "native_timeout": false,
+      "host_seconds": 0.596,
+      "connected": false,
+      "host_stdio": [],
+      "all_peer_traffic": [
+        "card"
+      ],
+      "checks": {
+        "correct_preflight": true,
+        "connected": false,
+        "actual_host_tools_and_guidance": false,
+        "zero_execution_and_authenticated_discovery": true
+      }
+    }
+  ],
+  "archive_sha256": "c625fe4af6a9351b80f11eecb3932a58484bd3c83dd71dfe4428fbe327317b7b",
+  "binary_sha256": "851e507346b7c90b3ec50b3b7034bef03f70980f3f52dc38db3a9561856013c5",
+  "adapter_sha256": "9e44cdc937d9c418d6524726584265342c63a8e51ef976bef68d920977dd50e5",
+  "version": "opencode v2.4.4",
+  "version_exit": 0,
+  "asset_bytes": 115557588,
+  "published_utc": "2026-12-03T00:37:51Z",
+  "setup_seconds": 10.186
+}

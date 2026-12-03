@@ -1,0 +1,42 @@
+{
+  "upstream": "v2.4.4",
+  "fixture": "disabled local sentinel, no MCP subprocess",
+  "standalone": {
+    "exit": 0,
+    "elapsed": 2.664,
+    "output": "No MCP servers configured"
+  },
+  "private_server_snapshots": [
+    {
+      "exit": 1,
+      "elapsed": 0.04,
+      "output": "Error: Server at http://127.0.0.1:56436 requires a password; set OPENCODE_PASSWORD\n    at cli.server-connection.resolve (/$bunfs/root/chunk-sevarwvb.js:2:1022)\n    at cli.server-connection.resolve (definition) (/$bunfs/root/chunk-0vx5jra3.js:2:471)\n    at cli.mcp.list (/$bunfs/root/chunk-ampjbqhg.js:7:24311)\n    at cli.mcp.list (definition) (/$bunfs/root/chunk-sevarwvb.js:2:969) {\n  [cause]: UnauthorizedError: Authentication required\n      at k (/$bunfs/root/chunk-3nffywet.js:13:39593)\n      at <anonymous> (/$bunfs/root/chunk-3nffywet.js:2:1156)\n}"
+    },
+    {
+      "exit": 1,
+      "elapsed": 0.069,
+      "output": "Error: Server at http://127.0.0.1:56436 requires a password; set OPENCODE_PASSWORD\n    at cli.server-connection.resolve (/$bunfs/root/chunk-sevarwvb.js:2:1022)\n    at cli.server-connection.resolve (definition) (/$bunfs/root/chunk-0vx5jra3.js:2:471)\n    at cli.mcp.list (/$bunfs/root/chunk-ampjbqhg.js:7:24311)\n    at cli.mcp.list (definition) (/$bunfs/root/chunk-sevarwvb.js:2:969) {\n  [cause]: UnauthorizedError: Authentication required\n      at k (/$bunfs/root/chunk-3nffywet.js:13:39593)\n      at <anonymous> (/$bunfs/root/chunk-3nffywet.js:2:1156)\n}"
+    },
+    {
+      "exit": 1,
+      "elapsed": 0.043,
+      "output": "Error: Server at http://127.0.0.1:56436 requires a password; set OPENCODE_PASSWORD\n    at cli.server-connection.resolve (/$bunfs/root/chunk-sevarwvb.js:2:1022)\n    at cli.server-connection.resolve (definition) (/$bunfs/root/chunk-0vx5jra3.js:2:471)\n    at cli.mcp.list (/$bunfs/root/chunk-ampjbqhg.js:7:24311)\n    at cli.mcp.list (definition) (/$bunfs/root/chunk-sevarwvb.js:2:969) {\n  [cause]: UnauthorizedError: Authentication required\n      at k (/$bunfs/root/chunk-3nffywet.js:13:39593)\n      at <anonymous> (/$bunfs/root/chunk-3nffywet.js:2:1156)\n}"
+    },
+    {
+      "exit": 1,
+      "elapsed": 0.071,
+      "output": "Error: Server at http://127.0.0.1:56436 requires a password; set OPENCODE_PASSWORD\n    at cli.server-connection.resolve (/$bunfs/root/chunk-sevarwvb.js:2:1022)\n    at cli.server-connection.resolve (definition) (/$bunfs/root/chunk-0vx5jra3.js:2:471)\n    at cli.mcp.list (/$bunfs/root/chunk-ampjbqhg.js:7:24311)\n    at cli.mcp.list (definition) (/$bunfs/root/chunk-sevarwvb.js:2:969) {\n  [cause]: UnauthorizedError: Authentication required\n      at k (/$bunfs/root/chunk-3nffywet.js:13:39593)\n      at <anonymous> (/$bunfs/root/chunk-3nffywet.js:2:1156)\n}"
+    },
+    {
+      "exit": 1,
+      "elapsed": 0.068,
+      "output": "Error: Server at http://127.0.0.1:56436 requires a password; set OPENCODE_PASSWORD\n    at cli.server-connection.resolve (/$bunfs/root/chunk-sevarwvb.js:2:1022)\n    at cli.server-connection.resolve (definition) (/$bunfs/root/chunk-0vx5jra3.js:2:471)\n    at cli.mcp.list (/$bunfs/root/chunk-ampjbqhg.js:7:24311)\n    at cli.mcp.list (definition) (/$bunfs/root/chunk-sevarwvb.js:2:969) {\n  [cause]: UnauthorizedError: Authentication required\n      at k (/$bunfs/root/chunk-3nffywet.js:13:39593)\n      at <anonymous> (/$bunfs/root/chunk-3nffywet.js:2:1156)\n}"
+    }
+  ],
+  "debug_config_file_in_output": false,
+  "debug_config": {
+    "exit": 1,
+    "elapsed": 0.04,
+    "output": "Error: Server at http://127.0.0.1:56436 requires a password; set OPENCODE_PASSWORD\n    at cli.server-connection.resolve (/$bunfs/root/chunk-3dpknmzt.js:2:1584)\n    at cli.server-connection.resolve (definition) (/$bunfs/root/chunk-0vx5jra3.js:2:471)\n    at cli.debug.config (/$bunfs/root/chunk-ampjbqhg.js:7:24311)\n    at cli.debug.config (definition) (/$bunfs/root/chunk-3dpknmzt.js:2:1527) {\n  [cause]: UnauthorizedError: Authentication required\n      at k (/$bunfs/root/chunk-3nffywet.js:13:39593)\n      at <anonymous> (/$bunfs/root/chunk-3nffywet.js:2:1156)\n}"
+  }
+}
