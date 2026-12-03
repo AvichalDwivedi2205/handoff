@@ -43,6 +43,17 @@ For every guarded assignment the first answer produced a conflict, the model iss
 uv run --script bench/a2a/native_question_binding.py "$host" --output /tmp/handoff-native-bounds.json
 ```
 
+## What happened without workflow instructions?
+
+**Zero of four ordinary-language assignments recovered safely.** In a separate development cohort, we supplied the record reference and a choice using everyday prompts. The user never provided task IDs, parameter names or instructions for handling conflicts. The current requester still had access to the same bridge and question-ID check. We used the final application ledger and native tool traces to distinguish the failures.
+
+| Requester | Reached the first remote question | Result on the delayed decision |
+| --- | ---: | --- |
+| Codex | 2/2 | Both first submissions used the correct question ID and were rejected. In the same user turn, the agent read the replacement question and submitted the old choice again. Each task committed one stale selection. |
+| Claude Code | 0/2 | Both sessions treated the record reference as an existing A2A task and attempted a status read. Neither created a remote request. |
+
+The scorer withheld every fresh owner decision. These runs show why a write-time condition alone cannot prove that the human has seen a replacement question. A new submission carrying the new ID satisfies that condition even if the person supplied the choice earlier. They also exposed an onboarding problem with the distinction between an application record reference and a task ID. The coached and ordinary-language cohorts used different prompts and ran at different times. They show concrete failure traces, without estimating a causal prompt effect or its rate in the field. [Registered ordinary-language study](natural-question-binding-plan.md) · [All four assignments](natural-question-binding-results.json.gz) · [Controller](natural_question_binding.py)
+
 ## Independent gateway processes
 
 In the registered local experiment, two gateway processes on a Mac shared the same SQLite profile and credential. The paired receiver used a return-only route. The two questions had different meanings, first a day and then a time. We sent a delayed day to the time question using a fresh message ID.
