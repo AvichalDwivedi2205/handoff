@@ -1,0 +1,10 @@
+{
+  "name": "handoff-think-local-comparator",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [{"name": "Selection", "class_name": "Selection"}]
+  },
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Selection"]}]
+}

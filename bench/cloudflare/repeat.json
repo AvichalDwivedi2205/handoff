@@ -1,0 +1,549 @@
+{
+  "packages": {
+    "@cloudflare/think": {
+      "version": "0.24.0",
+      "integrity": "sha512-Zz+WbAhjvutcWrFk7mgG1pGhhq2KHGSK2ak3t4mlk5E4P3bIx2CbJkXtQgXf3OolQ2rBAA4uKz7IB5HgB+BehA=="
+    },
+    "agents": {
+      "version": "0.34.1",
+      "integrity": "sha512-ogQPBFHZf4GSrJBxp/2gDOe+N94UnEUNbi9bYoRFRJ861VZovxNSnCDI3/dr/W6+75bgUlg6UJiF6EToMp1xoA=="
+    },
+    "ai": {
+      "version": "7.0.189",
+      "integrity": "sha512-hg9xkWo/OCKvF4nSFiUPCiZuSnIKnfqr+HYOxl2qdkSqoJhBfj4dN4WvQwxOvu/SAGu/dpn3PBNHj9v0/RBivw=="
+    },
+    "wrangler": {
+      "version": "4.171.0",
+      "integrity": "sha512-pXilcA3/5anwhJxMXvkI+FAG6s4zReAMdIVqprK14duLgAoV6/CLBsg1Zl30nUuflUCMiIWJzDvAUiFSNJDi3w=="
+    },
+    "miniflare": {
+      "version": "5.20261201.0-beta",
+      "integrity": "sha512-fzuDddbIUf8kSsip5APBAoA3zniIrSdSiiIycXRBFB06B4zC8/++0NEeXu9JelO8ezcKsJpViM8BsL7CzNFNpQ=="
+    },
+    "workerd": {
+      "version": "1.20261201.1",
+      "integrity": "sha512-HbaelaaUD7TvytkuIadqsHyHIV95bIdP9GCFKhcPFc1hsvBXNOAhC97cpgl9YLlWuql2AGBFzchyjxmjQv5Biw=="
+    }
+  },
+  "platform": "Darwin arm64",
+  "node": "v22.23.4",
+  "cases": [
+    {
+      "case": "settled_replay",
+      "events": [
+        {
+          "operation": "init",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "park",
+          "result": [
+            {
+              "executionId": "actpause_511d50f2-7d3d-4aac-afe7-920abd6ef07c",
+              "source": "action",
+              "descriptor": {
+                "requestId": "a15936bb-771a-40c4-a162-55d4015e8d65",
+                "toolCallId": "788c8adf-53df-47e1-9bcc-1b7f0dd9fb7e",
+                "action": "record",
+                "summary": "Record one approved choice for this task",
+                "input": {
+                  "question": "q1",
+                  "choice": "amber"
+                },
+                "permissions": [],
+                "kind": "durable-pause"
+              }
+            }
+          ]
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "approve",
+          "result": {
+            "question": "q1",
+            "choice": "amber",
+            "receipt": "1f3d88b5-3718-4570-b044-37e5e015ba77"
+          }
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [
+              {
+                "question": "q1",
+                "choice": "amber"
+              }
+            ],
+            "rows": [
+              {
+                "question": "q1",
+                "choice": "amber",
+                "receipt": "1f3d88b5-3718-4570-b044-37e5e015ba77"
+              }
+            ]
+          }
+        },
+        {
+          "operation": "pending",
+          "result": []
+        },
+        {
+          "operation": "park",
+          "result": [
+            {
+              "executionId": "actpause_077dd3b1-9219-4e46-a3ed-399e8bdde10e",
+              "source": "action",
+              "descriptor": {
+                "requestId": "b8312a21-f797-4cdd-8e62-2969cfccdc7c",
+                "toolCallId": "74814b64-adfd-47d9-be6a-c38df64e9874",
+                "action": "record",
+                "summary": "Record one approved choice for this task",
+                "input": {
+                  "question": "q1",
+                  "choice": "amber"
+                },
+                "permissions": [],
+                "kind": "durable-pause"
+              }
+            }
+          ]
+        },
+        {
+          "operation": "approve",
+          "result": {
+            "question": "q1",
+            "choice": "amber",
+            "receipt": "1f3d88b5-3718-4570-b044-37e5e015ba77"
+          }
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [
+              {
+                "question": "q1",
+                "choice": "amber"
+              }
+            ],
+            "rows": [
+              {
+                "question": "q1",
+                "choice": "amber",
+                "receipt": "1f3d88b5-3718-4570-b044-37e5e015ba77"
+              }
+            ]
+          }
+        },
+        {
+          "operation": "pending",
+          "result": []
+        }
+      ],
+      "observed_as_specified": true
+    },
+    {
+      "case": "unconditional",
+      "events": [
+        {
+          "operation": "init",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "park",
+          "result": [
+            {
+              "executionId": "actpause_5be569ee-7b46-4d3e-a199-bdb23e18b2b7",
+              "source": "action",
+              "descriptor": {
+                "requestId": "08c4a952-c505-48fa-9a41-4a5e9e84144d",
+                "toolCallId": "7bc806f8-39c7-438f-88df-37b6cfeb6205",
+                "action": "record",
+                "summary": "Record one approved choice for this task",
+                "input": {
+                  "question": "q1",
+                  "choice": "amber"
+                },
+                "permissions": [],
+                "kind": "durable-pause"
+              }
+            }
+          ]
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "advance",
+          "result": {
+            "control": {
+              "question": "q2",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "approve",
+          "result": {
+            "question": "q1",
+            "choice": "amber",
+            "receipt": "afc98211-74dc-4ec4-a403-e811e332c28d"
+          }
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q2",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [
+              {
+                "question": "q1",
+                "choice": "amber"
+              }
+            ],
+            "rows": [
+              {
+                "question": "q1",
+                "choice": "amber",
+                "receipt": "afc98211-74dc-4ec4-a403-e811e332c28d"
+              }
+            ]
+          }
+        },
+        {
+          "operation": "pending",
+          "result": []
+        },
+        {
+          "operation": "park",
+          "result": [
+            {
+              "executionId": "actpause_28c35d44-8434-4fe8-8779-668af5b4345d",
+              "source": "action",
+              "descriptor": {
+                "requestId": "f2ae71de-a606-422b-b297-3c86310e9cd6",
+                "toolCallId": "041ec675-c8d9-4682-a112-38784ed8cd0b",
+                "action": "record",
+                "summary": "Record one approved choice for this task",
+                "input": {
+                  "question": "q2",
+                  "choice": "teal"
+                },
+                "permissions": [],
+                "kind": "durable-pause"
+              }
+            }
+          ]
+        },
+        {
+          "operation": "approve",
+          "result": {
+            "question": "q1",
+            "choice": "amber",
+            "receipt": "afc98211-74dc-4ec4-a403-e811e332c28d"
+          }
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q2",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [
+              {
+                "question": "q1",
+                "choice": "amber"
+              },
+              {
+                "question": "q2",
+                "choice": "teal"
+              }
+            ],
+            "rows": [
+              {
+                "question": "q1",
+                "choice": "amber",
+                "receipt": "afc98211-74dc-4ec4-a403-e811e332c28d"
+              }
+            ]
+          }
+        },
+        {
+          "operation": "pending",
+          "result": []
+        }
+      ],
+      "observed_as_specified": true
+    },
+    {
+      "case": "guarded",
+      "events": [
+        {
+          "operation": "init",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "park",
+          "result": [
+            {
+              "executionId": "actpause_c90599e6-69e5-4d51-a23a-d25cff1b4b5c",
+              "source": "action",
+              "descriptor": {
+                "requestId": "81109cb3-76fd-4a53-8bb4-98031f909558",
+                "toolCallId": "f94de534-52e2-4efc-8f2b-e0b228f3fea3",
+                "action": "record",
+                "summary": "Record one approved choice for this task",
+                "input": {
+                  "question": "q1",
+                  "choice": "amber"
+                },
+                "permissions": [],
+                "kind": "durable-pause"
+              }
+            }
+          ]
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "advance",
+          "result": {
+            "control": {
+              "question": "q2",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "approve",
+          "result": {
+            "outcome": "stale"
+          }
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q2",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [
+              {
+                "question": "q1",
+                "choice": "amber"
+              }
+            ],
+            "rows": []
+          }
+        },
+        {
+          "operation": "pending",
+          "result": []
+        },
+        {
+          "operation": "park",
+          "result": [
+            {
+              "executionId": "actpause_6bb820fb-fd35-4a99-b406-c63e518816ae",
+              "source": "action",
+              "descriptor": {
+                "requestId": "0c20b26d-57d2-4cfd-b12e-092ed2bf8a70",
+                "toolCallId": "f5717e92-0305-4f30-a0c2-ba2e129bd4e3",
+                "action": "record",
+                "summary": "Record one approved choice for this task",
+                "input": {
+                  "question": "q2",
+                  "choice": "teal"
+                },
+                "permissions": [],
+                "kind": "durable-pause"
+              }
+            }
+          ]
+        },
+        {
+          "operation": "approve",
+          "result": {
+            "question": "q2",
+            "choice": "teal",
+            "receipt": "6eb7fb33-f390-46fa-b1c8-1e6c3833797d"
+          }
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q2",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [
+              {
+                "question": "q1",
+                "choice": "amber"
+              },
+              {
+                "question": "q2",
+                "choice": "teal"
+              }
+            ],
+            "rows": [
+              {
+                "question": "q2",
+                "choice": "teal",
+                "receipt": "6eb7fb33-f390-46fa-b1c8-1e6c3833797d"
+              }
+            ]
+          }
+        },
+        {
+          "operation": "pending",
+          "result": []
+        }
+      ],
+      "observed_as_specified": true
+    },
+    {
+      "case": "reject",
+      "events": [
+        {
+          "operation": "init",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "park",
+          "result": [
+            {
+              "executionId": "actpause_3f58063a-76c5-4e2a-9153-ba98f9d3f5ed",
+              "source": "action",
+              "descriptor": {
+                "requestId": "a87c503b-4e5c-4995-bad8-6973af8153df",
+                "toolCallId": "3e26b544-0f91-4d37-9aac-702e64357942",
+                "action": "record",
+                "summary": "Record one approved choice for this task",
+                "input": {
+                  "question": "q1",
+                  "choice": "amber"
+                },
+                "permissions": [],
+                "kind": "durable-pause"
+              }
+            }
+          ]
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "reject",
+          "result": {
+            "status": "rejected",
+            "executionId": "actpause_3f58063a-76c5-4e2a-9153-ba98f9d3f5ed",
+            "action": "record",
+            "reason": "fixture declined"
+          }
+        },
+        {
+          "operation": "state",
+          "result": {
+            "control": {
+              "question": "q1",
+              "prompt": "Choose amber or teal."
+            },
+            "body": [],
+            "rows": []
+          }
+        },
+        {
+          "operation": "pending",
+          "result": []
+        }
+      ],
+      "observed_as_specified": true
+    }
+  ],
+  "sha256": {
+    "worker.mjs": "0fbcc9d3ce22671bee55c2387d72465a67b2e51561ac636c21a2a1397f883c28",
+    "wrangler.jsonc": "73c992d48d24264af00c644576dad3e3bba4536cc35c451f651c255448ca3814",
+    "plan.md": "7a58ce3ba3592ff1ac73f5dd624f89761a9c1451e65d4608996621d5f58fb660",
+    "package-lock.json": "57e2944a5aa238d889f985397434b0fa385d3adbb67354cfffd29265f65c82e2",
+    "run.py": "aa2eb05360f8a2cf8b76d9bc73431229608005e350605571adfbe46fbf93d857",
+    "installed_think.js": "5e548996fd640be53f55354005c971518f7dcec604a90d8cbb7e96f3df41ec93"
+  }
+}

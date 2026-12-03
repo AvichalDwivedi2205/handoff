@@ -1,0 +1,39 @@
+{
+  "packages": {
+    "@cloudflare/think": {
+      "version": "0.24.0",
+      "integrity": "sha512-Zz+WbAhjvutcWrFk7mgG1pGhhq2KHGSK2ak3t4mlk5E4P3bIx2CbJkXtQgXf3OolQ2rBAA4uKz7IB5HgB+BehA=="
+    },
+    "agents": {
+      "version": "0.34.1",
+      "integrity": "sha512-ogQPBFHZf4GSrJBxp/2gDOe+N94UnEUNbi9bYoRFRJ861VZovxNSnCDI3/dr/W6+75bgUlg6UJiF6EToMp1xoA=="
+    },
+    "ai": {
+      "version": "7.0.189",
+      "integrity": "sha512-hg9xkWo/OCKvF4nSFiUPCiZuSnIKnfqr+HYOxl2qdkSqoJhBfj4dN4WvQwxOvu/SAGu/dpn3PBNHj9v0/RBivw=="
+    },
+    "wrangler": {
+      "version": "4.171.0",
+      "integrity": "sha512-pXilcA3/5anwhJxMXvkI+FAG6s4zReAMdIVqprK14duLgAoV6/CLBsg1Zl30nUuflUCMiIWJzDvAUiFSNJDi3w=="
+    },
+    "miniflare": {
+      "version": "5.20261201.0-beta",
+      "integrity": "sha512-fzuDddbIUf8kSsip5APBAoA3zniIrSdSiiIycXRBFB06B4zC8/++0NEeXu9JelO8ezcKsJpViM8BsL7CzNFNpQ=="
+    },
+    "workerd": {
+      "version": "1.20261201.1",
+      "integrity": "sha512-HbaelaaUD7TvytkuIadqsHyHIV95bIdP9GCFKhcPFc1hsvBXNOAhC97cpgl9YLlWuql2AGBFzchyjxmjQv5Biw=="
+    }
+  },
+  "platform": "Darwin arm64",
+  "node": "v22.23.4",
+  "cases": [],
+  "sha256": {
+    "worker.mjs": "0fbcc9d3ce22671bee55c2387d72465a67b2e51561ac636c21a2a1397f883c28",
+    "wrangler.jsonc": "73c992d48d24264af00c644576dad3e3bba4536cc35c451f651c255448ca3814",
+    "plan.md": "7a58ce3ba3592ff1ac73f5dd624f89761a9c1451e65d4608996621d5f58fb660",
+    "package-lock.json": "7dd50f153fc948f4a8ff471d0644a0b7881bcc8897eeacdfc9754e2b57e08e9c",
+    "run.py": "5a322d7b7e2f1fd3f5e7515e67bee17f94db929ee0f758467556f5cde043a86b"
+  },
+  "setup_error": "Remote end closed connection without response"
+}
