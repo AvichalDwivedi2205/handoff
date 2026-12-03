@@ -169,6 +169,10 @@ async def a2a_confirm_choice(
     return {**fields, "action": "submitted", "message_id": mid, "result": sent}
 
 
-if __name__ == "__main__":
+def main():
     origin(os.environ["HANDOFF_AGENT_URL"])
     server.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

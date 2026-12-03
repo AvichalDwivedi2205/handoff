@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handoff-confirmed-choices"
+version = "0.8.0"
+description = "A stdio MCP connector for host-confirmed A2A task decisions"
+requires-python = ">=3.11"
+dependencies = ["a2a-sdk==1.4.0", "mcp==2.3.0", "httpx==0.29.0"]
+
+[project.scripts]
+handoff-confirmed-choices = "confirmed_choices:main"
+
+[tool.setuptools]
+py-modules = ["confirmed_choices", "remote_mcp", "remote_picker"]
