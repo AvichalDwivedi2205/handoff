@@ -174,17 +174,7 @@ async def bound_task(client, task_id, context_id):
     return snapshot, call
 
 
-@server.tool()
-async def a2a_ask(
-    text: str,
-    message_id: str,
-    ctx: Context,
-    wait_seconds: WaitSeconds = 0,
-    task_id: str | None = None,
-    context_id: str | None = None,
-    expected_question_id: ExpectedQuestion | None = None,
-) -> dict:
-    """Send a user message. To answer a task's question, supply its task_id, its returned context_id if available, and a fresh message_id for the answer. Reuse the message ID only for the same message. Optionally wait up to 45 seconds after acceptance."""
+def user_message(text, message_id, task_id=None, context_id=None):
     if not text.strip() or not message_id.strip():
         raise ValueError("Both text and message_id are required")
     msg = Message(message_id=message_id, role=Role.ROLE_USER, parts=[Part(text=text)])
@@ -193,18 +183,14 @@ async def a2a_ask(
             if not value.strip():
                 raise ValueError(f"{name} must be a nonempty identifier when supplied")
             setattr(msg, name, value)
-    discover = ctx.request_context.lifespan_context
-    if expected_question_id is None:
-        client = await discover()
+    return msg
+
+
+async def submit_message(client, msg, wait_seconds, *, binding=None):
+    if binding is None:
         events = client.send_message(SendMessageRequest(message=msg))
     else:
-        if not task_id or not expected_question_id.strip():
-            raise ValueError(
-                "A guarded answer needs the existing task ID and question message ID"
-            )
-        client = await discover(require_binding=True)
-        # Check activation before dispatch; the server checks the condition atomically.
-        _, call = await bound_task(client, task_id, context_id)
+        call, expected_question_id = binding
         msg.metadata.update(
             {QUESTION_BINDING: {"expectedQuestionMessageId": expected_question_id}}
         )
@@ -221,8 +207,8 @@ async def a2a_ask(
                 )
             else:
                 raise RuntimeError("Agent returned no task or message")
-            if (task_id is not None and returned_id != task_id) or (
-                context_id is not None and returned_context != context_id
+            if (msg.task_id and returned_id != msg.task_id) or (
+                msg.context_id and returned_context != msg.context_id
             ):
                 raise ValueError(
                     "Agent returned a different task or context for this message"
@@ -244,15 +230,45 @@ async def a2a_ask(
 
 
 @server.tool()
+async def a2a_ask(
+    text: str,
+    message_id: str,
+    ctx: Context,
+    wait_seconds: WaitSeconds = 0,
+    task_id: str | None = None,
+    context_id: str | None = None,
+    expected_question_id: ExpectedQuestion | None = None,
+) -> dict:
+    """Send a user message. To answer a task's question, supply its task_id, its returned context_id if available, and a fresh message_id for the answer. Reuse the message ID only for the same message. Optionally wait up to 45 seconds after acceptance."""
+    msg = user_message(text, message_id, task_id, context_id)
+    discover = ctx.request_context.lifespan_context
+    if expected_question_id is None:
+        return await submit_message(await discover(), msg, wait_seconds)
+    if not task_id or not expected_question_id.strip():
+        raise ValueError(
+            "A guarded answer needs the existing task ID and question message ID"
+        )
+    client = await discover(require_binding=True)
+    _, call = await bound_task(client, task_id, context_id)
+    return await submit_message(
+        client, msg, wait_seconds, binding=(call, expected_question_id)
+    )
+
+
+@server.tool()
 async def a2a_status(task_id: str, ctx: Context, wait_seconds: WaitSeconds = 0) -> dict:
     """Read a task and its output artifacts. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input."""
+    return await read_status(task_id, ctx, wait_seconds, start_tool="a2a_ask")
+
+
+async def read_status(task_id, ctx, wait_seconds, *, start_tool):
     client = await ctx.request_context.lifespan_context()
     try:
         task = await client.get_task(GetTaskRequest(id=task_id))
     except TaskNotFoundError as error:
         raise ToolError(
             "No accessible A2A task has that ID. Use a2a_status for a task ID returned by the agent. "
-            "To send a new request or an application record reference, use a2a_ask with a fresh message_id."
+            f"To send a new request or an application record reference, use {start_tool} with a fresh message_id."
         ) from error
     if task.id != task_id:
         raise ValueError("Agent returned a different task ID")

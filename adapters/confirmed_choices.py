@@ -17,7 +17,16 @@ from mcp import types
 from mcp.server.mcpserver import Context, MCPServer, RequestStateSecurity
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import TypeAdapter
-from remote_mcp import WaitSeconds, a2a_ask, a2a_status, bound_task, origin, remote
+from remote_mcp import (
+    WaitSeconds,
+    a2a_ask,
+    bound_task,
+    origin,
+    read_status,
+    remote,
+    submit_message,
+    user_message,
+)
 from remote_picker import (
     Choices,
     choice_form,
@@ -72,7 +81,12 @@ server = MCPServer(
     log_level="WARNING",
     request_state_security=RequestStateSecurity.ephemeral(ttl=FORM_TTL),
 )
-server.tool()(a2a_status)
+
+
+@server.tool()
+async def a2a_status(task_id: str, ctx: Context, wait_seconds: WaitSeconds = 0) -> dict:
+    """Read an existing remote task and its artifacts. Optionally wait for the next result."""
+    return await read_status(task_id, ctx, wait_seconds, start_tool="a2a_start")
 
 
 def only_args(ctx, allowed):
@@ -114,7 +128,7 @@ async def a2a_confirm_choice(
         # No await between checking and recording the first host resolution.
         form.decision = decision
     client = await session(require_binding=True)
-    snapshot, _ = await bound_task(client, task_id, context_id)
+    snapshot, call = await bound_task(client, task_id, context_id)
     fields = {"task_id": task_id, "context_id": context_id}
     # A receipt may have been lost after commit. If the task advanced, return the
     # observed state without attributing it to this writer or sending a new answer.
@@ -150,9 +164,8 @@ async def a2a_confirm_choice(
     if decision["action"] != "accept":
         return {**fields, "action": decision["action"]}
     form.attempted = True
-    sent = await a2a_ask(
-        decision["choice"], mid, ctx, 40, task_id, context_id, form.question_id
-    )
+    msg = user_message(decision["choice"], mid, task_id, context_id)
+    sent = await submit_message(client, msg, 40, binding=(call, form.question_id))
     return {**fields, "action": "submitted", "message_id": mid, "result": sent}
 
 

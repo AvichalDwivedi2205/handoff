@@ -22,6 +22,21 @@ TOOL = "a2a_confirm_choice"
 
 
 class App(Provider):
+    def trace(self, method):
+        app = self.server
+        app.trace.append(
+            {
+                "method": method,
+                "guard": self.headers.get("A2A-Extensions") == URI,
+                "authorized": self.headers.get("Authorization")
+                == (f"Bearer {app.token}" if app.token else None),
+            }
+        )
+
+    def do_GET(self):
+        self.trace("AgentCard")
+        super().do_GET()
+
     def respond(self, val):
         if "supportedInterfaces" in val and self.server.advertise:
             val["capabilities"] = {"extensions": [{"uri": URI}]}
@@ -37,9 +52,15 @@ class App(Provider):
     def do_POST(self):
         rpc = json.loads(self.rfile.read(int(self.headers["content-length"])))
         app = self.server
+        self.trace(rpc["method"])
         envelope = {"jsonrpc": "2.0", "id": rpc["id"]}
         if rpc["method"] == "GetTask":
-            self.respond({**envelope, "result": app.task})
+            if rpc["params"]["id"] != app.task["id"]:
+                self.respond(
+                    {**envelope, "error": {"code": -32001, "message": "Task not found"}}
+                )
+            else:
+                self.respond({**envelope, "result": app.task})
             return
         assert rpc["method"] == "SendMessage"
         msg = rpc["params"]["message"]
@@ -106,6 +127,7 @@ class ConfirmedTest(unittest.IsolatedAsyncioTestCase):
         self.app = ThreadingHTTPServer(("127.0.0.1", 0), App)
         self.app.url = f"http://127.0.0.1:{self.app.server_port}"
         self.app.task = task()
+        self.app.trace, self.app.token = [], None
         self.app.effects, self.app.sends, self.app.starts = [], [], []
         self.app.echo = self.app.advertise = True
         self.app.race = False
@@ -175,6 +197,15 @@ class ConfirmedTest(unittest.IsolatedAsyncioTestCase):
                 read(await c.call_tool(TOOL, ARGS))["action"], "unsupported"
             )
         self.assertEqual(len(self.app.starts), 1)
+        self.assertEqual(self.app.sends, [])
+
+    async def test_unknown_task_names_available_start_tool(self):
+        async with Client(self.server) as c:
+            result = await c.call_tool("a2a_status", {"task_id": "missing"})
+            self.assertTrue(result.is_error)
+            self.assertIn("a2a_start with a fresh message_id", result.content[0].text)
+            self.assertNotIn("a2a_ask", result.content[0].text)
+        self.assertEqual(self.app.starts, [])
         self.assertEqual(self.app.sends, [])
 
     async def test_decline_cancel_and_fabricated_responses(self):
