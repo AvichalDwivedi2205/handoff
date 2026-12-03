@@ -97,12 +97,19 @@ def listen(binary, home, peer, worker, model, once):
                 subprocess.SubprocessError,
                 RuntimeError,
             ) as error:
+                # A late successful commit takes precedence over this diagnostic.
+                try:
+                    invoke([*prefix, "attention", rid])
+                    recorded = True
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    recorded = False
                 print(
                     json.dumps(
                         {
                             "state": "needs_attention",
                             "request_id": rid,
                             "reason": type(error).__name__,
+                            "attention_recorded": recorded,
                         }
                     ),
                     flush=True,

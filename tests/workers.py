@@ -239,6 +239,22 @@ async def run(binary, size, workers, folder, offline_return, compat=None):
                     "receiver", *prefix, "next-notice", "--host", "custom-runtime"
                 )
 
+            def snapshot(rid):
+                return cli("source", "status", rid, "--observe-peer")[
+                    "peer_observation"
+                ]["stage"]
+
+            def hidden_snapshot(rid):
+                result = subprocess.run(
+                    command("source", "status", rid, "--observe-peer"),
+                    capture_output=True,
+                    timeout=5,
+                )
+                assert result.returncode != 0 and not result.stdout.strip()
+
+            hidden_snapshot(target)
+            cli("receiver", "observation-access", "source", "enable")
+            assert snapshot(target) == "stored"
             notices = await asyncio.gather(
                 *(asyncio.to_thread(reserve) for _ in range(3))
             )
@@ -257,9 +273,12 @@ async def run(binary, size, workers, folder, offline_return, compat=None):
                 "--host",
                 "custom-runtime",
             ) == {"state": "needs_attention", "request_id": None}
+            assert snapshot(target) == "wake_reserved"
+            cli("receiver", *prefix, "attention", target)
+            assert snapshot(target) == "needs_attention"
             original = cli("receiver", "inbox", "--id", target)[0]
             assert (
-                original["notification"] == "reserved_for_receiver"
+                original["notification"] == "receiver_needs_attention"
                 and not original["opened_locally"]
             )
             config = cli("receiver", *prefix, "--for-notice", target, "--print-config")[
@@ -274,6 +293,7 @@ async def run(binary, size, workers, folder, offline_return, compat=None):
                     assert (await bound.call_tool(name, args)).is_error
                 opened = await bound.call_tool("handoff_open_notice", {})
                 assert json.loads(opened.content[0].text)["request_id"] == target
+                assert snapshot(target) == "needs_attention"
                 args = {"answer": "selected"}
                 assert not (
                     await bound.call_tool("handoff_answer_notice", args)
@@ -290,12 +310,16 @@ async def run(binary, size, workers, folder, offline_return, compat=None):
                 cli("receiver", *prefix, "claim-status", target)["state"] == "completed"
             )
             assert not cli("receiver", "inbox", "--id", pending)[0]["opened_locally"]
+            assert snapshot(target) == "reply_committed"
             assert reserve()["request_id"] == pending
             assert (
                 cli("receiver", *prefix, "park-notice", pending)["state"]
                 == "parked_by_operator"
             )
             assert reserve()["state"] == "empty"
+            assert snapshot(pending) == "parked"
+            cli("receiver", "observation-access", "source", "disable")
+            hidden_snapshot(target)
             cli("receiver", "reply", "source", pending, "clean up fixture")
             await answer_at_origin(target, "selected")
             print(

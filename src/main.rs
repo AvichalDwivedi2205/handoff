@@ -1,5 +1,6 @@
 mod a2a;
 mod mcp;
+mod observation;
 mod pulse;
 mod store;
 mod transport;
@@ -122,8 +123,17 @@ enum Cmd {
     Collect {
         id: String,
     },
+    /// Grant or withdraw access to status snapshots of this peer's own requests.
+    ObservationAccess {
+        peer: String,
+        #[arg(value_enum)]
+        access: Access,
+    },
     Status {
         id: String,
+        /// Ask the destination for a fresh, encrypted snapshot under its owner's grant.
+        #[arg(long, conflicts_with = "wait_seconds")]
+        observe_peer: bool,
         #[arg(long, value_parser=clap::value_parser!(u64).range(0..=45))]
         wait_seconds: Option<u64>,
     },
@@ -177,6 +187,11 @@ enum WorkerAction {
         host: String,
         #[arg(long, default_value_t=0, value_parser=clap::value_parser!(u64).range(0..=45))]
         wait_seconds: u64,
+    },
+    /// Record that a reserved native turn needs operator attention.
+    Attention {
+        #[arg(value_parser=request_uuid)]
+        request_id: String,
     },
     /// After checking the previous native turn, park its reservation and allow the next notice.
     ParkNotice {
@@ -402,7 +417,17 @@ fn run() -> Result<()> {
         Cmd::Read { peer, id } => st.read(&peer, &id)?,
         Cmd::Reply { peer, id, answer } => deliver(&st, st.reply(&peer, &id, &answer, None)?)?,
         Cmd::Check { peer, id } => deliver(&st, st.check(&peer, &id)?)?,
-        Cmd::Status { id, wait_seconds } => match wait_seconds {
+        Cmd::ObservationAccess { peer, access } => {
+            observation::set_access(&st, &peer, matches!(access, Access::Enable))?
+        }
+        Cmd::Status {
+            id,
+            observe_peer: true,
+            ..
+        } => observation::observe(&st, &id)?,
+        Cmd::Status {
+            id, wait_seconds, ..
+        } => match wait_seconds {
             Some(s) => st.wait_status(&id, s, &AtomicBool::new(false))?,
             None => st.status(&id)?,
         },
@@ -435,8 +460,11 @@ fn run() -> Result<()> {
                     WorkerAction::NextNotice { host, wait_seconds } => {
                         worker.next_notice(&st, &host, wait_seconds)?
                     }
+                    WorkerAction::Attention { request_id } => {
+                        worker.mark_notice(&st, &request_id, false)?
+                    }
                     WorkerAction::ParkNotice { request_id } => {
-                        worker.park_notice(&st, &request_id)?
+                        worker.mark_notice(&st, &request_id, true)?
                     }
                     WorkerAction::ClaimStatus { claim_id } => {
                         worker.claim_status(&st, &claim_id.to_string())?

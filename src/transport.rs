@@ -65,9 +65,14 @@ pub fn accept_frame(st: &Store, input: impl Read) -> Result<Value> {
     enum Input {
         Message(Packet),
         Query { collect: Packet },
+        Observe { observe: Packet },
     }
     match serde_json::from_slice(&frame(input)?)? {
         Input::Message(packet) => Ok(json!({"ok":true,"ack":st.receive(&packet,false)?})),
+        Input::Observe { observe } => Ok(match crate::observation::respond(st, &observe) {
+            Ok(snapshot) => json!({"ok":true,"observation":snapshot}),
+            Err(_) => json!({"ok":false}),
+        }),
         Input::Query { collect } => Ok(json!({"ok":true,"reply":st.answer_collection(&collect)?})),
     }
 }
@@ -119,24 +124,26 @@ fn socket_exchange(path: &str, packet: &str) -> Result<Value> {
     writeln!(sock, "{packet}")?;
     Ok(serde_json::from_slice(&frame(&sock)?)?)
 }
-fn exchange(route: &str, frame: &str) -> Result<Value> {
+pub(crate) fn exchange(route: &str, frame: &str) -> Result<Value> {
     if let Some(path) = route.strip_prefix("socket:") {
         socket_exchange(path, frame)
     } else {
         ssh_exchange(route, frame)
     }
 }
-/// Fetch only the selected request's reply over the origin's existing authenticated route.
-pub fn collect(st: &Store, id: &str) -> Result<Value> {
-    let (peer, route): (String, String) = st
-        .db
+pub(crate) fn request_route(st: &Store, id: &str) -> Result<(String, String)> {
+    st.db
         .query_row(
             "SELECT p.pk,p.route FROM outgoing o JOIN peers p ON p.pk=o.peer
          WHERE o.id=? AND p.enabled=1 AND o.issued>=? AND json_extract(o.body,'$.kind')='ask'",
             params![id, now() - TTL],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
-        .context("unknown, expired or revoked request")?;
+        .context("unknown, expired or revoked request")
+}
+/// Fetch only the selected request's reply over the origin's existing authenticated route.
+pub fn collect(st: &Store, id: &str) -> Result<Value> {
+    let (peer, route) = request_route(st, id)?;
     let local = st.status(id)?;
     if !local["result_at_origin_connector"].is_null() {
         return Ok(local);

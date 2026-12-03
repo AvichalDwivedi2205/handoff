@@ -114,9 +114,9 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
             ),
             (
                 "handoff_status",
-                "Read delivery custody and any result received for an outgoing request.",
+                "Read local custody and results. Set observe_peer to ask the paired destination for a fresh status snapshot under its grant.",
                 &["id"],
-                &["wait_seconds"],
+                &["wait_seconds", "observe_peer"],
             ),
         ]
     };
@@ -128,7 +128,7 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
                 "completions" => json!({"type":"array","minItems":1,"maxItems":crate::worker::MAX_BATCH,
                     "items":{"type":"object","additionalProperties":false,"required":["claim_id","answer"],
                         "properties":{"claim_id":{"type":"string","format":"uuid"},"answer":{"type":"string","minLength":1,"maxLength":16384}}}}),
-                "claim_next" => json!({"type":"boolean"}),
+                "observe_peer" | "claim_next" => json!({"type":"boolean"}),
                 "request_check" => json!({"type":"boolean","description":"Request the recipient's enrolled fixture equality check. Requires revision, artifact_name and artifact_text."}),
                 _ => json!({"type":"string"}),
             };
@@ -270,6 +270,16 @@ fn call(
         "handoff_reply" => deliver(st, st.reply(s("peer")?, s("id")?, s("answer")?, None)?),
         "handoff_check" => deliver(st, st.check(s("peer")?, s("id")?)?),
         "handoff_collect" => crate::transport::collect(st, s("id")?),
+        "handoff_status"
+            if args
+                .get("observe_peer")
+                .map(|v| v.as_bool().context("observe_peer must be a boolean"))
+                .transpose()?
+                .unwrap_or(false) =>
+        {
+            ensure!(wait.is_none(), "choose observe_peer or wait_seconds");
+            crate::observation::observe(st, s("id")?)
+        }
         "handoff_status" => match wait {
             Some(v) => st.wait_status(s("id")?, v, cancelled),
             None => st.status(s("id")?),

@@ -88,7 +88,7 @@ fn prepare<'a>(st: &'a Store, peer: &str, name: &str) -> Result<(Transaction<'a>
                 fingerprint TEXT NOT NULL, successors TEXT NOT NULL, PRIMARY KEY(peer,worker,first_claim));
             CREATE UNIQUE INDEX IF NOT EXISTS worker_held ON worker_claims(peer,request) WHERE state='held';
             CREATE INDEX IF NOT EXISTS worker_reserved_notice ON incoming(notification)
-                WHERE notification='reserved_for_receiver' AND reply IS NULL;
+                WHERE notification IN ('reserved_for_receiver','receiver_needs_attention') AND reply IS NULL;
             CREATE INDEX IF NOT EXISTS worker_text_inbox ON incoming(peer)
                 WHERE reply IS NULL AND json_extract(body,'$.kind')='ask'
                 AND json_extract(body,'$.artifact') IS NULL AND json_extract(body,'$.request_check') IS NOT 1;
@@ -270,7 +270,7 @@ impl Worker {
         let result = self.poll(wait, &AtomicBool::new(false), || {
             let (tx, pk, now) = self.transaction(st)?;
             let reserved: Option<(String, String)> = tx.query_row(
-                "SELECT peer,id FROM incoming WHERE notification='reserved_for_receiver' AND reply IS NULL LIMIT 1",
+                "SELECT peer,id FROM incoming WHERE notification IN ('reserved_for_receiver','receiver_needs_attention') AND reply IS NULL LIMIT 1",
                 [], |r| Ok((r.get(0)?,r.get(1)?)),
             ).optional()?;
             if let Some((owner, rid)) = reserved {
@@ -289,15 +289,20 @@ impl Worker {
         Ok(result.unwrap_or_else(|| json!({"state":"empty"})))
     }
 
-    pub fn park_notice(&self, st: &Store, rid: &str) -> Result<Value> {
+    pub fn mark_notice(&self, st: &Store, rid: &str, park: bool) -> Result<Value> {
         let (tx, pk, _) = self.transaction(st)?;
+        let state = if park {
+            "parked_by_operator"
+        } else {
+            "receiver_needs_attention"
+        };
         ensure!(tx.execute(
-            "UPDATE incoming SET notification='parked_by_operator' WHERE peer=? AND id=? AND reply IS NULL
-             AND notification IN ('reserved_for_receiver','parked_by_operator')",
-            params![pk,rid],
+            "UPDATE incoming SET notification=?1 WHERE peer=?2 AND id=?3 AND reply IS NULL
+             AND (notification IN ('reserved_for_receiver','receiver_needs_attention') OR notification=?1)",
+            params![state,pk,rid],
         )? == 1, "no pending reservation for this peer and request");
         tx.commit()?;
-        Ok(json!({"state":"parked_by_operator","request_id":rid}))
+        Ok(json!({"state":state,"request_id":rid}))
     }
 
     pub fn claim_status(&self, st: &Store, id: &str) -> Result<Value> {

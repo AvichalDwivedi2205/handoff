@@ -264,8 +264,11 @@ impl Store {
         ensure!(allowed, "unpaired sender");
         let m = open(&self.identity, p)?;
         ensure!(
-            !matches!(m.body, Body::Collect { .. }),
-            "collection requires a query frame"
+            !matches!(
+                m.body,
+                Body::Collect { .. } | Body::Observe { .. } | Body::Observation { .. }
+            ),
+            "queries and observations require a dedicated frame"
         );
         let digest = hash(&serde_json::to_vec(&m)?);
         if let Body::Receipt { message, digest } = &m.body {
@@ -641,8 +644,34 @@ mod collection_tests {
             matches!(open(&a.identity,&found)?.body,Body::Reply{request,answer,..} if request==id && answer=="answer")
         );
         assert!(b.receive(&own, false).is_err());
+        let inspect = |caller: &Store| {
+            seal(
+                &caller.identity,
+                pk_b,
+                &Message {
+                    id: Uuid::new_v4().to_string(),
+                    issued: now(),
+                    body: Body::Observe {
+                        request: id.clone(),
+                    },
+                },
+            )
+        };
+        let probe = inspect(a)?;
+        assert!(crate::observation::respond(b, &probe).is_err());
+        crate::observation::set_access(b, "origin", true)?;
+        crate::observation::set_access(b, "other", true)?;
+        assert!(crate::observation::respond(b, &inspect(c)?).is_err());
+        let snapshot = crate::observation::respond(b, &probe)?;
+        let challenge = open(&b.identity, &probe)?.id;
+        assert!(
+            matches!(open(&a.identity,&snapshot)?.body,Body::Observation {request,query,stage:Stage::ReplyCommitted} if request==id && query==challenge)
+        );
+        assert!(b.receive(&probe, false).is_err());
+        assert!(a.receive(&snapshot, false).is_err());
         b.db.execute("UPDATE peers SET enabled=0 WHERE name='origin'", [])?;
         assert!(b.answer_collection(&own)?.is_none());
+        assert!(crate::observation::respond(b, &probe).is_err());
         Ok(())
     }
 }

@@ -8,6 +8,12 @@ A native handoff notice carries a message ID. In a local profile, call `handoff_
 
 Configure the recipient session's local MCP server or give the operator access to the bound profile's CLI. If the host asks the operator to approve opening a request, the task remains pending until they act. A successful wake means the launcher accepted the notice. It cannot tell the sender that the agent opened the task. [Live session measurements](../bench/LIVE-0.8.md)
 
+### Check a request from its originating device
+
+The destination owner may share the processing stage of each request with its original sender. On the destination run `handoff --home "$PROFILE" observation-access teammate enable`. On the origin run `handoff --home "$ORIGIN" status "$REQUEST" --observe-peer`, or call `handoff_status` with `{"id":"<request UUID>","observe_peer":true}`. Use `observation-access teammate disable` to withdraw the grant. This optional operation requires support at both ends and an available socket or SSH route from the origin.
+
+The encrypted response reports the stage of the exact request. Possible stages are `stored`, `wake_reserved`, `opened`, `needs_attention`, `parked` and `reply_committed`. A fresh challenge binds the response to this particular lookup. A failed probe leaves normal delivery and local status usable. A destination can report `reply_committed` while the sender is still waiting to collect it. An operator or adapter explicitly records `needs_attention`; a timeout alone cannot establish that a person must approve something.
+
 ## Connect a receiving session
 
 For a paired profile, generate the MCP configuration on the receiving machine. It contains absolute paths to the installed executable and profile. Register it with the **receiving** harness, then call `handoff_ready` from inside that session. Compare its `receiver_key` and `peer_key` to the two profile cards. This checks the tools actually running in the session and the current peer grant. It leaves every request unread. The first answered request checks the return path.

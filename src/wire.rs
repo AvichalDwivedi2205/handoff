@@ -95,6 +95,17 @@ impl Artifact {
     }
 }
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Stage {
+    Stored,
+    WakeReserved,
+    Opened,
+    NeedsAttention,
+    Parked,
+    ReplyCommitted,
+}
+
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Body {
     Ask {
@@ -108,6 +119,14 @@ pub enum Body {
         request: String,
         answer: String,
         evidence: Option<serde_json::Value>,
+    },
+    Observe {
+        request: String,
+    },
+    Observation {
+        request: String,
+        query: String,
+        stage: Stage,
     },
     Collect {
         request: String,
@@ -171,7 +190,11 @@ impl Message {
                     "oversized evidence"
                 );
             }
-            Body::Collect { request } => {
+            Body::Observation { request, query, .. } => {
+                Uuid::parse_str(request)?;
+                Uuid::parse_str(query)?;
+            }
+            Body::Observe { request } | Body::Collect { request } => {
                 Uuid::parse_str(request)?;
             }
             Body::Receipt { message, digest } => {
