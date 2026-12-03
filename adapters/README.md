@@ -120,6 +120,23 @@ Supply `HANDOFF_A2A_TOKEN` through the host's secret configuration when required
 
 On MCP 2025-06-18 and 2025-11-25, the connector requests the form over the active stdio call and waits up to ten minutes. After a disconnect or uncertain acknowledgement, read the original task first. If it is still waiting, open a fresh form. On MCP 2026-07-28, a form has a ten-minute lifetime and one stable outgoing message ID. The host can retry its identical form response with that ID while the question remains open. If the task has already advanced, `action: check_task` reports its observed state. After a connector restart, read the original task and open a fresh form if it still needs input. This boundary applies to writes through this connector and its trusted host handler. Other processes, model-accessible HTTP credentials, a general-purpose decision writer and tools that can operate the host directly confer their own access. The host chooses how it identifies a person or handles scripted responses. [Wire compatibility tests](../bench/a2a/legacy-confirmation.md) · [Connector](confirmed_choices.py) · [Pinned installation check](../bench/a2a/confirmed-install.md) · [Stdio, retry and state-change checks](../tests/confirmed_choices.py)
 
+### Configure the connector in a coding harness
+
+In a trusted Codex project, save the following in `.codex/config.toml`. Start Codex with the agent URL and the JSON array of allowed choices in its environment. Supply the token there when the destination requires one. The configuration forwards the named variables into the connector. Run `codex mcp get confirmed_choices` in the project to inspect the registration. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+```toml
+[mcp_servers.confirmed_choices]
+command = "uv"
+args = [
+  "tool", "run", "--from",
+  "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@a718f84185690bd14e753b7670adcd92f5f56cd0#subdirectory=adapters",
+  "handoff-confirmed-choices",
+]
+env_vars = ["HANDOFF_AGENT_URL", "HANDOFF_CHOICES_JSON", "HANDOFF_A2A_TOKEN"]
+```
+
+Claude Code reads the JSON server configuration above from a project-root `.mcp.json`. Cursor reads it from `.cursor/mcp.json`. A host that loads the tools can start and inspect tasks. Confirming an existing task additionally requires host form support and the destination's question check. [Claude Code project configuration](https://code.claude.com/docs/en/mcp#project-scope) · [Measured native host capabilities](../bench/a2a/native-form-capabilities-results.json)
+
 ### Cursor CLI project permissions
 
 For headless Cursor CLI, save the server configuration above in the project's `.cursor/mcp.json`. If you want this project to submit requests and read their status without an interactive tool prompt, merge these two entries into its `.cursor/cli.json` permissions. Preserve your existing permissions and denials. Cursor CLI build `2026.11.13-eacade1` required both arrays.
