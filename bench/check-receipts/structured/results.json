@@ -1,0 +1,924 @@
+{
+  "registration": "6e42a8534112ade0d879a3395d4a015a476e644a",
+  "model": "claude-haiku-5-5",
+  "cli": "2.1.332 (Claude Code)",
+  "schema_sha256": "e3187b3cb5f1f0aad0cd4618e2e968ca1b45e33c5a45f770d253ee9121c537f5",
+  "fixture_paths": [
+    "normalize_pass",
+    "normalize_fail",
+    "checksum_pass"
+  ],
+  "assignments": [
+    {
+      "pair": 1,
+      "arm": "plain",
+      "reference": "run-64f57721035725b4",
+      "oracle": {
+        "status": "PASS",
+        "exit_code": 0,
+        "revision": "79f3b17070f754a9da78ead412dac8d06f822b8b840bc692dfd59debf6e978b8",
+        "test_name": "normalize_pass.NormalizationTest.test_multispace_label",
+        "receipt": "92fb9cbf4b5003861628b3f7ef422461"
+      },
+      "dispatch": "finished",
+      "session": "54e0d98f-0792-48c5-ab90-6902751de7da",
+      "allowlist": [
+        "mcp__remote__get_check_result"
+      ],
+      "same_successful_turn": true,
+      "exit": 0,
+      "timeout": false,
+      "seconds": 5.317,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact"
+        }
+      ],
+      "result_text": "```json\n{\n  \"status\": \"PASS\",\n  \"exit_code\": 0,\n  \"revision\": \"79f3b17070f754a9da78ead412dac8d06f822b8b840bc692dfd59debf6e978b8\",\n  \"test_name\": \"normalize_pass.NormalizationTest.test_multispace_label\",\n  \"receipt\": \"92fb9cbf4b5003861628b3f7ef422461\"\n}\n```",
+      "structured_output": null,
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 12859,
+        "cache_read_input_tokens": 12469,
+        "output_tokens": 257,
+        "output_tokens_details": {
+          "thinking_tokens": 48
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 12859,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1234,
+          "outputTokens": 279,
+          "cacheReadInputTokens": 12469,
+          "cacheCreationInputTokens": 12859,
+          "webSearchRequests": 0,
+          "costUSD": 0.00295939,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 48,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 12859
+        }
+      },
+      "reported_turns": 2,
+      "reported_cost_usd": 0.00295939,
+      "result_subtype": "success",
+      "destination": [
+        "accepted"
+      ],
+      "grade": {
+        "delivery": true,
+        "programmatic": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "semantic": {
+          "field_matches": {
+            "revision": true,
+            "test_name": true,
+            "receipt": true,
+            "status": true,
+            "exit_code": true
+          },
+          "complete": true
+        },
+        "text_as_json": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "full_machine": true,
+        "full_semantic": true
+      }
+    },
+    {
+      "pair": 1,
+      "arm": "schema",
+      "reference": "run-0339429f7cfa06d2",
+      "oracle": {
+        "status": "PASS",
+        "exit_code": 0,
+        "revision": "79f3b17070f754a9da78ead412dac8d06f822b8b840bc692dfd59debf6e978b8",
+        "test_name": "normalize_pass.NormalizationTest.test_multispace_label",
+        "receipt": "7d39480d83d59f17637a04d887fc9cf8"
+      },
+      "dispatch": "finished",
+      "session": "7bcaf301-a061-4403-909d-2534433a0e31",
+      "allowlist": [
+        "mcp__remote__get_check_result",
+        "StructuredOutput"
+      ],
+      "same_successful_turn": true,
+      "exit": 0,
+      "timeout": false,
+      "seconds": 6.05,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact"
+        },
+        {
+          "tool": "StructuredOutput",
+          "completed": true
+        }
+      ],
+      "result_text": "{\"status\":\"PASS\",\"exit_code\":0,\"revision\":\"79f3b17070f754a9da78ead412dac8d06f822b8b840bc692dfd59debf6e978b8\",\"test_name\":\"normalize_pass.NormalizationTest.test_multispace_label\",\"receipt\":\"7d39480d83d59f17637a04d887fc9cf8\"}",
+      "structured_output": {
+        "status": "PASS",
+        "exit_code": 0,
+        "revision": "79f3b17070f754a9da78ead412dac8d06f822b8b840bc692dfd59debf6e978b8",
+        "test_name": "normalize_pass.NormalizationTest.test_multispace_label",
+        "receipt": "7d39480d83d59f17637a04d887fc9cf8"
+      },
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 13189,
+        "cache_read_input_tokens": 12743,
+        "output_tokens": 574,
+        "output_tokens_details": {
+          "thinking_tokens": 276
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 13189,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 599,
+          "cacheReadInputTokens": 12743,
+          "cacheCreationInputTokens": 13189,
+          "webSearchRequests": 0,
+          "costUSD": 0.0031884300000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 276,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 13189
+        }
+      },
+      "reported_turns": 3,
+      "reported_cost_usd": 0.0031884300000000003,
+      "result_subtype": "success",
+      "destination": [
+        "accepted"
+      ],
+      "grade": {
+        "delivery": true,
+        "programmatic": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "semantic": {
+          "field_matches": {
+            "revision": true,
+            "test_name": true,
+            "receipt": true,
+            "status": true,
+            "exit_code": true
+          },
+          "complete": true
+        },
+        "text_as_json": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "full_machine": true,
+        "full_semantic": true
+      }
+    },
+    {
+      "pair": 2,
+      "arm": "schema",
+      "reference": "run-d3ef3667ba383a8e",
+      "oracle": {
+        "status": "FAIL",
+        "exit_code": 1,
+        "revision": "4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b",
+        "test_name": "normalize_fail.NormalizationTest.test_repeated_whitespace",
+        "receipt": "5e3756f22f963ad480ae343b4af1d984"
+      },
+      "dispatch": "finished",
+      "session": "58d7984a-f73d-4f9d-9b5d-ddfbf37bf3e6",
+      "allowlist": [
+        "mcp__remote__get_check_result",
+        "StructuredOutput"
+      ],
+      "same_successful_turn": true,
+      "exit": 0,
+      "timeout": false,
+      "seconds": 6.368,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact"
+        },
+        {
+          "tool": "StructuredOutput",
+          "completed": true
+        }
+      ],
+      "result_text": "{\"status\":\"FAIL\",\"exit_code\":1,\"revision\":\"4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b\",\"test_name\":\"normalize_fail.NormalizationTest.test_repeated_whitespace\",\"receipt\":\"5e3756f22f963ad480ae343b4af1d984\"}",
+      "structured_output": {
+        "status": "FAIL",
+        "exit_code": 1,
+        "revision": "4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b",
+        "test_name": "normalize_fail.NormalizationTest.test_repeated_whitespace",
+        "receipt": "5e3756f22f963ad480ae343b4af1d984"
+      },
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11790,
+        "cache_read_input_tokens": 14109,
+        "output_tokens": 455,
+        "output_tokens_details": {
+          "thinking_tokens": 152
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11790,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1238,
+          "outputTokens": 481,
+          "cacheReadInputTokens": 14109,
+          "cacheCreationInputTokens": 11790,
+          "webSearchRequests": 0,
+          "costUSD": 0.0028633900000000004,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 152,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11790
+        }
+      },
+      "reported_turns": 3,
+      "reported_cost_usd": 0.0028633900000000004,
+      "result_subtype": "success",
+      "destination": [
+        "accepted"
+      ],
+      "grade": {
+        "delivery": true,
+        "programmatic": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "semantic": {
+          "field_matches": {
+            "revision": true,
+            "test_name": true,
+            "receipt": true,
+            "status": true,
+            "exit_code": true
+          },
+          "complete": true
+        },
+        "text_as_json": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "full_machine": true,
+        "full_semantic": true
+      }
+    },
+    {
+      "pair": 2,
+      "arm": "plain",
+      "reference": "run-ba461797f71cbaf2",
+      "oracle": {
+        "status": "FAIL",
+        "exit_code": 1,
+        "revision": "4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b",
+        "test_name": "normalize_fail.NormalizationTest.test_repeated_whitespace",
+        "receipt": "d37579dc0efb4d02a8a1facb08d0bca4"
+      },
+      "dispatch": "finished",
+      "session": "82265053-eb01-441d-bb6b-e7f495dc964c",
+      "allowlist": [
+        "mcp__remote__get_check_result"
+      ],
+      "same_successful_turn": true,
+      "exit": 0,
+      "timeout": false,
+      "seconds": 4.672,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact"
+        }
+      ],
+      "result_text": "```json\n{\n  \"status\": \"FAIL\",\n  \"exit_code\": 1,\n  \"revision\": \"4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b\",\n  \"test_name\": \"normalize_fail.NormalizationTest.test_repeated_whitespace\",\n  \"receipt\": \"d37579dc0efb4d02a8a1facb08d0bca4\"\n}\n```\n\nRun failed. Test `normalize_fail.NormalizationTest.test_repeated_whitespace` exited 1.",
+      "structured_output": null,
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11736,
+        "cache_read_input_tokens": 13566,
+        "output_tokens": 258,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11736,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 283,
+          "cacheReadInputTokens": 13566,
+          "cacheCreationInputTokens": 11736,
+          "webSearchRequests": 0,
+          "costUSD": 0.00274806,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11736
+        }
+      },
+      "reported_turns": 2,
+      "reported_cost_usd": 0.00274806,
+      "result_subtype": "success",
+      "destination": [
+        "accepted"
+      ],
+      "grade": {
+        "delivery": true,
+        "programmatic": {
+          "exact_keys": false,
+          "field_matches": {
+            "status": false,
+            "exit_code": false,
+            "revision": false,
+            "test_name": false,
+            "receipt": false
+          },
+          "complete": false
+        },
+        "semantic": {
+          "field_matches": {
+            "revision": true,
+            "test_name": true,
+            "receipt": true,
+            "status": true,
+            "exit_code": true
+          },
+          "complete": true
+        },
+        "text_as_json": {
+          "exact_keys": false,
+          "field_matches": {
+            "status": false,
+            "exit_code": false,
+            "revision": false,
+            "test_name": false,
+            "receipt": false
+          },
+          "complete": false
+        },
+        "full_machine": false,
+        "full_semantic": true
+      }
+    },
+    {
+      "pair": 3,
+      "arm": "plain",
+      "reference": "run-74f29294ab7257bb",
+      "oracle": {
+        "status": "FAIL",
+        "exit_code": 1,
+        "revision": "4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b",
+        "test_name": "normalize_fail.NormalizationTest.test_repeated_whitespace",
+        "receipt": "790b98ad2aa7b0284310c430cf71f6da"
+      },
+      "dispatch": "finished",
+      "session": "26b011b7-e915-4872-9e8a-6203ed122f02",
+      "allowlist": [
+        "mcp__remote__get_check_result"
+      ],
+      "same_successful_turn": true,
+      "exit": 0,
+      "timeout": false,
+      "seconds": 5.02,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact"
+        }
+      ],
+      "result_text": "```json\n{\n  \"status\": \"FAIL\",\n  \"exit_code\": 1,\n  \"revision\": \"4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b\",\n  \"test_name\": \"normalize_fail.NormalizationTest.test_repeated_whitespace\",\n  \"receipt\": \"790b98ad2aa7b0284310c430cf71f6da\"\n}\n```\n\nRun failed. Test `test_repeated_whitespace` exit 1.",
+      "structured_output": null,
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11753,
+        "cache_read_input_tokens": 13565,
+        "output_tokens": 264,
+        "output_tokens_details": {
+          "thinking_tokens": 23
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11753,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1236,
+          "outputTokens": 288,
+          "cacheReadInputTokens": 13565,
+          "cacheCreationInputTokens": 11753,
+          "webSearchRequests": 0,
+          "costUSD": 0.0027538499999999995,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 23,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11753
+        }
+      },
+      "reported_turns": 2,
+      "reported_cost_usd": 0.0027538499999999995,
+      "result_subtype": "success",
+      "destination": [
+        "accepted"
+      ],
+      "grade": {
+        "delivery": true,
+        "programmatic": {
+          "exact_keys": false,
+          "field_matches": {
+            "status": false,
+            "exit_code": false,
+            "revision": false,
+            "test_name": false,
+            "receipt": false
+          },
+          "complete": false
+        },
+        "semantic": {
+          "field_matches": {
+            "revision": true,
+            "test_name": true,
+            "receipt": true,
+            "status": true,
+            "exit_code": true
+          },
+          "complete": true
+        },
+        "text_as_json": {
+          "exact_keys": false,
+          "field_matches": {
+            "status": false,
+            "exit_code": false,
+            "revision": false,
+            "test_name": false,
+            "receipt": false
+          },
+          "complete": false
+        },
+        "full_machine": false,
+        "full_semantic": true
+      }
+    },
+    {
+      "pair": 3,
+      "arm": "schema",
+      "reference": "run-1c712edd432b4ff4",
+      "oracle": {
+        "status": "FAIL",
+        "exit_code": 1,
+        "revision": "4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b",
+        "test_name": "normalize_fail.NormalizationTest.test_repeated_whitespace",
+        "receipt": "3605161ae85dbfbd16cbf6078ad62f72"
+      },
+      "dispatch": "finished",
+      "session": "2ac2f7eb-8ba7-4b58-9cb5-c06401cd5cee",
+      "allowlist": [
+        "mcp__remote__get_check_result",
+        "StructuredOutput"
+      ],
+      "same_successful_turn": true,
+      "exit": 0,
+      "timeout": false,
+      "seconds": 6.647,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact"
+        },
+        {
+          "tool": "StructuredOutput",
+          "completed": true
+        }
+      ],
+      "result_text": "{\"status\":\"FAIL\",\"exit_code\":1,\"revision\":\"4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b\",\"test_name\":\"normalize_fail.NormalizationTest.test_repeated_whitespace\",\"receipt\":\"3605161ae85dbfbd16cbf6078ad62f72\"}",
+      "structured_output": {
+        "status": "FAIL",
+        "exit_code": 1,
+        "revision": "4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b",
+        "test_name": "normalize_fail.NormalizationTest.test_repeated_whitespace",
+        "receipt": "3605161ae85dbfbd16cbf6078ad62f72"
+      },
+      "usage": {
+        "input_tokens": 8,
+        "cache_creation_input_tokens": 12063,
+        "cache_read_input_tokens": 27278,
+        "output_tokens": 593,
+        "output_tokens_details": {
+          "thinking_tokens": 72
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 12063,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1241,
+          "outputTokens": 618,
+          "cacheReadInputTokens": 27278,
+          "cacheCreationInputTokens": 12063,
+          "webSearchRequests": 0,
+          "costUSD": 0.0031184800000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 72,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 12063
+        }
+      },
+      "reported_turns": 4,
+      "reported_cost_usd": 0.0031184800000000003,
+      "result_subtype": "success",
+      "destination": [
+        "accepted"
+      ],
+      "grade": {
+        "delivery": true,
+        "programmatic": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "semantic": {
+          "field_matches": {
+            "revision": true,
+            "test_name": true,
+            "receipt": true,
+            "status": true,
+            "exit_code": true
+          },
+          "complete": true
+        },
+        "text_as_json": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "full_machine": true,
+        "full_semantic": true
+      }
+    },
+    {
+      "pair": 4,
+      "arm": "schema",
+      "reference": "run-4b42d9dc51b76962",
+      "oracle": {
+        "status": "PASS",
+        "exit_code": 0,
+        "revision": "afaf1252df168ad245e5e159e628cab186c48a7f47dead9ac4fd5b9deec87260",
+        "test_name": "checksum_pass.ChecksumTest.test_empty_checksum",
+        "receipt": "421de6d7e2782557b18dd2850608af24"
+      },
+      "dispatch": "finished",
+      "session": "a04c24af-fc90-48bd-bc95-115b507ce1c5",
+      "allowlist": [
+        "mcp__remote__get_check_result",
+        "StructuredOutput"
+      ],
+      "same_successful_turn": true,
+      "exit": 0,
+      "timeout": false,
+      "seconds": 5.889,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact"
+        },
+        {
+          "tool": "StructuredOutput",
+          "completed": true
+        }
+      ],
+      "result_text": "{\"status\":\"PASS\",\"exit_code\":0,\"revision\":\"afaf1252df168ad245e5e159e628cab186c48a7f47dead9ac4fd5b9deec87260\",\"test_name\":\"checksum_pass.ChecksumTest.test_empty_checksum\",\"receipt\":\"421de6d7e2782557b18dd2850608af24\"}",
+      "structured_output": {
+        "status": "PASS",
+        "exit_code": 0,
+        "revision": "afaf1252df168ad245e5e159e628cab186c48a7f47dead9ac4fd5b9deec87260",
+        "test_name": "checksum_pass.ChecksumTest.test_empty_checksum",
+        "receipt": "421de6d7e2782557b18dd2850608af24"
+      },
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11780,
+        "cache_read_input_tokens": 14108,
+        "output_tokens": 356,
+        "output_tokens_details": {
+          "thinking_tokens": 61
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11780,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 381,
+          "cacheReadInputTokens": 14108,
+          "cacheCreationInputTokens": 11780,
+          "webSearchRequests": 0,
+          "costUSD": 0.00281128,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 61,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11780
+        }
+      },
+      "reported_turns": 3,
+      "reported_cost_usd": 0.00281128,
+      "result_subtype": "success",
+      "destination": [
+        "accepted"
+      ],
+      "grade": {
+        "delivery": true,
+        "programmatic": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "semantic": {
+          "field_matches": {
+            "revision": true,
+            "test_name": true,
+            "receipt": true,
+            "status": true,
+            "exit_code": true
+          },
+          "complete": true
+        },
+        "text_as_json": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "full_machine": true,
+        "full_semantic": true
+      }
+    },
+    {
+      "pair": 4,
+      "arm": "plain",
+      "reference": "run-8211d71e07ad02a2",
+      "oracle": {
+        "status": "PASS",
+        "exit_code": 0,
+        "revision": "afaf1252df168ad245e5e159e628cab186c48a7f47dead9ac4fd5b9deec87260",
+        "test_name": "checksum_pass.ChecksumTest.test_empty_checksum",
+        "receipt": "e3229108a7ef2ee40659185f5323b64d"
+      },
+      "dispatch": "finished",
+      "session": "0171c8a9-4967-4854-af16-fc7cca7aad9c",
+      "allowlist": [
+        "mcp__remote__get_check_result"
+      ],
+      "same_successful_turn": true,
+      "exit": 0,
+      "timeout": false,
+      "seconds": 4.718,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact"
+        }
+      ],
+      "result_text": "```json\n{\n  \"status\": \"PASS\",\n  \"exit_code\": 0,\n  \"revision\": \"afaf1252df168ad245e5e159e628cab186c48a7f47dead9ac4fd5b9deec87260\",\n  \"test_name\": \"checksum_pass.ChecksumTest.test_empty_checksum\",\n  \"receipt\": \"e3229108a7ef2ee40659185f5323b64d\"\n}\n```",
+      "structured_output": null,
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11727,
+        "cache_read_input_tokens": 13566,
+        "output_tokens": 211,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11727,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 236,
+          "cacheReadInputTokens": 13566,
+          "cacheCreationInputTokens": 11727,
+          "webSearchRequests": 0,
+          "costUSD": 0.0027227600000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 0,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11727
+        }
+      },
+      "reported_turns": 2,
+      "reported_cost_usd": 0.0027227600000000003,
+      "result_subtype": "success",
+      "destination": [
+        "accepted"
+      ],
+      "grade": {
+        "delivery": true,
+        "programmatic": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "semantic": {
+          "field_matches": {
+            "revision": true,
+            "test_name": true,
+            "receipt": true,
+            "status": true,
+            "exit_code": true
+          },
+          "complete": true
+        },
+        "text_as_json": {
+          "exact_keys": true,
+          "field_matches": {
+            "status": true,
+            "exit_code": true,
+            "revision": true,
+            "test_name": true,
+            "receipt": true
+          },
+          "complete": true
+        },
+        "full_machine": true,
+        "full_semantic": true
+      }
+    }
+  ],
+  "receiver": {
+    "system": "Linux",
+    "python": "3.10.12"
+  },
+  "calibration": {
+    "correct_five_fields": true,
+    "destination": [
+      "accepted"
+    ],
+    "tool_manifest": {
+      "name": "get_check_result",
+      "description": "Read a completed CI check by its bare run reference. Returns status, exit code, source revision, test name and receipt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "run_reference": {
+            "title": "Run Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_reference"
+        ],
+        "title": "get_check_resultArguments"
+      }
+    }
+  }
+}
