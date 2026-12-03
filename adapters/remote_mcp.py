@@ -8,13 +8,18 @@ import asyncio
 import ipaddress
 import os
 from contextlib import asynccontextmanager
+from typing import Annotated
 from urllib.parse import urlsplit
 
 import httpx
 from a2a.client import ClientConfig, ClientFactory
-from a2a.types import GetTaskRequest, Message, Part, Role, SendMessageRequest
+from a2a.client.errors import A2AClientTimeoutError
+from a2a.types import GetTaskRequest, Message, Part, Role, SendMessageRequest, TaskState
 from google.protobuf.json_format import MessageToDict
 from mcp.server.mcpserver import Context, MCPServer
+from pydantic import Field
+
+WaitSeconds = Annotated[int, Field(strict=True, ge=0, le=45)]
 
 
 def origin(url):
@@ -85,9 +90,36 @@ async def remote(_server):
 server = MCPServer("Handoff remote", lifespan=remote, log_level="WARNING")
 
 
+async def wait_for_task(client, task, seconds):
+    """Keep the last confirmed snapshot if the optional observation times out."""
+    pending = (TaskState.TASK_STATE_SUBMITTED, TaskState.TASK_STATE_WORKING)
+    if not seconds or task.status.state not in pending:
+        return task
+    delay = 0.1
+    task_id = task.id
+    if not task_id:
+        raise ValueError("Agent returned a pending task without an ID")
+    try:
+        async with asyncio.timeout(seconds):
+            while task.status.state in pending:
+                await asyncio.sleep(delay)
+                updated = await client.get_task(GetTaskRequest(id=task_id))
+                if updated.id != task_id:
+                    raise ValueError(
+                        "Agent returned a different task ID during the wait"
+                    )
+                task = updated
+                delay = min(1, delay * 2)
+    except (TimeoutError, A2AClientTimeoutError, httpx.TimeoutException):
+        pass
+    return task
+
+
 @server.tool()
-async def a2a_ask(text: str, message_id: str, ctx: Context) -> dict:
-    """Send a text handoff to the configured agent. Use a fresh message ID per logical request and retain the returned task ID for status."""
+async def a2a_ask(
+    text: str, message_id: str, ctx: Context, wait_seconds: WaitSeconds = 0
+) -> dict:
+    """Send one text request. Use a fresh message ID per logical request. Optionally wait up to 45 seconds after task acceptance for an answer or a request for input. A pending task can be checked by ID."""
     if not text.strip() or not message_id.strip():
         raise ValueError("Both text and message_id are required")
     request = SendMessageRequest(
@@ -97,15 +129,21 @@ async def a2a_ask(text: str, message_id: str, ctx: Context) -> dict:
     )
     client = await ctx.request_context.lifespan_context()
     async for event in client.send_message(request):
+        if wait_seconds and event.HasField("task"):
+            task = await wait_for_task(client, event.task, wait_seconds)
+            return {"task": MessageToDict(task)}
         return MessageToDict(event)
     raise RuntimeError("Agent returned no task or message")
 
 
 @server.tool()
-async def a2a_status(task_id: str, ctx: Context) -> dict:
-    """Read the configured agent's current task state and output artifacts."""
+async def a2a_status(task_id: str, ctx: Context, wait_seconds: WaitSeconds = 0) -> dict:
+    """Read a task and its output artifacts. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input."""
     client = await ctx.request_context.lifespan_context()
-    return MessageToDict(await client.get_task(GetTaskRequest(id=task_id)))
+    task = await client.get_task(GetTaskRequest(id=task_id))
+    if task.id != task_id:
+        raise ValueError("Agent returned a different task ID")
+    return MessageToDict(await wait_for_task(client, task, wait_seconds))
 
 
 if __name__ == "__main__":
