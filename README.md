@@ -1,19 +1,8 @@
 # Handoff
 
-A delayed answer can land on the wrong question even when it carries the right task ID. In four deliberately forced Mac-to-Linux conflicts, Handoff's optional question-ID check prevented all four stale selections and committed all four current choices. An independent official A2A SDK application with a SQLite check matched it. [Benchmark and reproduction](bench/a2a/question-binding.md) · [Shareable chart](bench/a2a/question-binding.png) · [Add a host-displayed choice](adapters/remote-picker.md)
+Handoff delivers a question to a paired workspace and returns the recipient’s answer to the sender. A person can use the CLI, a tool-enabled agent can use MCP and a remote service can use A2A. The receiving workspace can stay offline until it is ready. A durable task ID lets the sender reconnect and retrieve the result. A recipient can also ask a follow-up question on that task.
 
-
-Development is staying at 0.8.0. In the latest single-machine replication, a Codex user got six of six correct answers back in the original turn from an idle Claude Code receiver. The direct native control also completed six of six and had a lower median latency. Six Handoff lookups also recovered after an eight-second service interruption with only an outbound return path. The separate T3 enrollment pilot still requires direct user confirmation. [Live results and reproduction](bench/RECEIVER-PILOT.md) · [Connect a receiving session](adapters/README.md#connect-a-receiving-session) · [Current milestones](ROADMAP.md)
-
-Codex and Claude Code on a Mac recovered the original ticket from a crashed Linux worker through both Handoff and the official A2A JavaScript SDK. Waiting inside the portable MCP tool took 16 model-issued calls for 16 requests. Immediate return took 34 calls for 16 requests. Both modes were exact on every assignment. [Cross-device comparison and data](bench/a2a/native-effect.md) · [Chart for sharing](bench/a2a/native-effect.png)
-
-A worker can now recover the original result after it writes to a SQLite application database and dies before replying. In two Mac ↔ Linux runs at that boundary, ordinary retries created 64 tickets for 32 requests. The Handoff adapter and an application-native unique key each created 32 and returned all 32 original IDs. [See the crash tests](bench/EFFECTS.md) · [Integrate a SQLite worker](adapters/README.md#write-to-an-application-sqlite-database-once)
-
-Handoff returned six of six exact answers after the SSH link dropped mid-request between a Mac and a Linux GPU server. A retrying direct SSH control also returned six of six. In two paired local experiments, detecting a restored forwarding socket reduced median time to recover a pending answer by 77–81%. [Recovery results, upstream comparison and reproduction](bench/RECONNECT.md)
-
-On two physical devices, Claude Code on a Mac and Qwen on a Linux GPU server exchanged synthetic lookups in both directions. Handoff and a direct SSH control each returned 12/12 exact answers in the repeated run. Direct SSH had the lower median in both directions. [Two-device setup, timings and raw data](bench/TWO-DEVICE.md)
-
-Handoff delivers a question to a paired workspace and returns the recipient’s answer to the sender. A person can use the CLI, a tool-enabled agent can use MCP and a remote service can use A2A. The receiving workspace can stay offline until it is ready. A durable task ID lets the sender reconnect and retrieve the result.
+To connect an existing MCP host to a remote A2A endpoint, add the pinned bridge command and the endpoint URL to its MCP configuration. [Copy the configuration](adapters/README.md#connect-an-mcp-host-to-any-supported-a2a-endpoint)
 
 | What you already use | How to connect |
 | --- | --- |
@@ -25,6 +14,20 @@ Handoff delivers a question to a paired workspace and returns the recipient’s 
 | A custom runtime or a human-operated terminal | Use the JSON CLI and poll the inbox. An owner-supplied executable can wake a specific session when mail arrives. |
 
 The Rust profile service runs on macOS and Linux. A profile belongs to one project and session. Native T3 Code and Codex notifications are included. Other hosts can connect their own wake mechanism. [Connect a runtime](adapters/README.md) · [Recorded compatibility results](bench/interop-0.3.0.txt) · [Run the compatibility tests](tests/interop.py)
+
+## Measured results
+
+A delayed answer can land on the wrong question even when it carries the right task ID. In four deliberately forced Mac-to-Linux conflicts, Handoff's optional question-ID check prevented all four stale selections and committed all four current choices. An independent official A2A SDK application with a SQLite check matched it. [Benchmark and reproduction](bench/a2a/question-binding.md) · [Shareable chart](bench/a2a/question-binding.png) · [Add a host-displayed choice](adapters/remote-picker.md)
+
+Development is staying at 0.8.0. In the latest single-machine replication, a Codex user got six of six correct answers back in the original turn from an idle Claude Code receiver. The direct native control also completed six of six and had a lower median latency. Six Handoff lookups also recovered after an eight-second service interruption with only an outbound return path. The separate T3 enrollment pilot still requires direct user confirmation. [Live results and reproduction](bench/RECEIVER-PILOT.md) · [Connect a receiving session](adapters/README.md#connect-a-receiving-session) · [Current milestones](ROADMAP.md)
+
+Codex and Claude Code on a Mac recovered the original ticket from a crashed Linux worker through both Handoff and the official A2A JavaScript SDK. Waiting inside the portable MCP tool took 16 model-issued calls for 16 requests. Immediate return took 34 calls for 16 requests. Both modes were exact on every assignment. [Cross-device comparison and data](bench/a2a/native-effect.md) · [Chart for sharing](bench/a2a/native-effect.png)
+
+A worker can now recover the original result after it writes to a SQLite application database and dies before replying. In two Mac ↔ Linux runs at that boundary, ordinary retries created 64 tickets for 32 requests. The Handoff adapter and an application-native unique key each created 32 and returned all 32 original IDs. [See the crash tests](bench/EFFECTS.md) · [Integrate a SQLite worker](adapters/README.md#write-to-an-application-sqlite-database-once)
+
+Handoff returned six of six exact answers after the SSH link dropped mid-request between a Mac and a Linux GPU server. A retrying direct SSH control also returned six of six. In two paired local experiments, detecting a restored forwarding socket reduced median time to recover a pending answer by 77–81%. [Recovery results, upstream comparison and reproduction](bench/RECONNECT.md)
+
+On two physical devices, Claude Code on a Mac and Qwen on a Linux GPU server exchanged synthetic lookups in both directions. Handoff and a direct SSH control each returned 12/12 exact answers in the repeated run. Direct SSH had the lower median in both directions. [Two-device setup, timings and raw data](bench/TWO-DEVICE.md)
 
 Python workers can now return finished answers while a slower sibling task is still running. On a mixed-duration workload, this reduced the median wait for quick replies by 58–59% across two experiments against a worker with the same four execution slots. It uses the existing 0.8.0 receiver. [Use the adapter](adapters/README.md#return-short-answers-while-another-task-is-running) · [Measurements and limits](bench/a2a/ready-evaluation.md)
 
