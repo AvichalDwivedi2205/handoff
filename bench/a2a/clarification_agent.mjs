@@ -8,13 +8,15 @@ import { AgentEvent, DefaultRequestHandler } from "@a2a-js/sdk/server";
 import { DatabaseTaskStore } from "@a2a-js/sdk/server/database";
 import { agentCardHandler, jsonRpcHandler, UserBuilder } from "@a2a-js/sdk/server/express";
 
-const [folder, port] = process.argv.slice(2);
+const [folder, port, mode] = process.argv.slice(2);
 const db = new Database(folder + "/application.db");
 db.pragma("synchronous=FULL");
 db.exec(`CREATE TABLE IF NOT EXISTS records(
   task TEXT PRIMARY KEY, context TEXT NOT NULL, tag TEXT NOT NULL, amber TEXT NOT NULL, teal TEXT NOT NULL,
   selected TEXT, answer TEXT, declined INTEGER NOT NULL DEFAULT 0, model_calls INTEGER NOT NULL DEFAULT 0);
   CREATE TABLE IF NOT EXISTS selections(task TEXT PRIMARY KEY, value TEXT NOT NULL);`);
+const scheduling = mode === "--application-binding"
+  ? (await import("./sdk_question_guard.mjs")).guardedScheduling(db) : null;
 const sdk = new Database(folder + "/tasks.db");
 sdk.pragma("synchronous=FULL");
 const store = new DatabaseTaskStore(new Kysely({dialect:new SqliteDialect({database:sdk})}));
@@ -29,6 +31,7 @@ const executor = {
     function finish(state, note, answer) {
       const status = {state};
       if (note) status.message = {messageId:randomUUID(), role:"ROLE_AGENT",taskId:id,contextId:cid,parts:[{text:note}]};
+      if (scheduling && state === "TASK_STATE_INPUT_REQUIRED") scheduling.open(id,cid,status.message.messageId);
       const task = {id,contextId:cid,status};
       if (answer) task.artifacts = [{artifactId:id,parts:[{text:answer}]}];
       events.publish(AgentEvent.task(Task.fromJSON(task)));
@@ -74,7 +77,8 @@ const server = app.listen(Number(port),"127.0.0.1",() => {
     supportedInterfaces:[{url:base+"/a2a",protocolBinding:"JSONRPC",protocolVersion:"1.0"}],
     capabilities:{},defaultInputModes:["text/plain"],defaultOutputModes:["text/plain"],
     skills:[{id:"record",name:"Select record",description:"Return the selected record after a decision",tags:["lookup"]}]});
-  const handler=new DefaultRequestHandler(card,store,executor);
+  const Handler = scheduling?.Handler ?? DefaultRequestHandler;
+  const handler=new Handler(card,store,executor);
   app.use("/.well-known/agent-card.json",agentCardHandler({agentCardProvider:handler}));
   app.use("/a2a",jsonRpcHandler({requestHandler:handler,userBuilder:UserBuilder.noAuthentication}));
   console.log(server.address().port);

@@ -31,7 +31,7 @@ from native_effect import ROOT, SSH, codex_turn, next_line, stop
 
 
 @contextmanager
-def peer(host, directory, token):
+def peer(host, directory, token, *, application_binding=None, sources=None):
     if (
         not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", host)
         or not directory.is_absolute()
@@ -70,7 +70,10 @@ def peer(host, directory, token):
             proc.stdin.flush()
             return json.loads(next_line(proc.stdout, 35))
 
-        info = rpc({"token": token})
+        config = {"token": token}
+        if application_binding is not None:
+            config.update(application_binding=application_binding, sources=sources)
+        info = rpc(config)
         port = int(info["port"])
         route = sp.Popen(
             [

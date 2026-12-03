@@ -1,5 +1,6 @@
 """Restart the independent server and inspect its application database on Linux."""
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -15,7 +16,23 @@ def emit(value):
 
 
 def main(sdk):
-    secret = json.loads(sys.stdin.readline())["token"]
+    config = json.loads(sys.stdin.readline())
+    secret = config["token"]
+    flags = (
+        ["--application-binding"] if config.get("application_binding") is True else []
+    )
+    if "sources" in config:
+        for name in (
+            "clarification_agent.mjs",
+            "clarification_host.py",
+            "sdk_question_guard.mjs",
+            "package-lock.json",
+        ):
+            if (
+                hashlib.sha256((sdk / name).read_bytes()).hexdigest()
+                != config["sources"][name]
+            ):
+                raise ValueError("different remote fixture: " + name)
     with tempfile.TemporaryDirectory(prefix="clarify-") as tmp:
         root = Path(tmp)
         sp.run(
@@ -33,7 +50,7 @@ def main(sdk):
 
         def start(port):
             proc = sp.Popen(
-                ["node", sdk / "clarification_agent.mjs", root, str(port)],
+                ["node", sdk / "clarification_agent.mjs", root, str(port), *flags],
                 stdout=sp.PIPE,
                 env=dict(os.environ, HANDOFF_A2A_TOKEN=secret),
                 text=True,
