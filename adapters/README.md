@@ -69,7 +69,7 @@ Register this command in an MCP host that can launch a stdio process. Point `HAN
   "mcpServers": {
     "handoff": {
       "command": "uv",
-      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/c3eee7bc65eb60d677cb1e23933808dae35fa261/adapters/remote_mcp.py"],
+      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/a718f84185690bd14e753b7670adcd92f5f56cd0/adapters/remote_mcp.py"],
       "env": {
         "HANDOFF_AGENT_URL": "http://127.0.0.1:8731",
         "HANDOFF_A2A_TOKEN": "<gateway credential>"
@@ -79,7 +79,7 @@ Register this command in an MCP host that can launch a stdio process. Point `HAN
 }
 ~~~
 
-The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. On one Apple Silicon Mac with uv and Python already installed, a scripted MCP client in an empty directory started this public bridge and received the exact reply from an independent local JS agent in 6.83 seconds from launching uv with an empty uv cache. A second launch using the populated cache took 0.54 seconds. These two observations exclude installation of uv, Python and the measuring client. [Measured startup path and source digest](../bench/a2a/portable-start-results.json) · [Reproduction](../bench/a2a/portable_start.py) The same configuration shape works with a third-party JSON-RPC or HTTP+JSON service that provides a compatible Agent Card. An unauthenticated service can omit the token. The bridge restricts discovery and credentials to the configured HTTPS origin or an HTTP loopback tunnel. Every new bridge process discovers the agent on its first call.
+The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. On one Apple Silicon Mac with uv and Python already installed, a scripted MCP client in an empty directory started this public bridge and received the exact reply from an independent local JS agent in 4.90 seconds from launching uv with an empty uv cache. A second launch using the populated cache took 0.56 seconds. These two observations exclude installation of uv, Python and the measuring client. [Measured startup path and source digest](../bench/a2a/portable-start-repeat.json) · [Reproduction](../bench/a2a/portable_start.py) The same configuration shape works with a third-party JSON-RPC or HTTP+JSON service that provides a compatible Agent Card. An unauthenticated service can omit the token. The bridge restricts discovery and credentials to the configured HTTPS origin or an HTTP loopback tunnel. Every new bridge process discovers the agent on its first call.
 
 Call `a2a_ask(text, message_id)` to send a new request or `a2a_status(task_id)` to read an existing task. By default both return the first observation. Store the message ID before sending and keep any returned task ID. Retry semantics for third-party agents depend on that service.
 
@@ -104,7 +104,7 @@ For a role that needs fresh owner input on every paused task, register this conn
       "command": "uv",
       "args": [
         "tool", "run", "--from",
-        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@0349169254e800c409a42df4c1c00d7d9f36504f#subdirectory=adapters",
+        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@a718f84185690bd14e753b7670adcd92f5f56cd0#subdirectory=adapters",
         "handoff-confirmed-choices"
       ],
       "env": {
@@ -118,7 +118,7 @@ For a role that needs fresh owner input on every paused task, register this conn
 
 Supply `HANDOFF_A2A_TOKEN` through the host's secret configuration when required. The first launch uses uv and Git to fetch this public commit and its Python dependencies. The package includes the three connector modules. A local checkout can also launch `uv run --script adapters/confirmed_choices.py` from its repository root. The model supplies the task and context. A trusted host with MCP form support displays the exact remote question and supplies the choice through its form callback. Acceptance sends one question-bound answer. Declining, canceling, an unsupported host or a stale form leaves the decision unsubmitted. After a question changes, open a fresh form and ask the owner again.
 
-Each form has a ten-minute lifetime and one stable outgoing message ID. A repeated, identical host response can retry an ambiguous send with that ID while the question remains open. If the task has already advanced, `action: check_task` reports its observed state. After a connector restart, read the original task and open a fresh form if it still needs input. This boundary applies to writes through this connector and its trusted host handler. Other processes, model-accessible HTTP credentials, a general-purpose decision writer and tools that can operate the host directly confer their own access. The host chooses how it identifies a person or handles scripted responses. [Connector](confirmed_choices.py) · [Pinned installation check](../bench/a2a/confirmed-install.md) · [Stdio, retry and state-change checks](../tests/confirmed_choices.py)
+On MCP 2025-06-18 and 2025-11-25, the connector requests the form over the active stdio call and waits up to ten minutes. After a disconnect or uncertain acknowledgement, read the original task first. If it is still waiting, open a fresh form. On MCP 2026-07-28, a form has a ten-minute lifetime and one stable outgoing message ID. The host can retry its identical form response with that ID while the question remains open. If the task has already advanced, `action: check_task` reports its observed state. After a connector restart, read the original task and open a fresh form if it still needs input. This boundary applies to writes through this connector and its trusted host handler. Other processes, model-accessible HTTP credentials, a general-purpose decision writer and tools that can operate the host directly confer their own access. The host chooses how it identifies a person or handles scripted responses. [Wire compatibility tests](../bench/a2a/legacy-confirmation.md) · [Connector](confirmed_choices.py) · [Pinned installation check](../bench/a2a/confirmed-install.md) · [Stdio, retry and state-change checks](../tests/confirmed_choices.py)
 
 ### Cursor CLI project permissions
 

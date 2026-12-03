@@ -11,6 +11,8 @@ Four launches from empty working directories exposed all three MCP tools on a Ma
 
 The two completed launches ran the same three Python modules as the pinned commit, as checked from the installed environment using SHA-256. Installed package provenance also identifies the Git commit and the `adapters` subdirectory. The origin used uv 0.13.5, Python 3.11.17 and an official MCP stdio client. The test used a scripted form handler and an independent loopback HTTP provider with a fresh question and random ticket for each assignment. The initial launch downloads the source and dependencies. The warm test reuses the isolated uv cache. These individual timings describe this machine and run. [Pinned source](https://github.com/AvichalDwivedi2205/handoff/tree/0349169254e800c409a42df4c1c00d7d9f36504f/adapters)
 
+The updated public command now pins `a718f84` with the additional MCP form revisions. With the same setup, both new launches returned the correct ticket after one confirmed write. The cold measurement was 7.345 seconds and the offline warm measurement was 0.357 seconds. Both sets of installed source digests matched the pinned commit. [Current pin and measured assignments](confirmed-install-repeat.json)
+
 ## Reproduce
 
 For normal use, paste the pinned command into the host's stdio MCP server configuration. [Connector setup](../../adapters/README.md#require-a-host-confirmed-decision)

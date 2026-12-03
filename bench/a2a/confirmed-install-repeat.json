@@ -1,0 +1,58 @@
+{
+  "revision": "a718f84185690bd14e753b7670adcd92f5f56cd0",
+  "source": "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@a718f84185690bd14e753b7670adcd92f5f56cd0#subdirectory=adapters",
+  "uv": "uv 0.13.5 (Homebrew 2026-10-22 aarch64-apple-darwin)",
+  "python": "3.11.17",
+  "assignments": [
+    {
+      "mode": "cold",
+      "passed": true,
+      "empty_working_dir": true,
+      "cache_initially_empty": true,
+      "uv_offline": false,
+      "seconds_to_tools": 7.315,
+      "tools_discovered": true,
+      "seconds_to_receipt": 7.345,
+      "form_ok": true,
+      "effect_count": 1,
+      "effect_bound": true,
+      "receipt_matches": true,
+      "source_verified": true,
+      "provenance": {
+        "module_sha256": {
+          "confirmed_choices.py": "ced78761d0b050560287f55945aae4995cc0a2a40b01e34d8ae98999e2a8a93e",
+          "remote_mcp.py": "b347500dda41c0040f641154b05c4efd4d0fb98e5585b3ed0f0f6dc36a6161ac",
+          "remote_picker.py": "325a8353c9afb2accf4272365deefba50a00e7711582106572c39374358ded12"
+        },
+        "matches_pinned_modules": true,
+        "recorded_commit": "a718f84185690bd14e753b7670adcd92f5f56cd0",
+        "recorded_subdirectory": "adapters"
+      }
+    },
+    {
+      "mode": "warm",
+      "passed": true,
+      "empty_working_dir": true,
+      "cache_initially_empty": false,
+      "uv_offline": true,
+      "seconds_to_tools": 0.349,
+      "tools_discovered": true,
+      "seconds_to_receipt": 0.357,
+      "form_ok": true,
+      "effect_count": 1,
+      "effect_bound": true,
+      "receipt_matches": true,
+      "source_verified": true,
+      "provenance": {
+        "module_sha256": {
+          "confirmed_choices.py": "ced78761d0b050560287f55945aae4995cc0a2a40b01e34d8ae98999e2a8a93e",
+          "remote_mcp.py": "b347500dda41c0040f641154b05c4efd4d0fb98e5585b3ed0f0f6dc36a6161ac",
+          "remote_picker.py": "325a8353c9afb2accf4272365deefba50a00e7711582106572c39374358ded12"
+        },
+        "matches_pinned_modules": true,
+        "recorded_commit": "a718f84185690bd14e753b7670adcd92f5f56cd0",
+        "recorded_subdirectory": "adapters"
+      }
+    }
+  ]
+}
