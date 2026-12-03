@@ -64,6 +64,27 @@ git show 6c820ec:adapters/remote_mcp.py > /tmp/handoff-new-routing.py
 uv run --script bench/a2a/natural_question_binding.py "$host" --first-contact-baseline /tmp/handoff-old-routing.py --bridge /tmp/handoff-new-routing.py --output /tmp/handoff-first.json
 ```
 
+## Can a model carry an old choice through the host-confirmed connector?
+
+We added a connector with three operations. A caller can start a new task, read a task, or ask its host to display the current question. Only the host form supplies a choice for an existing task. The connector remembers the first form response and sends an accepted choice with the displayed question ID and one stable message ID. A local form decline or cancel leaves the remote task open. This gives an operator a way to keep the general-purpose writer out of a decision workflow. The host controls who answers its forms. [Setup](../../adapters/README.md#require-a-host-confirmed-decision)
+
+All **5/5 preregistered assignments** passed on the Mac and Linux pair using an official MCP client with scripted form responses. The test inspected eight forms and independently read the receiving application's SQLite ledger.
+
+| Assignment | Verified outcome on Linux |
+| --- | --- |
+| Q1 form answered after Q2 replaced it, then decline and choose the opposite color | Rejected the old form. Decline left Q2 open. Fresh acceptance returned the opposite ticket, with one Qwen invocation and one selection. |
+| Same race with reversed colors, then cancel | Rejected the old form. Cancel left Q2 open with zero invocations and selections. |
+| Disconnect with a form unanswered, then pass a choice as a tool argument | Original question stayed open with zero invocations and selections. |
+| Host without form support, then a new supporting host | Reported the missing capability with zero writes. A fresh confirmation returned the correct ticket exactly once. |
+| Immediate supported confirmation | Returned the correct ticket with one invocation and one selection. |
+
+The two competing-writer assignments restarted the Mac gateway and the Linux worker and preserved the exact same question wording across revisions. Three valid host confirmations produced three correct tickets, three model calls and three selections. The ordinary-language native cohort measured model behavior with a different connector. An actual person’s interaction with a native approval UI remains a separate measurement. [Plan](confirmed-choice-device-plan.md) · [All five assignments and binary digests](confirmed-choice-device-results.json.gz) · [Physical runner](confirmed_choice_device.py) · [Ambiguous acknowledgement and race regressions](../../tests/confirmed_choices.py)
+
+```sh
+uv run --script tests/confirmed_choices.py
+uv run --script bench/a2a/confirmed_choice_device.py "$host" --output /tmp/handoff-confirmed-device.json
+```
+
 ## Independent gateway processes
 
 In the registered local experiment, two gateway processes on a Mac shared the same SQLite profile and credential. The paired receiver used a return-only route. The two questions had different meanings, first a day and then a time. We sent a delayed day to the time question using a fresh message ID.
