@@ -12,13 +12,24 @@ from typing import Annotated
 from urllib.parse import urlsplit
 
 import httpx
-from a2a.client import ClientConfig, ClientFactory
+from a2a.client import A2ACardResolver, ClientCallContext, ClientConfig, ClientFactory
 from a2a.client.errors import A2AClientError, A2AClientTimeoutError
 from a2a.types import GetTaskRequest, Message, Part, Role, SendMessageRequest, TaskState
+from a2a.utils.errors import UnsupportedOperationError
 from google.protobuf.json_format import MessageToDict
 from mcp.server.mcpserver import Context, MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
+QUESTION_BINDING = "https://github.com/AvichalDwivedi2205/handoff/blob/main/extensions/question-binding-v1.md"
+ExpectedQuestion = Annotated[
+    str,
+    Field(
+        min_length=1,
+        max_length=512,
+        description="The status.message.messageId the user answered. Requires an endpoint advertising question binding. A stale answer is rejected.",
+    ),
+]
 WaitSeconds = Annotated[int, Field(strict=True, ge=0, le=45)]
 
 
@@ -59,8 +70,20 @@ async def remote(_server):
         if token:
             request.headers["authorization"] = f"Bearer {token}"
 
+    async def check_activation(response):
+        if (
+            response.request.headers.get("a2a-extensions") == QUESTION_BINDING
+            and response.is_success
+        ):
+            active = (
+                uri.strip()
+                for uri in response.headers.get("a2a-extensions", "").split(",")
+            )
+            if QUESTION_BINDING not in active:
+                raise ValueError("Endpoint did not acknowledge question binding")
+
     async with httpx.AsyncClient(
-        event_hooks={"request": [check_destination]},
+        event_hooks={"request": [check_destination], "response": [check_activation]},
         follow_redirects=False,
         trust_env=False,
         timeout=30,
@@ -75,13 +98,18 @@ async def remote(_server):
             )
         )
         client = None
+        supported = set()
         lock = asyncio.Lock()
 
-        async def discover():
-            nonlocal client
+        async def discover(*, require_binding=False):
+            nonlocal client, supported
             async with lock:
                 if client is None:
-                    client = await factory.create_from_url(base)
+                    card = await A2ACardResolver(http, base).get_agent_card()
+                    client = factory.create(card)
+                    supported = {ext.uri for ext in card.capabilities.extensions}
+                if require_binding and QUESTION_BINDING not in supported:
+                    raise ValueError("Endpoint does not advertise question binding")
                 return client
 
         yield discover
@@ -138,6 +166,7 @@ async def a2a_ask(
     wait_seconds: WaitSeconds = 0,
     task_id: str | None = None,
     context_id: str | None = None,
+    expected_question_id: ExpectedQuestion | None = None,
 ) -> dict:
     """Send a user message. To answer a task's question, supply its task_id, its returned context_id if available, and a fresh message_id for the answer. Reuse the message ID only for the same message. Optionally wait up to 45 seconds after acceptance."""
     if not text.strip() or not message_id.strip():
@@ -148,28 +177,61 @@ async def a2a_ask(
             if not value.strip():
                 raise ValueError(f"{name} must be a nonempty identifier when supplied")
             setattr(msg, name, value)
-    request = SendMessageRequest(message=msg)
-    client = await ctx.request_context.lifespan_context()
-    async for event in client.send_message(request):
-        if event.HasField("task"):
-            returned_id, returned_context = event.task.id, event.task.context_id
-        elif event.HasField("message"):
-            returned_id, returned_context = (
-                event.message.task_id,
-                event.message.context_id,
-            )
-        else:
-            raise RuntimeError("Agent returned no task or message")
-        if (task_id is not None and returned_id != task_id) or (
-            context_id is not None and returned_context != context_id
-        ):
+    discover = ctx.request_context.lifespan_context
+    if expected_question_id is None:
+        client = await discover()
+        events = client.send_message(SendMessageRequest(message=msg))
+    else:
+        if not task_id or not expected_question_id.strip():
             raise ValueError(
-                "Agent returned a different task or context for this message"
+                "A guarded answer needs the existing task ID and question message ID"
             )
-        if wait_seconds and event.HasField("task"):
-            task = await wait_for_task(client, event.task, wait_seconds)
-            return {"task": MessageToDict(task)}
-        return MessageToDict(event)
+        client = await discover(require_binding=True)
+        call = ClientCallContext(
+            service_parameters={"A2A-Extensions": QUESTION_BINDING}
+        )
+        # Confirm this route activates the extension before sending any decision.
+        # The server checks the question atomically, including on ambiguous retries.
+        snapshot = await client.get_task(GetTaskRequest(id=task_id), context=call)
+        if snapshot.id != task_id or (
+            context_id is not None and snapshot.context_id != context_id
+        ):
+            raise ValueError("Preflight returned a different task or context")
+        msg.metadata.update(
+            {QUESTION_BINDING: {"expectedQuestionMessageId": expected_question_id}}
+        )
+        msg.extensions.append(QUESTION_BINDING)
+        events = client.send_message(SendMessageRequest(message=msg), context=call)
+    try:
+        async for event in events:
+            if event.HasField("task"):
+                returned_id, returned_context = event.task.id, event.task.context_id
+            elif event.HasField("message"):
+                returned_id, returned_context = (
+                    event.message.task_id,
+                    event.message.context_id,
+                )
+            else:
+                raise RuntimeError("Agent returned no task or message")
+            if (task_id is not None and returned_id != task_id) or (
+                context_id is not None and returned_context != context_id
+            ):
+                raise ValueError(
+                    "Agent returned a different task or context for this message"
+                )
+            if wait_seconds and event.HasField("task"):
+                task = await wait_for_task(client, event.task, wait_seconds)
+                return {"task": MessageToDict(task)}
+            return MessageToDict(event)
+    except UnsupportedOperationError as exc:
+        # Expose these two actionable protocol outcomes to the calling harness.
+        # Other upstream error text remains outside the MCP tool response.
+        if exc.message in {
+            "The observed question is no longer open; retrieve the task",
+            "This task is not waiting for input",
+        }:
+            raise ToolError(exc.message) from exc
+        raise
     raise RuntimeError("Agent returned no task or message")
 
 
