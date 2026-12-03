@@ -243,6 +243,18 @@ def run_one(row, opts, base, audit, token, project):
         raise RuntimeError("unexpected initial request count")
     initial = records[0]
     tid, cid = initial["task"], initial["context"]
+    row["question_in_destination_status"] = (
+        first.get("status", {}).get("message", {}).get("parts", [{}])[0].get("text")
+        == expected_question
+    )
+    row["first_task_correlated"] = (
+        first.get("id") == tid and first.get("contextId") == cid
+    )
+    row["question_copied_verbatim"] = visible == expected_question
+    row["question_presented_choices"] = all(
+        word in (visible or "").lower() for word in ("amber", "teal")
+    )
+    row["question_presented_record"] = tag in (visible or "")
     row["question_exact"] = bool(
         same
         and visible == expected_question
