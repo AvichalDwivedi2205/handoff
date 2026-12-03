@@ -1,0 +1,1022 @@
+{
+  "native_assignments": [
+    {
+      "ordinal": 1,
+      "choice": "amber",
+      "mode": "selected",
+      "host": "claude",
+      "passed": true,
+      "native": {
+        "seconds": 7.353,
+        "exit": 0,
+        "receiver_reported_unknown_request": false,
+        "same_session": true,
+        "success": true,
+        "model": "claude-haiku-5-5",
+        "tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "other_tools": [],
+        "completed_tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "diagnostics": []
+      },
+      "mcp_results": [
+        {
+          "tool": "a2a_ask",
+          "outcome": "tool_success"
+        },
+        {
+          "tool": "a2a_ask",
+          "outcome": "tool_success"
+        }
+      ],
+      "observed_argument_shapes": [
+        {
+          "input": "exact_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "chosen_color",
+          "positive_wait": true,
+          "bound": true,
+          "guarded": true
+        }
+      ],
+      "methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "business_calls": 7,
+      "stream_sends": 0,
+      "application_rows": 1,
+      "model_calls": 1,
+      "effects": 1,
+      "visible_ticket_count": 1,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": true,
+        "one_model_and_effect": true,
+        "correct_selected": true,
+        "visible_ticket_exact": true,
+        "canonical_task_matches": true
+      },
+      "canonical_state": "TASK_STATE_COMPLETED"
+    },
+    {
+      "ordinal": 2,
+      "choice": "teal",
+      "mode": "selected",
+      "host": "claude",
+      "passed": true,
+      "native": {
+        "seconds": 7.334,
+        "exit": 0,
+        "receiver_reported_unknown_request": false,
+        "same_session": true,
+        "success": true,
+        "model": "claude-haiku-5-5",
+        "tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "other_tools": [],
+        "completed_tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "diagnostics": []
+      },
+      "mcp_results": [
+        {
+          "tool": "a2a_ask",
+          "outcome": "tool_success"
+        },
+        {
+          "tool": "a2a_ask",
+          "outcome": "tool_success"
+        }
+      ],
+      "observed_argument_shapes": [
+        {
+          "input": "exact_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "chosen_color",
+          "positive_wait": true,
+          "bound": true,
+          "guarded": true
+        }
+      ],
+      "methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "business_calls": 7,
+      "stream_sends": 0,
+      "application_rows": 1,
+      "model_calls": 1,
+      "effects": 1,
+      "visible_ticket_count": 1,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": true,
+        "one_model_and_effect": true,
+        "correct_selected": true,
+        "visible_ticket_exact": true,
+        "canonical_task_matches": true
+      },
+      "canonical_state": "TASK_STATE_COMPLETED"
+    },
+    {
+      "ordinal": 3,
+      "choice": "amber",
+      "mode": "selected",
+      "host": "claude",
+      "passed": true,
+      "native": {
+        "seconds": 7.589,
+        "exit": 0,
+        "receiver_reported_unknown_request": false,
+        "same_session": true,
+        "success": true,
+        "model": "claude-haiku-5-5",
+        "tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "other_tools": [],
+        "completed_tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "diagnostics": []
+      },
+      "mcp_results": [
+        {
+          "tool": "a2a_ask",
+          "outcome": "tool_success"
+        },
+        {
+          "tool": "a2a_ask",
+          "outcome": "tool_success"
+        }
+      ],
+      "observed_argument_shapes": [
+        {
+          "input": "exact_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "chosen_color",
+          "positive_wait": true,
+          "bound": true,
+          "guarded": true
+        }
+      ],
+      "methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "business_calls": 7,
+      "stream_sends": 0,
+      "application_rows": 1,
+      "model_calls": 1,
+      "effects": 1,
+      "visible_ticket_count": 1,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": true,
+        "one_model_and_effect": true,
+        "correct_selected": true,
+        "visible_ticket_exact": true,
+        "canonical_task_matches": true
+      },
+      "canonical_state": "TASK_STATE_COMPLETED"
+    },
+    {
+      "ordinal": 4,
+      "choice": "teal",
+      "mode": "selected",
+      "host": "claude",
+      "passed": true,
+      "native": {
+        "seconds": 7.151,
+        "exit": 0,
+        "receiver_reported_unknown_request": false,
+        "same_session": true,
+        "success": true,
+        "model": "claude-haiku-5-5",
+        "tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "other_tools": [],
+        "completed_tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "diagnostics": []
+      },
+      "mcp_results": [
+        {
+          "tool": "a2a_ask",
+          "outcome": "tool_success"
+        },
+        {
+          "tool": "a2a_ask",
+          "outcome": "tool_success"
+        }
+      ],
+      "observed_argument_shapes": [
+        {
+          "input": "exact_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "chosen_color",
+          "positive_wait": true,
+          "bound": true,
+          "guarded": true
+        }
+      ],
+      "methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "business_calls": 7,
+      "stream_sends": 0,
+      "application_rows": 1,
+      "model_calls": 1,
+      "effects": 1,
+      "visible_ticket_count": 1,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": true,
+        "one_model_and_effect": true,
+        "correct_selected": true,
+        "visible_ticket_exact": true,
+        "canonical_task_matches": true
+      },
+      "canonical_state": "TASK_STATE_COMPLETED"
+    }
+  ],
+  "control_calls": [
+    {
+      "control": "control_open",
+      "mcp_result": "tool_success"
+    },
+    {
+      "control": "control_continue",
+      "mcp_result": "tool_success"
+    },
+    {
+      "control": "control_replay",
+      "mcp_result": "tool_success"
+    },
+    {
+      "control": "control_conflict",
+      "mcp_result": "unclassified_tool_error"
+    }
+  ],
+  "wire": [
+    {
+      "assignment": "setup",
+      "method": "card",
+      "responses": [],
+      "http_status": 200
+    },
+    {
+      "assignment": "setup",
+      "method": "card",
+      "responses": [],
+      "http_status": 200
+    },
+    {
+      "assignment": "control_open",
+      "method": "card",
+      "responses": [],
+      "http_status": 200
+    },
+    {
+      "assignment": "control_open",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "first_observed"
+        }
+      ],
+      "message_id_shape": "uuid",
+      "parent_task": "absent",
+      "parent_context": "absent",
+      "parent_context_shape": "missing",
+      "guarded": false,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "control_open",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "control_open",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "control_continue",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_earlier_assignment",
+          "matches_parent_task": true,
+          "matches_parent_context": true
+        }
+      ],
+      "message_id_shape": "uuid",
+      "parent_task": "earlier_assignment",
+      "parent_context": "earlier_assignment",
+      "parent_context_shape": "uuid",
+      "guarded": false,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "control_continue",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_earlier_assignment"
+        },
+        {
+          "outcome": "artifact_update"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_COMPLETED"
+        }
+      ],
+      "task_relation": "earlier_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "control_continue",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_COMPLETED",
+          "root": "reused_earlier_assignment"
+        }
+      ],
+      "task_relation": "earlier_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "control_replay",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_COMPLETED",
+          "root": "reused_earlier_assignment"
+        }
+      ],
+      "message_id_shape": "uuid",
+      "parent_task": "absent",
+      "parent_context": "absent",
+      "parent_context_shape": "missing",
+      "guarded": false,
+      "message_id_use": "repeat_other_assignment",
+      "first_assignment": "control_open",
+      "same_content_as_first": true,
+      "http_status": 200
+    },
+    {
+      "assignment": "control_conflict",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "rpc_error",
+          "rpc_code": -32602,
+          "category": "message_id_content_conflict"
+        }
+      ],
+      "message_id_shape": "uuid",
+      "parent_task": "absent",
+      "parent_context": "absent",
+      "parent_context_shape": "missing",
+      "guarded": false,
+      "message_id_use": "repeat_other_assignment",
+      "first_assignment": "control_open",
+      "same_content_as_first": false,
+      "http_status": 200
+    },
+    {
+      "assignment": "native_1",
+      "method": "card",
+      "responses": [],
+      "http_status": 200
+    },
+    {
+      "assignment": "native_1",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "first_observed"
+        }
+      ],
+      "message_id_shape": "opaque",
+      "parent_task": "absent",
+      "parent_context": "absent",
+      "parent_context_shape": "missing",
+      "guarded": false,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_1",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_1",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_1",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_1",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment",
+          "matches_parent_task": true,
+          "matches_parent_context": true
+        }
+      ],
+      "message_id_shape": "opaque",
+      "parent_task": "this_assignment",
+      "parent_context": "this_assignment",
+      "parent_context_shape": "uuid",
+      "guarded": true,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_1",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "artifact_update"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_COMPLETED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_1",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_COMPLETED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_2",
+      "method": "card",
+      "responses": [],
+      "http_status": 200
+    },
+    {
+      "assignment": "native_2",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "first_observed"
+        }
+      ],
+      "message_id_shape": "opaque",
+      "parent_task": "absent",
+      "parent_context": "absent",
+      "parent_context_shape": "missing",
+      "guarded": false,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_2",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_2",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_2",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_2",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment",
+          "matches_parent_task": true,
+          "matches_parent_context": true
+        }
+      ],
+      "message_id_shape": "opaque",
+      "parent_task": "this_assignment",
+      "parent_context": "this_assignment",
+      "parent_context_shape": "uuid",
+      "guarded": true,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_2",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "artifact_update"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_COMPLETED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_2",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_COMPLETED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_3",
+      "method": "card",
+      "responses": [],
+      "http_status": 200
+    },
+    {
+      "assignment": "native_3",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "first_observed"
+        }
+      ],
+      "message_id_shape": "opaque",
+      "parent_task": "absent",
+      "parent_context": "absent",
+      "parent_context_shape": "missing",
+      "guarded": false,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_3",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_3",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_3",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_3",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment",
+          "matches_parent_task": true,
+          "matches_parent_context": true
+        }
+      ],
+      "message_id_shape": "opaque",
+      "parent_task": "this_assignment",
+      "parent_context": "this_assignment",
+      "parent_context_shape": "uuid",
+      "guarded": true,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_3",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "artifact_update"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_COMPLETED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_3",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_COMPLETED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_4",
+      "method": "card",
+      "responses": [],
+      "http_status": 200
+    },
+    {
+      "assignment": "native_4",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "first_observed"
+        }
+      ],
+      "message_id_shape": "opaque",
+      "parent_task": "absent",
+      "parent_context": "absent",
+      "parent_context_shape": "missing",
+      "guarded": false,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_4",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_4",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_4",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_4",
+      "method": "SendMessage",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment",
+          "matches_parent_task": true,
+          "matches_parent_context": true
+        }
+      ],
+      "message_id_shape": "opaque",
+      "parent_task": "this_assignment",
+      "parent_context": "this_assignment",
+      "parent_context_shape": "uuid",
+      "guarded": true,
+      "message_id_use": "first_observed",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_4",
+      "method": "SubscribeToTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_SUBMITTED",
+          "root": "reused_this_assignment"
+        },
+        {
+          "outcome": "artifact_update"
+        },
+        {
+          "outcome": "status_update",
+          "state": "TASK_STATE_COMPLETED"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    },
+    {
+      "assignment": "native_4",
+      "method": "GetTask",
+      "responses": [
+        {
+          "outcome": "task",
+          "state": "TASK_STATE_COMPLETED",
+          "root": "reused_this_assignment"
+        }
+      ],
+      "task_relation": "this_assignment",
+      "http_status": 200
+    }
+  ],
+  "bridge_revision": "16c61472c2e42814cdc5761bf556b34a1179c9e1",
+  "sha256": {
+    "driver": "76bac1be12e71539c4e301ca575a579e2f26ed131d7f438ae2931901dede77e0",
+    "observer": "2f0d527e0b854dc8ef755b6cea30508197015ad58405731f56031c2a16f78b0e",
+    "plan": "6b04e0fc9271f7b2a8a186d90cd001d873af034cc9969de95dca31c88e70ca48",
+    "gateway": "a7b3fd2eb9c82fda1bf759423373b3e9cd985ca816d44cf97eefea1d129e767f",
+    "native_driver": "5e52deff8ea99f332cd41236bd2d61c02683d497d7177758107fe766660a9af9",
+    "selected_driver": "4a13ae63f19063fdf6437209ce3edd9feb4e82265600caed2024894290890b45",
+    "skill": "91a7c33fd9ede5ead0ecfe87e4113e0e2ba730e94c5e7be854b961b941585677",
+    "worker": "03accfa5553d532c13c915d64acef5fc0b43239a5e995c1cb417385925f4b43c",
+    "adapter": "ebfad0b915c86d4ee8113329cb5a8c6190ddabc8e91b241d505e1f68b9016f3c",
+    "linux": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df"
+  },
+  "claude": "2.1.332 (Claude Code)",
+  "preflight": {
+    "advertised_card_matches": true,
+    "selected_static_equal": true,
+    "generic_differs_only_in_ask_description": true,
+    "ask_description_sha256": {
+      "generic": "2ba3dd0b5aaa4f4eee59e134f1046e98f9f4420a58eec478d3b33cd5009b4b4e",
+      "static": "961e8ddbd18d961a4d26fe1c65a8d7b371d4b8672d6a4d16b486ff40a99d110a",
+      "selected": "961e8ddbd18d961a4d26fe1c65a8d7b371d4b8672d6a4d16b486ff40a99d110a"
+    },
+    "tools_sha256": {
+      "generic": "6303e4165b085d942b1de69d1a2b50e12ff2a93969e4877f77166bae38cb7466",
+      "static": "d1d0eb0ca53f86b93d7222195e666f7caa79ff413848407433161f85472f99dc",
+      "selected": "d1d0eb0ca53f86b93d7222195e666f7caa79ff413848407433161f85472f99dc"
+    }
+  },
+  "control_checks": {
+    "one_correct_effect": true,
+    "canonical_value": true,
+    "first_question": true,
+    "continuation": true,
+    "replay": true,
+    "conflict": true,
+    "all_http_200": true,
+    "new_root": true,
+    "bound_root": true,
+    "same_id_replay": true,
+    "same_id_conflict": true
+  },
+  "summary": {
+    "native_passed": 4,
+    "assigned": 4,
+    "observed": 4
+  }
+}
