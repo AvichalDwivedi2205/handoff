@@ -1,0 +1,113 @@
+{
+  "registration": "69075e1f22c035ba85d963d9dab3b35f0e8968ee",
+  "release": "1.19.6",
+  "adapter_commit": "0c8425436611d191869ce25d1d2b37eeed1a4b8d",
+  "adapter_sha256": "9e44cdc937d9c418d6524726584265342c63a8e51ef976bef68d920977dd50e5",
+  "model": "qwen2.5:14b-instruct",
+  "rows": [
+    {
+      "assignment": "records",
+      "preflight_seconds": 4.479,
+      "preflight_exit": 0,
+      "preflight": {
+        "scope": "agent_card_discovery",
+        "status": "selected",
+        "execution_requests": 0
+      },
+      "preflight_traffic": [
+        "card"
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "startup_seconds": 1.928,
+      "mcp_status": "connected",
+      "registered_tools_api": [],
+      "host_manifests": [
+        {
+          "a2a_ask": true,
+          "a2a_status": false
+        }
+      ],
+      "discovery_seconds": 0.592,
+      "discovery_traffic": [
+        "card",
+        "card"
+      ]
+    },
+    {
+      "assignment": "recrods",
+      "preflight_seconds": 0.556,
+      "preflight_exit": 1,
+      "preflight": {
+        "scope": "agent_card_discovery",
+        "status": "missing",
+        "execution_requests": 0
+      },
+      "preflight_traffic": [
+        "card"
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "startup_seconds": 0.328,
+      "mcp_status": "connected",
+      "registered_tools_api": [],
+      "host_manifests": [
+        {
+          "a2a_ask": false,
+          "a2a_status": false
+        }
+      ],
+      "discovery_seconds": 0.614,
+      "discovery_traffic": [
+        "card",
+        "card"
+      ]
+    },
+    {
+      "assignment": "native",
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "startup_seconds": 0.335,
+      "mcp_status": "connected",
+      "registered_tools_api": [],
+      "host_manifests": [
+        {
+          "a2a_ask": true,
+          "a2a_status": false
+        }
+      ],
+      "discovery_seconds": 0.541,
+      "discovery_traffic": [
+        "card"
+      ],
+      "tool_calls": [
+        {
+          "tool": "records_a2a_status",
+          "state": "error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "state": "error"
+        },
+        {
+          "tool": "records_a2a_status",
+          "state": "error"
+        }
+      ],
+      "native_error": null,
+      "matching_ticket": false,
+      "completed": false,
+      "turn_seconds": 36.947,
+      "turn_traffic": [
+        "rejected",
+        "rejected"
+      ]
+    }
+  ]
+}

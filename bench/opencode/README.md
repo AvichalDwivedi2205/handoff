@@ -1,0 +1,24 @@
+# OpenCode host discovery and application lookup
+
+On 4 December 2026, two clean OpenCode 1.19.6 projects connected to the published Handoff portable MCP adapter. The checked release was the npm latest tag at setup. Both hosts reported the records connector as connected. Only the correctly configured host received the record-format guide in its actual MCP tool list. The independent adapter check diagnosed the typo before submission. [OpenCode release](https://github.com/anomalyco/opencode/releases/tag/v1.19.6) · [Pinned adapter](https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/0c8425436611d191869ce25d1d2b37eeed1a4b8d/adapters/remote_mcp.py) · [Registered assignments](plan.md) · [Raw observations](results.json)
+
+| Selected ID | Preflight | OpenCode server startup | OpenCode discovery | What the host received |
+| --- | --- | ---: | ---: | --- |
+| records | selected, exit 0 in 4.479 s | 1.928 s | 0.592 s | Both tools and the application grammar on a2a_ask |
+| recrods | missing, exit 1 in 0.556 s | 0.328 s | 0.614 s | Both generic tools |
+
+Each row used a fresh home, workspace and host process. The downloaded executable and uv dependency cache were shared within the disposable run, so these times serve as individual observations. Each preflight made one authenticated card GET. Each OpenCode discovery made one additional card GET. Neither operator assignment submitted a task. OpenCode's experimental tools API returned no records-prefixed tool definitions. A transparent stdio relay observed the actual MCP manifest returned to the connected host and kept only tool names and a boolean indicating whether its description contained the published grammar. [Local MCP setup](https://opencode.ai/docs/mcp-servers/) · [Release API schema](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/sdk/openapi.json)
+
+## Native requester outcome
+
+The single registered Qwen2.5 14B Instruct turn failed in 36.947 seconds. OpenCode's transcript recorded three calls in order: records_a2a_status, records_a2a_ask, and records_a2a_status. Each ended in a tool error. The A2A fixture saw two RPCs during the turn, accepted zero exact SendMessage requests for record-17, and returned no ticket. The final answer contained no matching ticket. The correct guide had been delivered during discovery. These observations establish where the outcome failed and leave the model's reason for choosing those calls unresolved. The fixture implements a synchronous message lookup and does not supply a task-status service. Its redacted request log groups all wrong-method and wrong-input requests as rejected, so it cannot attribute each RPC to a particular malformed argument. All three assignments are retained. No second model turn was attempted. [Native row](results.json)
+
+A subsequent scripted MCP control submitted the exact bare reference and a fresh message ID through the same pinned public connector. The fixture recorded one card read and one accepted send. The tool returned the original ticket without an error. This checks the valid submit path independently of the model.
+
+## Reproduce
+
+On an Apple Silicon Mac with Python 3.12, uv, and OpenSSH, run the following with an SSH alias that reaches an authorized Ollama server on its loopback port 11434. The remote server must already have qwen2.5:14b-instruct. The driver fetches the pinned OpenCode Darwin ARM64 archive and the public adapter, checks both digests, and uses only disposable benchmark configuration. The two operator assignments run on Mac loopback. The native assignment uses the same local records fixture and forwards model inference to the Linux GPU. The script writes the evidence after each attempted assignment. [OpenCode Ollama configuration at the tested tag](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/web/src/content/docs/providers.mdx#ollama)
+
+```sh
+python3 bench/opencode/probe.py --gpu gpu-server --out /tmp/opencode-handoff-first.json
+```
