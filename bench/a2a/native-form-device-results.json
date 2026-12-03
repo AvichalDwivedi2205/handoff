@@ -1,0 +1,104 @@
+{
+  "registered": 2,
+  "assignments": [
+    {
+      "case": "current",
+      "passed": false,
+      "status": "expected_native_form_missing_1",
+      "root_task_sha256": "94b3c74aa26663ac27d99aa2b0d82745b01d763208970e4e900fd2fa9f4fa5a2",
+      "q1_sha256": "8d72103a311447fef81811dac2e84063078e9802992141220912ecb0cedd3a91",
+      "destination": {
+        "before": {
+          "model_calls": 0,
+          "selections": 0,
+          "declined": 0,
+          "selected": null
+        },
+        "at_teardown": {
+          "model_calls": 0,
+          "selections": 0,
+          "declined": 0,
+          "selected": null
+        }
+      },
+      "last_form_observation": {
+        "exact_question": true,
+        "option_rows": [
+          45,
+          46
+        ],
+        "active": "amber",
+        "server_header": false,
+        "qualified": false
+      },
+      "native_mcp_events": [
+        {
+          "kind": "call",
+          "tool": "a2a_confirm_choice",
+          "original": true,
+          "call": 2
+        },
+        {
+          "kind": "form",
+          "id": 1,
+          "exact_question": true,
+          "exact_options": true
+        }
+      ],
+      "wall_seconds": 120.627
+    },
+    {
+      "case": "stale_then_current",
+      "passed": false,
+      "status": "expected_native_form_missing_1",
+      "root_task_sha256": "936d0ad16c3ecfc81ce6951196f5f4e0872c94ed0447aed48a63ab504e0665b6",
+      "q1_sha256": "c0acc814804d0fa68676e3c6564338fbe8bd8dd2251d327b7e0172ea0fbad98b",
+      "destination": {
+        "before": {
+          "model_calls": 0,
+          "selections": 0,
+          "declined": 0,
+          "selected": null
+        },
+        "at_teardown": {
+          "model_calls": 0,
+          "selections": 0,
+          "declined": 0,
+          "selected": null
+        }
+      },
+      "last_form_observation": {
+        "exact_question": true,
+        "option_rows": [
+          45,
+          46
+        ],
+        "active": "amber",
+        "server_header": false,
+        "qualified": false
+      },
+      "native_mcp_events": [
+        {
+          "kind": "call",
+          "tool": "a2a_confirm_choice",
+          "original": true,
+          "call": 2
+        },
+        {
+          "kind": "form",
+          "id": 1,
+          "exact_question": true,
+          "exact_options": true
+        }
+      ],
+      "wall_seconds": 120.501
+    }
+  ],
+  "receiver": "qwen2.5:14b-instruct",
+  "sender": "codex-cli 0.172.0",
+  "native_model": "gpt-6.2-sol",
+  "operator": "scripted, private Codex terminal",
+  "connector_sha256": "ced78761d0b050560287f55945aae4995cc0a2a40b01e34d8ae98999e2a8a93e",
+  "mac_binary_sha256": "d3f7df6d703db4263ecf9913a0b504fb4cce3a5b4469d60fe5cdcdbbe0a2a5e7",
+  "linux_binary_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df"
+}
