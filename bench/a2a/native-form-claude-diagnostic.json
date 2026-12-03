@@ -1,0 +1,19 @@
+{
+  "assignments": [
+    {
+      "host": "claude",
+      "passed": false,
+      "version": "2.1.332 (Claude Code)",
+      "exit": 1,
+      "failure_signals": [
+        "usage_limit"
+      ],
+      "protocol_events": [],
+      "tool_executions": 0,
+      "exact_visible_receipt": false,
+      "modern_connector_capability": null
+    }
+  ],
+  "server_sdk": "2.3.0",
+  "elicitation_requests_sent": 0
+}

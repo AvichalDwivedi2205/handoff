@@ -1,0 +1,92 @@
+{
+  "assignments": [
+    {
+      "host": "cursor",
+      "passed": true,
+      "version": "2026.12.02-8b70b6c",
+      "exit": 0,
+      "protocol_events": [
+        {
+          "event": "initialize_request",
+          "revision": "2025-11-25",
+          "elicitation": "explicit_form",
+          "known_capability_keys": [
+            "elicitation",
+            "extensions"
+          ]
+        },
+        {
+          "event": "initialize_response",
+          "revision": "2025-11-25"
+        },
+        {
+          "event": "tool_request",
+          "revision": null,
+          "elicitation": "unobserved"
+        },
+        {
+          "event": "tool_execution",
+          "revision": "2025-11-25",
+          "elicitation": "explicit_form",
+          "known_capability_keys": [
+            "elicitation",
+            "extensions"
+          ]
+        }
+      ],
+      "tool_executions": 1,
+      "exact_visible_receipt": true,
+      "modern_connector_capability": false
+    },
+    {
+      "host": "claude",
+      "passed": false,
+      "version": "2.1.332 (Claude Code)",
+      "exit": 1,
+      "protocol_events": [],
+      "tool_executions": 0,
+      "exact_visible_receipt": false,
+      "modern_connector_capability": null
+    },
+    {
+      "host": "codex",
+      "passed": true,
+      "version": "codex-cli 0.172.0",
+      "exit": 0,
+      "protocol_events": [
+        {
+          "event": "initialize_request",
+          "revision": "2025-06-18",
+          "elicitation": "explicit_form_and_url",
+          "known_capability_keys": [
+            "elicitation",
+            "experimental"
+          ]
+        },
+        {
+          "event": "initialize_response",
+          "revision": "2025-06-18"
+        },
+        {
+          "event": "tool_request",
+          "revision": null,
+          "elicitation": "unobserved"
+        },
+        {
+          "event": "tool_execution",
+          "revision": "2025-06-18",
+          "elicitation": "explicit_form_and_url",
+          "known_capability_keys": [
+            "elicitation",
+            "experimental"
+          ]
+        }
+      ],
+      "tool_executions": 1,
+      "exact_visible_receipt": true,
+      "modern_connector_capability": false
+    }
+  ],
+  "server_sdk": "2.3.0",
+  "elicitation_requests_sent": 0
+}
