@@ -10,7 +10,10 @@ use axum::{
     body::Bytes,
     extract::{DefaultBodyLimit, State},
     http::{HeaderMap, StatusCode, Uri},
-    response::{IntoResponse, Response},
+    response::{
+        IntoResponse, Response, Sse,
+        sse::{Event, KeepAlive},
+    },
     routing::{get, post},
 };
 use rusqlite::{OptionalExtension, TransactionBehavior, params};
@@ -37,6 +40,7 @@ struct Gateway {
     endpoint: String,
     requests: Semaphore,
     waits: Semaphore,
+    streams: Arc<Semaphore>,
     replies: Option<tokio::sync::watch::Receiver<()>>,
 }
 
@@ -112,7 +116,7 @@ async fn card(State(g): State<Arc<Gateway>>) -> Json<Value> {
         "version":env!("CARGO_PKG_VERSION"),
         "supportedInterfaces":[{"url":g.endpoint,"protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
         "defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],
-        "capabilities":{"streaming":false,"pushNotifications":false,"extensions":[{
+        "capabilities":{"streaming":true,"pushNotifications":false,"extensions":[{
             "uri":QUESTION_BINDING,"required":false,"description":"Condition a follow-up on the open question message ID."
         }]},
         "securitySchemes":{"access":{"httpAuthSecurityScheme":{"scheme":"Bearer"}}},
@@ -121,23 +125,23 @@ async fn card(State(g): State<Arc<Gateway>>) -> Json<Value> {
     }))
 }
 
-fn task(st: &Store, scope: &str, id: &str) -> Rpc<Value> {
+fn task(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapshot> {
     let tx = st.db.unchecked_transaction().map_err(|_| INTERNAL)?;
-    let snapshot = task_snapshot(st, scope, id)?;
+    let snapshot = task_snapshot(st, scope, id, turn)?;
     tx.commit().map_err(|_| INTERNAL)?;
     if !snapshot.needs_expiry_pin {
-        return Ok(snapshot.view);
+        return Ok(snapshot);
     }
     // Only expiration needs a writer. Re-read after acquiring it, since a
     // response or valid continuation may have committed during the first read.
     let tx = rusqlite::Transaction::new_unchecked(&st.db, TransactionBehavior::Immediate)
         .map_err(|_| INTERNAL)?;
-    let snapshot = task_snapshot(st, scope, id)?;
+    let snapshot = task_snapshot(st, scope, id, turn)?;
     if snapshot.needs_expiry_pin {
         pin_failure(&tx, id)?;
     }
     tx.commit().map_err(|_| INTERNAL)?;
-    Ok(snapshot.view)
+    Ok(snapshot)
 }
 
 fn pin_failure(tx: &rusqlite::Transaction<'_>, id: &str) -> Rpc<()> {
@@ -146,6 +150,7 @@ fn pin_failure(tx: &rusqlite::Transaction<'_>, id: &str) -> Rpc<()> {
     Ok(())
 }
 
+#[derive(Debug)]
 struct TaskSnapshot {
     view: Value,
     current: String,
@@ -153,18 +158,37 @@ struct TaskSnapshot {
 }
 
 // Caller holds a SQLite transaction so scope, current turn and its result agree.
-fn task_snapshot(st: &Store, scope: &str, id: &str) -> Rpc<TaskSnapshot> {
-    let (context, failed, current): (String, bool, String) = st.db.query_row(
+fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapshot> {
+    let (context, failed, latest): (String, bool, String) = st.db.query_row(
         "SELECT a.context,a.failed,COALESCE((SELECT turn FROM a2a_turns WHERE root=a.id ORDER BY rowid DESC LIMIT 1),a.id)
-         FROM a2a_tasks a WHERE a.scope=? AND a.id=?",params![scope,id],
+         FROM a2a_tasks a JOIN outgoing o ON o.id=a.id JOIN peers p ON p.pk=o.peer AND p.enabled=1
+         WHERE a.scope=? AND a.id=?",params![scope,id],
         |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))
     ).optional().map_err(|_| INTERNAL)?.ok_or(MISSING)?;
-    let status = st.status(&current).map_err(|_| INTERNAL)?;
+    let current = turn.unwrap_or(&latest);
+    let is_latest = current == latest;
+    if !is_latest {
+        // A continuation can commit before a subscriber wakes. The previous
+        // turn's reply is immutable and still belongs to that stream.
+        let belongs: bool = st
+            .db
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM a2a_turns WHERE root=? AND previous=?)",
+                params![id, current],
+                |row| row.get(0),
+            )
+            .map_err(|_| INTERNAL)?;
+        if !belongs {
+            return Err(MISSING);
+        }
+    }
+    let status = st.status(current).map_err(|_| INTERNAL)?;
     let reply = &status["result_at_origin_connector"];
-    let needs_expiry_pin = !failed
+    let needs_expiry_pin = is_latest
+        && !failed
         && status["expired"] == true
         && (reply.is_null() || reply["state"] == "input_required");
-    let state = if failed || needs_expiry_pin {
+    let state = if (is_latest && failed) || needs_expiry_pin {
         "TASK_STATE_FAILED"
     } else if reply["kind"] == "turn_status" && reply["state"] == "input_required" {
         "TASK_STATE_INPUT_REQUIRED"
@@ -195,12 +219,12 @@ fn task_snapshot(st: &Store, scope: &str, id: &str) -> Rpc<TaskSnapshot> {
     }
     Ok(TaskSnapshot {
         view: task,
-        current,
+        current: current.to_owned(),
         needs_expiry_pin,
     })
 }
 
-fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
+fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value, pin_new_turn: bool) -> Rpc<TaskSnapshot> {
     let msg = &p["message"];
     let msg_id = field(msg, "messageId")?;
     if msg["role"] != "ROLE_USER" || !msg.is_object() {
@@ -230,6 +254,9 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
         .ok_or(MEDIA)?;
     let cfg = &p["configuration"];
     if (!cfg.is_null() && !cfg.is_object())
+        || cfg
+            .get("returnImmediately")
+            .is_some_and(|v| !v.is_boolean())
         || cfg
             .get("acceptedOutputModes")
             .is_some_and(|v| !v.is_array())
@@ -273,15 +300,15 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
         )
         .optional()
         .map_err(|_| INTERNAL)?;
-    let id = if let Some((id, original)) = old {
+    let (id, turn) = if let Some((id, original)) = old {
         if original != fingerprint {
             return Err(Fault(-32602, "Message ID already has different content"));
         }
-        id
+        (id, None)
     } else {
         let turn = Uuid::new_v4().to_string();
         let continuation = if let Some(root) = target {
-            let snapshot = task_snapshot(st, &g.scope, root)?;
+            let snapshot = task_snapshot(st, &g.scope, root, None)?;
             if context.is_some_and(|cid| snapshot.view["contextId"] != cid) {
                 return Err(Fault(-32602, "Context does not match the task"));
             }
@@ -342,26 +369,158 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
             },
         )
         .map_err(|_| INTERNAL)?;
-        target.unwrap_or(&turn).to_owned()
+        (
+            target.unwrap_or(&turn).to_owned(),
+            pin_new_turn.then_some(turn),
+        )
     };
     tx.commit().map_err(|_| INTERNAL)?;
     crate::pulse::Topic::Outbox.signal(&st.home);
-    task(st, &g.scope, &id)
+    task(st, &g.scope, &id, turn.as_deref())
 }
 
-async fn database(g: Arc<Gateway>, method: &'static str, params: Value) -> Rpc<Value> {
+enum Operation {
+    Send { params: Value, pin_new_turn: bool },
+    Read { id: String, turn: Option<String> },
+}
+
+async fn database(g: &Arc<Gateway>, op: Operation) -> Rpc<TaskSnapshot> {
+    let g = Arc::clone(g);
     tokio::task::spawn_blocking(move || {
         let st = g.store.lock().map_err(|_| INTERNAL)?;
         crate::store::private_dir(&st.home).map_err(|_| INTERNAL)?;
         let pk = st.pk(&g.peer).map_err(|_| MISSING)?;
-        match method {
-            "send" => submit(&st, &g, &pk, &params),
-            "get" => task(&st, &g.scope, field(&params, "id")?),
-            _ => unreachable!(),
+        match op {
+            Operation::Send {
+                params,
+                pin_new_turn,
+            } => submit(&st, &g, &pk, &params, pin_new_turn),
+            Operation::Read { id, turn } => task(&st, &g.scope, &id, turn.as_deref()),
         }
     })
     .await
     .map_err(|_| INTERNAL)?
+}
+
+async fn read(g: &Arc<Gateway>, p: &Value) -> Rpc<TaskSnapshot> {
+    database(
+        g,
+        Operation::Read {
+            id: field(p, "id")?.into(),
+            turn: None,
+        },
+    )
+    .await
+}
+
+async fn wait_for_reply(replies: &mut Option<tokio::sync::watch::Receiver<()>>, poll: Duration) {
+    if let Some(rx) = replies {
+        let _ = tokio::time::timeout(poll, rx.changed()).await;
+    } else {
+        tokio::time::sleep(poll).await;
+    }
+}
+
+fn reply_notifications(g: &Gateway) -> Option<tokio::sync::watch::Receiver<()>> {
+    let mut replies = g.replies.clone();
+    if let Some(rx) = &mut replies {
+        rx.mark_unchanged();
+    }
+    replies
+}
+
+fn rpc_event(id: &Value, result: Rpc<Value>) -> Event {
+    let data = match result {
+        Ok(value) => json!({"jsonrpc":"2.0","id":id,"result":value}),
+        Err(fault) => json!({"jsonrpc":"2.0","id":id,"error":{"code":fault.0,"message":fault.1}}),
+    };
+    Event::default().data(data.to_string())
+}
+
+async fn stream_task(
+    g: &Arc<Gateway>,
+    method: &str,
+    p: &Value,
+    id: &Value,
+    binding: bool,
+) -> Response {
+    let Ok(slot) = g.streams.clone().try_acquire_owned() else {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            rpc_error(id, Fault(-32000, "Streaming capacity reached")),
+        )
+            .into_response();
+    };
+    let mut replies = reply_notifications(g);
+    let initial = if method == "SendStreamingMessage" {
+        if let Err(e) = question_binding(&p["message"], binding) {
+            return rpc_error(id, e);
+        }
+        database(
+            g,
+            Operation::Send {
+                params: p.clone(),
+                pin_new_turn: true,
+            },
+        )
+        .await
+    } else {
+        read(g, p).await
+    };
+    let initial = match initial {
+        Ok(task) => task,
+        Err(e) => return rpc_error(id, e),
+    };
+    let state = &initial.view["status"]["state"];
+    if method == "SubscribeToTask"
+        && state != "TASK_STATE_SUBMITTED"
+        && state != "TASK_STATE_INPUT_REQUIRED"
+    {
+        return rpc_error(id, UNSUPPORTED);
+    }
+    let pending = state == "TASK_STATE_SUBMITTED";
+    let root = initial.view["id"]
+        .as_str()
+        .expect("server task ID")
+        .to_owned();
+    let g = Arc::clone(g);
+    let id = id.clone();
+    let events = async_stream::stream! {
+        // The HTTP response body owns the slot. Dropping a disconnected body
+        // also drops its pending notification wait and releases the slot.
+        let _slot = slot;
+        yield Ok::<_, std::convert::Infallible>(rpc_event(&id, Ok(json!({"task":initial.view}))));
+        if !pending { return; }
+        let mut poll = Duration::from_millis(50);
+        loop {
+            let lookup = Operation::Read { id: root.clone(), turn: Some(initial.current.clone()) };
+            let view = match database(&g, lookup).await {
+                Ok(snapshot) => snapshot.view,
+                Err(e) => {
+                    yield Ok(rpc_event(&id, Err(e)));
+                    return;
+                }
+            };
+            if view["status"]["state"] == "TASK_STATE_SUBMITTED" {
+                wait_for_reply(&mut replies, poll).await;
+                poll = (poll * 2).min(Duration::from_millis(500));
+                continue;
+            }
+            let context = &view["contextId"];
+            if let Some(artifact) = view["artifacts"].get(0) {
+                yield Ok(rpc_event(&id, Ok(json!({"artifactUpdate":{
+                    "taskId":root,"contextId":context,"artifact":artifact,"lastChunk":true
+                }}))));
+            }
+            yield Ok(rpc_event(&id, Ok(json!({"statusUpdate":{
+                "taskId":root,"contextId":context,"status":view["status"]
+            }}))));
+            return;
+        }
+    };
+    Sse::new(events)
+        .keep_alive(KeepAlive::default())
+        .into_response()
 }
 
 async fn rpc(State(g): State<Arc<Gateway>>, headers: HeaderMap, body: Bytes) -> Response {
@@ -405,13 +564,15 @@ async fn rpc(State(g): State<Arc<Gateway>>, headers: HeaderMap, body: Bytes) -> 
         return rpc_error(id, INVALID);
     }
     let method = q["method"].as_str().expect("validated method");
-    let binding = matches!(method, "GetTask" | "SendMessage")
-        && headers
-            .get_all(EXTENSION_HEADER)
-            .iter()
-            .filter_map(|h| h.to_str().ok())
-            .flat_map(|h| h.split(','))
-            .any(|uri| uri.trim() == QUESTION_BINDING);
+    let binding = matches!(
+        method,
+        "GetTask" | "SendMessage" | "SubscribeToTask" | "SendStreamingMessage"
+    ) && headers
+        .get_all(EXTENSION_HEADER)
+        .iter()
+        .filter_map(|h| h.to_str().ok())
+        .flat_map(|h| h.split(','))
+        .any(|uri| uri.trim() == QUESTION_BINDING);
     let mut response = call(&g, method, p, id, binding).await;
     if binding {
         response.headers_mut().insert(
@@ -444,39 +605,42 @@ async fn call(g: &Arc<Gateway>, method: &str, p: &Value, id: &Value, binding: bo
             } else {
                 None
             };
-            let mut replies = g.replies.clone();
-            if let Some(rx) = &mut replies {
-                rx.mark_unchanged();
-            }
-            let mut state = database(g.clone(), "send", p.clone()).await;
+            let mut replies = reply_notifications(g);
+            let mut state = database(
+                g,
+                Operation::Send {
+                    params: p.clone(),
+                    pin_new_turn: false,
+                },
+            )
+            .await;
             let deadline = tokio::time::Instant::now() + Duration::from_secs(45);
             let mut poll = Duration::from_millis(50);
             while wait
                 && state
                     .as_ref()
-                    .is_ok_and(|t| t["status"]["state"] == "TASK_STATE_SUBMITTED")
+                    .is_ok_and(|t| t.view["status"]["state"] == "TASK_STATE_SUBMITTED")
             {
-                let lookup = json!({"id":state.as_ref().expect("submitted task")["id"]});
+                let lookup = json!({"id":state.as_ref().expect("submitted task").view["id"]});
                 if tokio::time::Instant::now() >= deadline {
                     return (StatusCode::GATEWAY_TIMEOUT,Json(json!({"jsonrpc":"2.0","id":id,
                         "error":{"code":-32000,"message":"Wait timed out. Retrieve the durable task with GetTask.","data":{"taskId":lookup["id"]}}}))).into_response();
                 }
-                if let Some(rx) = &mut replies {
-                    let _ = tokio::time::timeout(poll, rx.changed()).await;
-                } else {
-                    tokio::time::sleep(poll).await;
-                }
+                wait_for_reply(&mut replies, poll).await;
                 poll = (poll * 2).min(Duration::from_millis(500));
-                state = database(g.clone(), "get", lookup).await;
+                state = read(g, &lookup).await;
             }
-            state.map(|t| json!({"task":t}))
+            state.map(|t| json!({"task":t.view}))
         }
-        "GetTask" => database(g.clone(), "get", p.clone()).await,
-        "CancelTask" => database(g.clone(), "get", p.clone()).await.and(Err(Fault(
+        "GetTask" => read(g, p).await.map(|t| t.view),
+        "CancelTask" => read(g, p).await.and(Err(Fault(
             -32002,
             "Dispatched handoffs cannot be cancelled",
         ))),
-        "SendStreamingMessage" | "SubscribeToTask" | "ListTasks" => Err(UNSUPPORTED),
+        "SendStreamingMessage" | "SubscribeToTask" => {
+            return stream_task(g, method, p, id, binding).await;
+        }
+        "ListTasks" => Err(UNSUPPORTED),
         "GetExtendedAgentCard" => Err(Fault(-32007, "No extended agent card")),
         s if s.contains("PushNotificationConfig") => {
             Err(Fault(-32003, "Push notifications unavailable"))
@@ -541,6 +705,7 @@ pub async fn serve(
             endpoint,
             requests: Semaphore::new(64),
             waits: Semaphore::new(32),
+            streams: Arc::new(Semaphore::new(32)),
             replies,
         }));
     eprintln!("Handoff A2A listening on {}", listener.local_addr()?);
@@ -569,6 +734,7 @@ mod tests {
             endpoint: "unused".into(),
             requests: Semaphore::new(1),
             waits: Semaphore::new(1),
+            streams: Arc::new(Semaphore::new(1)),
             replies: None,
         };
         let parameters = || {
@@ -576,7 +742,9 @@ mod tests {
             "parts":[{"text":"request"}]}})
         };
         for reject_followup in [true, false] {
-            let queued = submit(&st, &gateway, &dest.public, &parameters()).unwrap();
+            let queued = submit(&st, &gateway, &dest.public, &parameters(), false)
+                .unwrap()
+                .view;
             let id = queued["id"].as_str().unwrap();
             st.db.execute(
                 "UPDATE outgoing SET issued=? WHERE id=?",
@@ -586,7 +754,9 @@ mod tests {
                 let mut msg = parameters();
                 msg["message"]["taskId"] = id.into();
                 assert_eq!(
-                    submit(&st, &gateway, &dest.public, &msg).unwrap_err().0,
+                    submit(&st, &gateway, &dest.public, &msg, false)
+                        .unwrap_err()
+                        .0,
                     -32004
                 );
             } else {
@@ -602,7 +772,7 @@ mod tests {
                     writer.db.execute_batch("COMMIT")
                 });
                 assert_eq!(
-                    task(&st, "scope", id).unwrap()["status"]["state"],
+                    task(&st, "scope", id, None).unwrap().view["status"]["state"],
                     "TASK_STATE_FAILED"
                 );
                 release.join().unwrap()?;
@@ -622,7 +792,7 @@ mod tests {
             )?;
             st.receive(&late, false)?;
             assert_eq!(
-                task(&st, "scope", id).unwrap()["status"]["state"],
+                task(&st, "scope", id, None).unwrap().view["status"]["state"],
                 "TASK_STATE_FAILED"
             );
         }
