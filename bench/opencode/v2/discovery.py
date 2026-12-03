@@ -138,7 +138,13 @@ def command(args, env, cwd):
     )
 
 
-def main(output):
+def main(
+    output,
+    *,
+    host_list=None,
+    registration="8e55e109d36f14bc898ddc713e6fb0e48117628c",
+    controller=None,
+):
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         raise SystemExit("This check uses the Apple Silicon macOS release.")
     rows = [
@@ -146,7 +152,8 @@ def main(output):
         for s in ("records", "recrods")
     ]
     j = dict(
-        registration="8e55e109d36f14bc898ddc713e6fb0e48117628c",
+        registration=registration,
+        controller_sha256=digest(controller or Path(__file__)),
         case_fixture=FIXTURE,
         platform=platform.platform(),
         asset=ASSET,
@@ -266,9 +273,14 @@ def main(output):
                         preflight_traffic=traffic[:],
                     )
                     save()
-                    code, stdout, stderr, secs, hit = command(
-                        [str(binary), "--standalone", "mcp", "list"], env, proj
-                    )
+                    if host_list is None:
+                        code, stdout, stderr, secs, hit = command(
+                            [str(binary), "--standalone", "mcp", "list"], env, proj
+                        )
+                    else:
+                        code, stdout, stderr, secs, hit = host_list(
+                            binary, env, proj, row
+                        )
                     output_text = re.sub(
                         r"\x1b\[[0-?]*[ -/]*[@-~]", "", stdout + "\n" + stderr
                     )

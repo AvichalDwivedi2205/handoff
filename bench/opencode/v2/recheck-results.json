@@ -1,0 +1,150 @@
+{
+  "registration": "6804579e8a23c9dda878184b5c4488dc690d1a93",
+  "controller_sha256": "5df1ada037a7b8d90cd32c6e7ab983502f7e7c763063cfbb232527bfa0761c55",
+  "case_fixture": "b5b99f1a188badb1fc95e59773ba3338f9fe07c1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "asset": "opencode-darwin-arm64.zip",
+  "release": "v2.4.4",
+  "adapter_revision": "0c8425436611d191869ce25d1d2b37eeed1a4b8d",
+  "script_sha256": "4a143a88d5ce5759b5f923418debffcc44806ef402119c19a0f186d21bc162f4",
+  "rows": [
+    {
+      "assignment": "records",
+      "dispatch": "finished",
+      "passed": true,
+      "preflight_exit": 0,
+      "preflight": {
+        "scope": "agent_card_discovery",
+        "status": "selected",
+        "execution_requests": 0
+      },
+      "preflight_seconds": 4.404,
+      "preflight_timeout": false,
+      "preflight_traffic": [
+        "card"
+      ],
+      "catalog_snapshots": [
+        {
+          "seconds": 0.672,
+          "exit": 0,
+          "status": "empty"
+        },
+        {
+          "seconds": 0.972,
+          "exit": 0,
+          "status": "other"
+        },
+        {
+          "seconds": 1.271,
+          "exit": 0,
+          "status": "other"
+        },
+        {
+          "seconds": 1.586,
+          "exit": 0,
+          "status": "connected"
+        }
+      ],
+      "native_output": "\u2713 records  connected",
+      "native_exit": 0,
+      "native_timeout": false,
+      "host_seconds": 1.586,
+      "connected": true,
+      "host_stdio": [
+        {
+          "event": "tools/list"
+        },
+        {
+          "event": "tools/list result",
+          "tools": {
+            "a2a_ask": true,
+            "a2a_status": false
+          }
+        }
+      ],
+      "all_peer_traffic": [
+        "card",
+        "card"
+      ],
+      "checks": {
+        "correct_preflight": true,
+        "connected": true,
+        "actual_host_tools_and_guidance": true,
+        "zero_execution_and_authenticated_discovery": true
+      }
+    },
+    {
+      "assignment": "recrods",
+      "dispatch": "finished",
+      "passed": true,
+      "preflight_exit": 1,
+      "preflight": {
+        "scope": "agent_card_discovery",
+        "status": "missing",
+        "execution_requests": 0
+      },
+      "preflight_seconds": 0.524,
+      "preflight_timeout": false,
+      "preflight_traffic": [
+        "card"
+      ],
+      "catalog_snapshots": [
+        {
+          "seconds": 0.649,
+          "exit": 0,
+          "status": "empty"
+        },
+        {
+          "seconds": 0.948,
+          "exit": 0,
+          "status": "other"
+        },
+        {
+          "seconds": 1.252,
+          "exit": 0,
+          "status": "other"
+        },
+        {
+          "seconds": 1.574,
+          "exit": 0,
+          "status": "connected"
+        }
+      ],
+      "native_output": "\u2713 records  connected",
+      "native_exit": 0,
+      "native_timeout": false,
+      "host_seconds": 1.574,
+      "connected": true,
+      "host_stdio": [
+        {
+          "event": "tools/list"
+        },
+        {
+          "event": "tools/list result",
+          "tools": {
+            "a2a_ask": false,
+            "a2a_status": false
+          }
+        }
+      ],
+      "all_peer_traffic": [
+        "card",
+        "card"
+      ],
+      "checks": {
+        "correct_preflight": true,
+        "connected": true,
+        "actual_host_tools_and_guidance": true,
+        "zero_execution_and_authenticated_discovery": true
+      }
+    }
+  ],
+  "archive_sha256": "c625fe4af6a9351b80f11eecb3932a58484bd3c83dd71dfe4428fbe327317b7b",
+  "binary_sha256": "851e507346b7c90b3ec50b3b7034bef03f70980f3f52dc38db3a9561856013c5",
+  "adapter_sha256": "9e44cdc937d9c418d6524726584265342c63a8e51ef976bef68d920977dd50e5",
+  "version": "opencode v2.4.4",
+  "version_exit": 0,
+  "asset_bytes": 115557588,
+  "published_utc": "2026-12-03T00:37:51Z",
+  "setup_seconds": 9.813
+}
