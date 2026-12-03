@@ -28,7 +28,7 @@ REVISIONS = {
 }
 
 
-def fixture(pair, endpoint, arm):
+def fixture(pair, endpoint, *, timestamped):
     request = message("Select a ticket for the test record.")
     opened = send(endpoint, request)["result"]["task"]
     root, context = opened["id"], opened["contextId"]
@@ -57,7 +57,7 @@ def fixture(pair, endpoint, arm):
         "metadata": {"handoffCustody": "queued"},
         "status": {"state": "TASK_STATE_SUBMITTED"},
     }
-    if arm == "after":
+    if timestamped:
         for expected in [submitted, complete]:
             stamp = get(endpoint, expected["id"])["result"]["status"]["timestamp"]
             assert stamp.endswith("Z")
@@ -187,13 +187,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arm in REVISIONS:
         parser.add_argument("--" + arm, required=True, type=Path)
+    parser.add_argument(
+        "--cohort", choices=("timestamp", "combined"), default="timestamp"
+    )
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     args.out.touch(exist_ok=False)
     bins = {arm: getattr(args, arm).resolve() for arm in REVISIONS}
+    plan = "8f72d0d44dae558f8890eb038b741c11b6e22ca3"
+    revisions = REVISIONS
+    if args.cohort == "combined":
+        plan = "ce830d08fd36d41b228b109c274af1a9bfe8ea81"
+        revisions = {
+            "before": REVISIONS["after"],
+            "after": "845bb050b8d32dff42cdc1520ee36d056839476b",
+        }
     data = {
-        "registered_plan": "8f72d0d44dae558f8890eb038b741c11b6e22ca3",
-        "revisions": REVISIONS,
+        "registered_plan": plan,
+        "revisions": revisions,
         "binary_sha256": {
             k: hashlib.sha256(v.read_bytes()).hexdigest() for k, v in bins.items()
         },
@@ -221,7 +232,11 @@ def main():
                 try:
                     pair = local_pair(bins[arm], None, Path(tmp), stop_all)
                     gateway, endpoint = pair.gateway(bins[arm])
-                    probes = fixture(pair, endpoint, arm)
+                    probes = fixture(
+                        pair,
+                        endpoint,
+                        timestamped=(args.cohort == "combined" or arm == "after"),
+                    )
                     row["setup"] = "complete"
                     for load in loads:
                         result = load_group(endpoint, probes, load)
