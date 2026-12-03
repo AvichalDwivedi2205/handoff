@@ -25,6 +25,10 @@ use subtle::ConstantTimeEq;
 use tokio::sync::Semaphore;
 use uuid::Uuid;
 
+const TASK_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS a2a_tasks(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,id TEXT NOT NULL UNIQUE,context TEXT NOT NULL,failed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(scope,message));
+        CREATE TABLE IF NOT EXISTS a2a_turns(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,root TEXT NOT NULL REFERENCES a2a_tasks(id),previous TEXT NOT NULL UNIQUE, turn TEXT NOT NULL UNIQUE,PRIMARY KEY(scope,message));
+        CREATE INDEX IF NOT EXISTS a2a_turn_root ON a2a_turns(root)";
+
 struct Gateway {
     store: Mutex<Store>,
     peer: String,
@@ -39,7 +43,7 @@ struct Gateway {
 #[derive(Debug)]
 struct Fault(i32, &'static str);
 type Rpc<T> = std::result::Result<T, Fault>;
-const INVALID: Fault = Fault(-32602, "Invalid parameters for this single-turn text skill");
+const INVALID: Fault = Fault(-32602, "Invalid parameters for this text handoff");
 const INTERNAL: Fault = Fault(-32603, "Local handoff store unavailable");
 const MISSING: Fault = Fault(-32001, "Task not found");
 const UNSUPPORTED: Fault = Fault(-32004, "Operation not supported by this text handoff");
@@ -75,31 +79,48 @@ async fn card(State(g): State<Arc<Gateway>>) -> Json<Value> {
 
 fn task(st: &Store, scope: &str, id: &str) -> Rpc<Value> {
     let tx = st.db.unchecked_transaction().map_err(|_| INTERNAL)?;
-    let (view, _) = task_snapshot(st, scope, id)?;
+    let snapshot = task_snapshot(st, scope, id)?;
     tx.commit().map_err(|_| INTERNAL)?;
-    Ok(view)
+    if !snapshot.needs_expiry_pin {
+        return Ok(snapshot.view);
+    }
+    // Only expiration needs a writer. Re-read after acquiring it, since a
+    // response or valid continuation may have committed during the first read.
+    let tx = rusqlite::Transaction::new_unchecked(&st.db, TransactionBehavior::Immediate)
+        .map_err(|_| INTERNAL)?;
+    let snapshot = task_snapshot(st, scope, id)?;
+    if snapshot.needs_expiry_pin {
+        pin_failure(&tx, id)?;
+    }
+    tx.commit().map_err(|_| INTERNAL)?;
+    Ok(snapshot.view)
+}
+
+fn pin_failure(tx: &rusqlite::Transaction<'_>, id: &str) -> Rpc<()> {
+    tx.execute("UPDATE a2a_tasks SET failed=1 WHERE id=?", [id])
+        .map_err(|_| INTERNAL)?;
+    Ok(())
+}
+
+struct TaskSnapshot {
+    view: Value,
+    current: String,
+    needs_expiry_pin: bool,
 }
 
 // Caller holds a SQLite transaction so scope, current turn and its result agree.
-fn task_snapshot(st: &Store, scope: &str, id: &str) -> Rpc<(Value, String)> {
-    let (context, mut failed, current): (String, bool, String) = st.db.query_row(
+fn task_snapshot(st: &Store, scope: &str, id: &str) -> Rpc<TaskSnapshot> {
+    let (context, failed, current): (String, bool, String) = st.db.query_row(
         "SELECT a.context,a.failed,COALESCE((SELECT turn FROM a2a_turns WHERE root=a.id ORDER BY rowid DESC LIMIT 1),a.id)
          FROM a2a_tasks a WHERE a.scope=? AND a.id=?",params![scope,id],
         |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))
     ).optional().map_err(|_| INTERNAL)?.ok_or(MISSING)?;
     let status = st.status(&current).map_err(|_| INTERNAL)?;
-    let returned = &status["result_at_origin_connector"];
-    if !failed
-        && status["expired"] == true
-        && (returned.is_null() || returned["state"] == "input_required")
-    {
-        st.db
-            .execute("UPDATE a2a_tasks SET failed=1 WHERE id=?", [id])
-            .map_err(|_| INTERNAL)?;
-        failed = true;
-    }
     let reply = &status["result_at_origin_connector"];
-    let state = if failed {
+    let needs_expiry_pin = !failed
+        && status["expired"] == true
+        && (reply.is_null() || reply["state"] == "input_required");
+    let state = if failed || needs_expiry_pin {
         "TASK_STATE_FAILED"
     } else if reply["kind"] == "turn_status" && reply["state"] == "input_required" {
         "TASK_STATE_INPUT_REQUIRED"
@@ -128,7 +149,11 @@ fn task_snapshot(st: &Store, scope: &str, id: &str) -> Rpc<(Value, String)> {
         task["status"]["message"] = json!({"messageId":response_id,"taskId":id,"contextId":context,
             "role":"ROLE_AGENT","parts":[{"text":reply["text"]}]});
     }
-    Ok((task, current))
+    Ok(TaskSnapshot {
+        view: task,
+        current,
+        needs_expiry_pin,
+    })
 }
 
 fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
@@ -212,13 +237,18 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
     } else {
         let turn = Uuid::new_v4().to_string();
         let continuation = if let Some(root) = target {
-            let (view, previous) = task_snapshot(st, &g.scope, root)?;
-            if context.is_some_and(|cid| view["contextId"] != cid) {
+            let snapshot = task_snapshot(st, &g.scope, root)?;
+            if context.is_some_and(|cid| snapshot.view["contextId"] != cid) {
                 return Err(Fault(-32602, "Context does not match the task"));
             }
-            if view["status"]["state"] != "TASK_STATE_INPUT_REQUIRED" {
+            if snapshot.view["status"]["state"] != "TASK_STATE_INPUT_REQUIRED" {
+                if snapshot.needs_expiry_pin {
+                    pin_failure(&tx, root)?;
+                    tx.commit().map_err(|_| INTERNAL)?;
+                }
                 return Err(Fault(-32004, "This task is not waiting for input"));
             }
+            let previous = snapshot.current;
             tx.execute("INSERT INTO a2a_turns(scope,message,fingerprint,root,previous,turn) VALUES(?,?,?,?,?,?)",
                 params![g.scope,msg_id,fingerprint,root,previous,turn]).map_err(|_|INTERNAL)?;
             Some(wire::Continuation {
@@ -403,9 +433,7 @@ pub async fn serve(
     );
     let credential: [u8; 32] = Sha256::digest(token.as_bytes()).into();
     let scope = wire::hash(format!("{}:{}", hex::encode(credential), st.pk(&peer)?).as_bytes());
-    st.db.execute_batch("CREATE TABLE IF NOT EXISTS a2a_tasks(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,id TEXT NOT NULL UNIQUE,context TEXT NOT NULL,failed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(scope,message));
-        CREATE TABLE IF NOT EXISTS a2a_turns(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,root TEXT NOT NULL REFERENCES a2a_tasks(id),previous TEXT NOT NULL UNIQUE, turn TEXT NOT NULL UNIQUE,PRIMARY KEY(scope,message));
-        CREATE INDEX IF NOT EXISTS a2a_turn_root ON a2a_turns(root)")?;
+    st.db.execute_batch(TASK_SCHEMA)?;
     let listener = tokio::net::TcpListener::bind(listen).await?;
     let endpoint = match public_url {
         Some(url) => {
@@ -443,4 +471,86 @@ pub async fn serve(
     eprintln!("Handoff A2A listening on {}", listener.local_addr()?);
     axum::serve(listener, app).await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn expired_reads_and_refused_followups_persist_the_terminal_state() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let home = tmp.path().join("origin");
+        crate::store::init(&home, "manual", "origin", tmp.path(), None)?;
+        let st = Store::load(&home)?;
+        st.db.execute_batch(TASK_SCHEMA)?;
+        let dest = wire::Identity::load(&wire::new_secret())?;
+        st.pair("dest", &dest.public, "socket:/tmp/unused.sock")?;
+        let gateway = Gateway {
+            store: Mutex::new(Store::load(&home)?),
+            peer: "dest".into(),
+            scope: "scope".into(),
+            credential: [0; 32],
+            endpoint: "unused".into(),
+            requests: Semaphore::new(1),
+            waits: Semaphore::new(1),
+            replies: None,
+        };
+        let parameters = || {
+            json!({"message":{"messageId":Uuid::new_v4().to_string(),"role":"ROLE_USER",
+            "parts":[{"text":"request"}]}})
+        };
+        for reject_followup in [true, false] {
+            let queued = submit(&st, &gateway, &dest.public, &parameters()).unwrap();
+            let id = queued["id"].as_str().unwrap();
+            st.db.execute(
+                "UPDATE outgoing SET issued=? WHERE id=?",
+                params![wire::now() - wire::TTL - 60, id],
+            )?;
+            if reject_followup {
+                let mut msg = parameters();
+                msg["message"]["taskId"] = id.into();
+                assert_eq!(
+                    submit(&st, &gateway, &dest.public, &msg).unwrap_err().0,
+                    -32004
+                );
+            } else {
+                // An independent daemon is writing while GetTask observes expiry.
+                // The common read path stays read-only. Expiry must wait for the
+                // writer, acquire its own write transaction and verify the state.
+                let writer = Store::load(&home)?;
+                writer
+                    .db
+                    .execute_batch("BEGIN IMMEDIATE; UPDATE outgoing SET next_attempt=1")?;
+                let release = std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_millis(50));
+                    writer.db.execute_batch("COMMIT")
+                });
+                assert_eq!(
+                    task(&st, "scope", id).unwrap()["status"]["state"],
+                    "TASK_STATE_FAILED"
+                );
+                release.join().unwrap()?;
+            }
+            let late = wire::seal(
+                &dest,
+                &st.identity.public,
+                &wire::Message {
+                    id: Uuid::new_v4().to_string(),
+                    issued: wire::now(),
+                    body: Body::Reply {
+                        request: id.into(),
+                        answer: "late".into(),
+                        evidence: None,
+                    },
+                },
+            )?;
+            st.receive(&late, false)?;
+            assert_eq!(
+                task(&st, "scope", id).unwrap()["status"]["state"],
+                "TASK_STATE_FAILED"
+            );
+        }
+        Ok(())
+    }
 }

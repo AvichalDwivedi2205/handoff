@@ -295,18 +295,25 @@ impl Store {
                 ..
             } = &m.body
             {
+                // Both issuance times come from the same authenticated sender. A
+                // valid follow-up may spend the rest of its parent's TTL offline.
                 let ready: bool = tx.query_row(
                     "SELECT EXISTS(SELECT 1 FROM incoming i JOIN outgoing o ON o.id=i.reply AND o.peer=i.peer
                      WHERE i.peer=?1 AND i.id=?2 AND i.issued>=?4 AND json_extract(i.body,'$.kind')='ask'
                      AND COALESCE(json_extract(i.body,'$.continuation.task'),i.id)=?3
-                     AND json_extract(o.body,'$.kind')='turn_status' AND json_extract(o.body,'$.state')='input_required'
-                     AND NOT EXISTS(SELECT 1 FROM incoming child WHERE child.peer=i.peer
-                         AND json_extract(child.body,'$.continuation.previous')=i.id))",
-                    params![p.from,link.previous,link.task,now()-TTL], |r| r.get(0))?;
+                     AND json_extract(o.body,'$.kind')='turn_status' AND json_extract(o.body,'$.state')='input_required')",
+                    params![p.from,link.previous,link.task,m.issued-TTL], |r| r.get(0))?;
                 ensure!(
                     ready,
                     "follow-up does not match an open question from this peer"
                 );
+                // Also covers continuations stored by earlier builds. Each
+                // question can acquire exactly one child in the insert below.
+                tx.execute_batch(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS incoming_one_continuation
+                     ON incoming(peer,json_extract(body,'$.continuation.previous'))
+                     WHERE json_extract(body,'$.continuation.previous') IS NOT NULL",
+                )?;
             }
             if let Some(request) = m.body.response_to() {
                 let body: String = tx
@@ -595,6 +602,92 @@ impl Store {
 #[cfg(test)]
 mod collection_tests {
     use super::*;
+
+    #[test]
+    fn delayed_continuation_uses_its_issuance_time_and_claims_its_parent_once() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let create = |name: &str| {
+            let home = tmp.path().join(name);
+            init(&home, "manual", name, tmp.path(), None)?;
+            Store::load(&home)
+        };
+        let origin = create("origin")?;
+        let other = create("other")?;
+        let dest = create("dest")?;
+        dest.pair("origin", &origin.identity.public, "return-only")?;
+        dest.pair("other", &other.identity.public, "return-only")?;
+        let ask = |source: &Store, issued, id, continuation| {
+            seal(
+                &source.identity,
+                &dest.identity.public,
+                &Message {
+                    issued,
+                    id,
+                    body: Body::Ask {
+                        goal: "record".into(),
+                        artifact: None,
+                        revision: None,
+                        request_check: false,
+                        continuation,
+                    },
+                },
+            )
+        };
+        let root = Uuid::new_v4().to_string();
+        dest.receive(&ask(&origin, now(), root.clone(), None)?, false)?;
+        let tx = dest.db.unchecked_transaction()?;
+        dest.queue_response(
+            &tx,
+            "origin",
+            &Body::TurnStatus {
+                request: root.clone(),
+                state: TurnState::InputRequired,
+                text: "which?".into(),
+            },
+        )?;
+        // Move the stored initial issuance back to represent a week offline.
+        let arrival = now();
+        tx.execute(
+            "UPDATE incoming SET issued=? WHERE id=?",
+            params![arrival - TTL - 120, root],
+        )?;
+        tx.commit()?;
+        let follow = |source: &Store, issued| {
+            ask(
+                source,
+                issued,
+                Uuid::new_v4().to_string(),
+                Some(Continuation {
+                    task: root.clone(),
+                    previous: root.clone(),
+                }),
+            )
+        };
+        assert!(
+            dest.receive(&follow(&other, arrival - 180)?, false)
+                .is_err()
+        );
+        assert!(
+            dest.receive(&follow(&origin, arrival - 60)?, false)
+                .is_err()
+        );
+        let early = follow(&origin, arrival - 180)?;
+        dest.receive(&early, false)?;
+        // A database written by the first multi-turn build has the child
+        // stored but no expression index. The first new insert backfills it.
+        dest.db
+            .execute_batch("DROP INDEX incoming_one_continuation")?;
+        assert!(
+            dest.receive(&follow(&origin, arrival - 170)?, false)
+                .is_err()
+        );
+        dest.receive(&early, false)?;
+        let count: u32 = dest
+            .db
+            .query_row("SELECT count(*) FROM incoming", [], |r| r.get(0))?;
+        assert_eq!(count, 2);
+        Ok(())
+    }
 
     #[test]
     fn a_contended_writer_times_out_and_can_wait_again_on_the_same_connection() -> Result<()> {
