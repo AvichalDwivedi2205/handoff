@@ -1,0 +1,10 @@
+# Local Cloudflare Think action comparison
+
+Freeze four development assignments for the released `@cloudflare/think@0.24.0`. Use the actual Think action implementation, an explicit business idempotency key, and a separate application-owned SQLite selection table with one row per task. Run the Worker locally using Cloudflare's workerd runtime. The model emits deterministic tool calls so the measured outcome depends on the action and the sink. Git main is under active development and may contain changes after the npm release.
+
+1. Park and approve a fresh choice. Park another action with identical input and the same business key, and approve the new approval ID. Require the original receipt and exactly one action-body entry and one selection row.
+2. Park a choice for Q1. Advance the application's question to Q2. Approve the Q1 action, then park and approve the opposite choice for Q2. Use only the keyed action and idempotent application sink. Record the result, body executions and selection after each step.
+3. Repeat the same sequence with an application-owned current-question comparison inside the sink's transaction. Require zero effects after the stale approval, followed by exactly one current selection and a correct returned receipt. Use distinct business keys for logically distinct decisions and preserve the key across exact replays.
+4. Reject a durable approval with a scripted caller. Require no selection and no entry to the action body.
+
+Register the four tasks before starting workerd. Verify the public action descriptor, list the stored approval by its tool input and execution ID, inspect the approval result, and read application state using a separate inspection call. Keep all failed setup or scenario attempts. Independently successful phases may be reported if later phases fail. This machine-local harness uses a deterministic model and scripted approvals. It tests neither hosted Cloudflare service behavior nor end-to-end cross-device user performance. No latency ranking or general exactly-once claim follows from this experiment.
