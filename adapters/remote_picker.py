@@ -20,20 +20,14 @@ Choice = Annotated[str, Field(strict=True, min_length=1, max_length=128)]
 Choices = Annotated[list[Choice], Field(min_length=2, max_length=16)]
 
 
-@server.tool()
-async def a2a_pick(
-    task_id: str, context_id: str, choices: Choices, ctx: Context
-) -> dict[str, str] | types.InputRequiredResult:
-    """Ask this MCP host to present a remote agent's pending question with caller-defined choices. Supply known task and context IDs and 2–16 distinct, non-sensitive choices from the calling application. Returns the host's action. Only accept returns a choice. The caller controls any subsequent submission using its original task and context."""
-    if not task_id.strip() or not context_id.strip():
-        raise ToolError("Both task and context IDs are required")
+def validate_choices(choices):
     if len(set(choices)) != len(choices) or any(
         not item.strip() or not item.isprintable() for item in choices
     ):
         raise ToolError("Choices must be distinct, nonempty, printable strings")
 
-    client = await ctx.request_context.lifespan_context()
-    task = await client.get_task(GetTaskRequest(id=task_id))
+
+def pending_question(task, task_id, context_id):
     if task.id != task_id or task.context_id != context_id:
         raise ToolError("Task or context mismatch")
     if task.status.state != TaskState.TASK_STATE_INPUT_REQUIRED:
@@ -49,51 +43,73 @@ async def a2a_pick(
         or not message.parts[0].text.strip()
     ):
         raise ToolError("Expected a single text question bound to this task")
-    question = message.parts[0].text
-    fields = {
-        "task_id": task_id,
-        "context_id": context_id,
-        "question_id": message.message_id,
-    }
+    return message
+
+
+def supports_form(ctx):
     capabilities = ctx.client_capabilities
     elicitation = capabilities.elicitation if capabilities else None
-    if (
+    return not (
         not ctx.protocol_version
         or ctx.protocol_version < "2026-07-28"
         or elicitation is None
         or (elicitation.form is None and elicitation.url is not None)
-    ):
-        return {**fields, "action": "unsupported"}
+    )
 
-    # MCP 2.3 seals requestState and binds it to the process, arguments and TTL.
-    # Bind the changing destination question as well, checking it again on resume.
-    binding = hashlib.sha256(message.SerializeToString(deterministic=True)).hexdigest()
-    if ctx.input_responses is None and ctx.request_state is None:
-        form = types.ElicitRequestFormParams(
-            message=question,
-            requested_schema={
-                "type": "object",
-                "properties": {"choice": {"type": "string", "enum": choices}},
-                "required": ["choice"],
-            },
-        )
-        return types.InputRequiredResult(
-            input_requests={"choice": types.ElicitRequest(params=form)},
-            request_state=binding,
-        )
-    if ctx.request_state != binding:
-        raise ToolError("The question or choices have changed. Open a new form.")
+
+def choice_form(question, choices, state):
+    form = types.ElicitRequestFormParams(
+        message=question,
+        requested_schema={
+            "type": "object",
+            "properties": {"choice": {"type": "string", "enum": choices}},
+            "required": ["choice"],
+        },
+    )
+    return types.InputRequiredResult(
+        input_requests={"choice": types.ElicitRequest(params=form)},
+        request_state=state,
+    )
+
+
+def read_decision(ctx, choices):
     responses = ctx.input_responses or {}
     response = responses.get("choice")
     if set(responses) != {"choice"} or not isinstance(response, types.ElicitResult):
         raise ToolError("Expected one host form response")
-    result = {**fields, "action": response.action}
+    result = {"action": response.action}
     if response.action == "accept":
         content = response.content or {}
         if set(content) != {"choice"} or content["choice"] not in choices:
             raise ToolError("Expected one of the offered choices")
         result["choice"] = content["choice"]
     return result
+
+
+@server.tool()
+async def a2a_pick(
+    task_id: str, context_id: str, choices: Choices, ctx: Context
+) -> dict[str, str] | types.InputRequiredResult:
+    """Ask this MCP host to present a remote agent's pending question with caller-defined choices. Supply known task and context IDs and 2–16 distinct, non-sensitive choices from the calling application. Returns the host's action. Only accept returns a choice. The caller controls any subsequent submission using its original task and context."""
+    if not task_id.strip() or not context_id.strip():
+        raise ToolError("Both task and context IDs are required")
+    validate_choices(choices)
+    client = await ctx.request_context.lifespan_context()
+    task = await client.get_task(GetTaskRequest(id=task_id))
+    message = pending_question(task, task_id, context_id)
+    fields = {
+        "task_id": task_id,
+        "context_id": context_id,
+        "question_id": message.message_id,
+    }
+    if not supports_form(ctx):
+        return {**fields, "action": "unsupported"}
+    binding = hashlib.sha256(message.SerializeToString(deterministic=True)).hexdigest()
+    if ctx.input_responses is None and ctx.request_state is None:
+        return choice_form(message.parts[0].text, choices, binding)
+    if ctx.request_state != binding:
+        raise ToolError("The question or choices have changed. Open a new form.")
+    return {**fields, **read_decision(ctx, choices)}
 
 
 if __name__ == "__main__":

@@ -162,6 +162,18 @@ async def wait_for_task(client, task, seconds):
     return task
 
 
+async def bound_task(client, task_id, context_id):
+    call = ClientCallContext(service_parameters={"A2A-Extensions": QUESTION_BINDING})
+    snapshot = await client.get_task(GetTaskRequest(id=task_id), context=call)
+    if snapshot.id != task_id or (
+        context_id is not None and snapshot.context_id != context_id
+    ):
+        raise ToolError(
+            "Preflight returned a different task or context. The decision was not sent."
+        )
+    return snapshot, call
+
+
 @server.tool()
 async def a2a_ask(
     text: str,
@@ -191,18 +203,8 @@ async def a2a_ask(
                 "A guarded answer needs the existing task ID and question message ID"
             )
         client = await discover(require_binding=True)
-        call = ClientCallContext(
-            service_parameters={"A2A-Extensions": QUESTION_BINDING}
-        )
-        # Confirm this route activates the extension before sending any decision.
-        # The server checks the question atomically, including on ambiguous retries.
-        snapshot = await client.get_task(GetTaskRequest(id=task_id), context=call)
-        if snapshot.id != task_id or (
-            context_id is not None and snapshot.context_id != context_id
-        ):
-            raise ToolError(
-                "Preflight returned a different task or context. The decision was not sent."
-            )
+        # Check activation before dispatch; the server checks the condition atomically.
+        _, call = await bound_task(client, task_id, context_id)
         msg.metadata.update(
             {QUESTION_BINDING: {"expectedQuestionMessageId": expected_question_id}}
         )
