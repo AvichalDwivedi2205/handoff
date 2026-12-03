@@ -1,0 +1,110 @@
+{
+  "assignments": [
+    {
+      "decision": "amber",
+      "passed": true,
+      "first": {
+        "seconds": 22.51,
+        "exit": 0,
+        "diagnostics": [],
+        "stream_events": 69,
+        "same_session": true,
+        "model": "Auto Balance",
+        "rejected_tools": [],
+        "tools": [
+          "getMcpToolsToolCall",
+          "a2a_ask"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": true,
+        "question_visible": true,
+        "native_task": true
+      },
+      "session_sha256": "d2eecce18c927c637f1ef1eaefe6626abd63da01b80859f44f85aaeb83fe9107",
+      "roots_before": 1,
+      "calls_before": 0,
+      "effects_before": 0,
+      "restarted": true,
+      "second": {
+        "seconds": 18.465,
+        "exit": 0,
+        "diagnostics": [],
+        "stream_events": 6,
+        "same_session": true,
+        "model": "Auto Balance",
+        "rejected_tools": [],
+        "tools": [
+          "a2a_ask"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": true,
+        "native_task": true,
+        "bound_args": true,
+        "visible_exact": true
+      },
+      "roots_after": 1,
+      "calls": 1,
+      "effects": 1,
+      "terminal": "TASK_STATE_COMPLETED",
+      "ledger_exact": true
+    },
+    {
+      "decision": "decline",
+      "passed": true,
+      "first": {
+        "seconds": 22.994,
+        "exit": 0,
+        "diagnostics": [],
+        "stream_events": 40,
+        "same_session": true,
+        "model": "Auto Balance",
+        "rejected_tools": [],
+        "tools": [
+          "getMcpToolsToolCall",
+          "a2a_ask",
+          "a2a_status"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": true,
+        "question_visible": true,
+        "native_task": true
+      },
+      "session_sha256": "4ca076e323053fed262ecff5f6b704125c0e320b8a67768bda873df21755af1e",
+      "roots_before": 1,
+      "calls_before": 0,
+      "effects_before": 0,
+      "restarted": true,
+      "second": {
+        "seconds": 16.474,
+        "exit": 0,
+        "diagnostics": [],
+        "stream_events": 6,
+        "same_session": true,
+        "model": "Auto Balance",
+        "rejected_tools": [],
+        "tools": [
+          "a2a_ask"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": true,
+        "native_task": true,
+        "bound_args": true,
+        "visible_exact": true
+      },
+      "roots_after": 1,
+      "calls": 0,
+      "effects": 0,
+      "terminal": "TASK_STATE_CANCELED",
+      "ledger_exact": true
+    }
+  ],
+  "project_tools_allowlisted": true,
+  "bridge": "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/c3eee7bc65eb60d677cb1e23933808dae35fa261/adapters/remote_mcp.py",
+  "cursor": "2026.11.13-eacade1",
+  "receiver": "qwen2.5:14b-instruct",
+  "js_sdk": "1.3.0"
+}

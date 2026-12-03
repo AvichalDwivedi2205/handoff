@@ -93,6 +93,44 @@ For a caller that needs the answer in the current conversation, add `"wait_secon
 
 For an MCP host supporting form elicitation, register the optional picker alongside the bridge. It shows one text question with choices supplied by the calling application, then returns the selected choice and the exact question ID. Dismissing a form leaves the task available. The application can submit an accepted choice separately. [Setup, example and supported hosts](remote-picker.md) · [Device test](../bench/a2a/clarification.md#put-the-question-in-a-host-form)
 
+### Require a host-confirmed decision
+
+For a role that needs fresh owner input on every paused task, register this connector as its decision writer. It exposes `a2a_start` for new text tasks, `a2a_status` for reads and `a2a_confirm_choice(task_id, context_id)` for answering. The operator configures two to sixteen distinct, non-sensitive options. The destination must advertise [question binding](../extensions/question-binding-v1.md).
+
+~~~json
+{
+  "mcpServers": {
+    "confirmed_choices": {
+      "command": "uv",
+      "args": ["run", "--script", "/absolute/path/to/handoff/adapters/confirmed_choices.py"],
+      "env": {
+        "HANDOFF_AGENT_URL": "http://127.0.0.1:8731",
+        "HANDOFF_CHOICES_JSON": "[\"amber\",\"teal\"]"
+      }
+    }
+  }
+}
+~~~
+
+Supply `HANDOFF_A2A_TOKEN` through the host's secret configuration when required. The script imports the sibling `remote_mcp.py` and `remote_picker.py` from the same checkout. The model supplies the task and context. A trusted host with MCP form support displays the exact remote question and supplies the choice through its form callback. Acceptance sends one question-bound answer. Declining, canceling, an unsupported host or a stale form leaves the decision unsubmitted. After a question changes, open a fresh form and ask the owner again.
+
+Each form has a ten-minute lifetime and one stable outgoing message ID. A repeated, identical host response can retry an ambiguous send with that ID while the question remains open. If the task has already advanced, `action: check_task` reports its observed state. After a connector restart, read the original task and open a fresh form if it still needs input. This boundary applies to writes through this connector and its trusted host handler. Other processes, model-accessible HTTP credentials, a general-purpose decision writer and tools that can operate the host directly confer their own access. The host chooses how it identifies a person or handles scripted responses. [Connector](confirmed_choices.py) · [Stdio, retry and state-change checks](../tests/confirmed_choices.py)
+
+### Cursor CLI project permissions
+
+For headless Cursor CLI, save the server configuration above in the project's `.cursor/mcp.json`. If you want this project to submit requests and read their status without an interactive tool prompt, merge these two entries into its `.cursor/cli.json` permissions. Preserve your existing permissions and denials. Cursor CLI build `2026.11.13-eacade1` required both arrays.
+
+```json
+{
+  "permissions": {
+    "allow": ["Mcp(handoff:a2a_ask)", "Mcp(handoff:a2a_status)"],
+    "deny": []
+  }
+}
+```
+
+The measured setup used a trusted temporary project, the native sandbox enabled and project MCP activation approved. Both the approved selection and a refused selection survived a remote restart. [Native Cursor results and setup failures](../bench/a2a/clarification.md#cursor-cli-across-a-service-restart)
+
 ## Receive work from another computer
 
 On the receiver, use a paired profile and choose the peer whose ordinary text requests this worker may handle. The following command starts an MCP server on stdin and stdout. A local MCP host can launch it directly.

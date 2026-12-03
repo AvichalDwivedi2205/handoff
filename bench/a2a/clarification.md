@@ -22,6 +22,25 @@ The independent Linux service used the official JavaScript SDK 1.3.0 handler and
 
 Separately, among eight Claude first turns from the two working SDK runs, seven contained the entire question inside a longer answer and one was verbatim. A prospective A/B tested whether changing only the MCP tool descriptions would solve the presentation issue. Both descriptions passed **4/4** full native assignments in that comparison, and the direct control passed **4/4**. The changed descriptions needed one additional success to be adopted. Handoff kept the original descriptions. These small groups varied between runs even with unchanged prompts. [A/B plan](clarification-presentation-plan.md) · [Exact experimental bridge](https://github.com/AvichalDwivedi2205/handoff/blob/117055a/adapters/remote_mcp.py)
 
+## Cursor CLI across a service restart
+
+On Cursor CLI build `2026.11.13-eacade1` (Auto Balance), the independent JS service restarted between the remote question and the scripted owner's answer. Each assignment started with a fresh native conversation. The first reply had to contain the exact question, and the second had to equal the ticket or `CANCELED`. These prompts explicitly asked Cursor to use the Handoff tools.
+
+| Temporary project configuration | Completed | What happened |
+| --- | ---: | --- |
+| Default headless tool permissions | 0/2 | One first turn timed out at 120 seconds. Another tool call was denied locally. Neither produced a Linux application record. |
+| Two allowed tools, omitted `deny` array | 0/2 | Cursor rejected the configuration before either request. |
+| Two allowed tools and an explicit empty `deny` array | 2/2 | The original session returned the exact ticket after approval and showed cancellation after refusal. |
+
+For the successful selection, Linux recorded one Qwen invocation and one write. For the successful refusal it recorded zero of each. First-turn times were 22.5 and 23.0 seconds. Decision-turn times were 18.5 and 16.5 seconds, respectively. This tests two configured conversations on one machine pair. [Project setup](../../adapters/README.md#cursor-cli-project-permissions) · [Frozen assignments](cursor-continuation-plan.md) · [Default](cursor-continuation-results.json) · [Invalid configuration](cursor-continuation-allowlist-results.json) · [Configured](cursor-continuation-configured-results.json)
+
+With the Linux SDK fixture staged as below and a signed-in Cursor CLI on macOS, run the controller once for each current configuration. Use distinct output paths.
+
+```sh
+uv run --script bench/a2a/cursor_continuation.py "$host" --sdk-dir "$sdk_dir" --output /tmp/cursor-default.json
+uv run --script bench/a2a/cursor_continuation.py "$host" --sdk-dir "$sdk_dir" --project-tools --output /tmp/cursor-configured.json
+```
+
 ## Reproduce
 
 Use two trusted devices connected by SSH, Node with the locked native SQLite dependencies and an available Ollama service on the Linux loopback interface serving `qwen2.5:14b-instruct`. On the Mac install uv, the two authenticated native CLIs, and the specified Rust build. The standalone bridge and benchmark scripts pin their Python dependencies. Use fresh output paths.

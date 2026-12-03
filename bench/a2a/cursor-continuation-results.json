@@ -1,0 +1,58 @@
+{
+  "assignments": [
+    {
+      "decision": "amber",
+      "passed": false,
+      "first": {
+        "seconds": 120.019
+      },
+      "failure": "TimeoutExpired"
+    },
+    {
+      "decision": "decline",
+      "passed": false,
+      "first": {
+        "seconds": 53.987,
+        "exit": 0,
+        "diagnostics": [],
+        "same_session": true,
+        "model": "Auto Balance",
+        "tools": [
+          "getMcpToolsToolCall",
+          "a2a_ask"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": true,
+        "question_visible": false
+      },
+      "session_sha256": "28e0f1f875e5ef3a0ea9c7450d8fb38bd83420e382c231991469029bae1a0ae1",
+      "roots_before": 0,
+      "calls_before": 0,
+      "effects_before": 0,
+      "failure": "initial request absent or duplicated"
+    }
+  ],
+  "bridge": "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/c3eee7bc65eb60d677cb1e23933808dae35fa261/adapters/remote_mcp.py",
+  "cursor": "2026.11.13-eacade1",
+  "receiver": "qwen2.5:14b-instruct",
+  "js_sdk": "1.3.0",
+  "project_tools_allowlisted": false,
+  "diagnostic_after_baseline": {
+    "isolated_linux_ledger_after_selection_timeout": {
+      "records": 0,
+      "model_calls": 0,
+      "selections": 0
+    },
+    "observed_at_utc": "2026-12-03T19:37:01.386790+00:00",
+    "selection_partial_native_stream": null,
+    "selection_native_stream_reason": "Baseline process discarded partial stdout on timeout.",
+    "decline_native_result": {
+      "rejected": true,
+      "tool": "a2a_ask",
+      "reason": "User rejected MCP: handoff-a2a_ask",
+      "isReadonly": false
+    },
+    "decline_interactive_person_present": false
+  }
+}
