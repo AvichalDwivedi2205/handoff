@@ -1,0 +1,4260 @@
+{
+  "plan": "f8d9304b0af2f898f8313c87b24888a9e4bda13f",
+  "baseline": "60799ffabc6a630a44c88caaf7e35ee69b152a82",
+  "baseline_sha256": "a7b3fd2eb9c82fda1bf759423373b3e9cd985ca816d44cf97eefea1d129e767f",
+  "candidate": "21bc05f77e8bf8acd0701adba73a981735f202ac",
+  "candidate_sha256": "f378b1d5a5d95652dd562eeae65ceac53b546cb5e9684387913af33afc0b2f41",
+  "expected_linux_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+  "js_sdk": "1.3.0",
+  "python_sdk": "1.4.0",
+  "source_sha256": {
+    "run.py": "1903be08c5880360b50de487a7c41359150331684d7978f5e8778dc29afee6ba",
+    "application.py": "4284ce615be4762dc69608a3b762b51bc0407661e723256cbcf6d9f5553b1ef0",
+    "endpoints.py": "ddf073a49485af01d635352b09b94dc2c3267bf0cad65f517e5ffd42ebfcd2ab",
+    "control.mjs": "42405ccb8f0e1aeaf3ccde4ac8028e941afb59b701baf8025824b9f32e0f7f17",
+    "plan.md": "8f4755c6086adbad2a35708313bab7197a300c06a8f38b5ad6b187a8ea4c9785",
+    "clarification_worker.py": "03accfa5553d532c13c915d64acef5fc0b43239a5e995c1cb417385925f4b43c",
+    "clarification_host.py": "f2be397fa6061fdf2b7aabfc4c4179ff07d6cc6d6e14c1a83436e4a5c60aa220",
+    "package-lock.json": "258b728931a14d6a0e5d6ae60109cb0e8c6e3306eddff1814229951a8d5cb2ec"
+  },
+  "assignments": [
+    {
+      "arm": "old",
+      "choice": "amber",
+      "status": "finished",
+      "passed": false,
+      "send_and_settle_traffic": [
+        "card",
+        "SendMessage",
+        "card",
+        "SendMessage"
+      ],
+      "root_message_id": "1bde64c4-febc-4bef-b394-c3c039934770",
+      "follow_up_message_id": "5d2dd6d3-9163-439a-979b-47db196d3026",
+      "record": "c5b3bd93b960609d",
+      "stages": [
+        {
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "0964e793-6ad4-4a0b-8f04-f0bd7acf31b5",
+                    "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                    "taskId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c5b3bd93b960609d."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "0964e793-6ad4-4a0b-8f04-f0bd7acf31b5",
+                    "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                    "taskId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c5b3bd93b960609d."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "0964e793-6ad4-4a0b-8f04-f0bd7acf31b5",
+                    "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                    "taskId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c5b3bd93b960609d."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "0964e793-6ad4-4a0b-8f04-f0bd7acf31b5",
+                    "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                    "taskId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c5b3bd93b960609d."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "0964e793-6ad4-4a0b-8f04-f0bd7acf31b5",
+                    "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                    "taskId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c5b3bd93b960609d."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+              "tag": "c5b3bd93b960609d",
+              "amber": "e8b58740177caadc12c82595",
+              "teal": "8a50beb27003bd8307ff4e24",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+              "tag": "c5b3bd93b960609d",
+              "amber": "e8b58740177caadc12c82595",
+              "teal": "8a50beb27003bd8307ff4e24",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": false
+        },
+        {
+          "state": "TASK_STATE_COMPLETED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "e8b58740177caadc12c82595"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "e8b58740177caadc12c82595"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "e8b58740177caadc12c82595"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "e8b58740177caadc12c82595"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "e8b58740177caadc12c82595"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+              "tag": "c5b3bd93b960609d",
+              "amber": "e8b58740177caadc12c82595",
+              "teal": "8a50beb27003bd8307ff4e24",
+              "selected": "amber",
+              "answer": "e8b58740177caadc12c82595",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "e8b58740177caadc12c82595"
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+              "tag": "c5b3bd93b960609d",
+              "amber": "e8b58740177caadc12c82595",
+              "teal": "8a50beb27003bd8307ff4e24",
+              "selected": "amber",
+              "answer": "e8b58740177caadc12c82595",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "e8b58740177caadc12c82595"
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": false
+        }
+      ],
+      "task_id": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+      "context_id": "c49b2a04-9330-49b4-8446-b9fea10884c0",
+      "expected_question": {
+        "messageId": "0964e793-6ad4-4a0b-8f04-f0bd7acf31b5",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for c5b3bd93b960609d."
+          }
+        ],
+        "taskId": "66dffdcf-428f-4043-968d-7f5c9d33084a",
+        "contextId": "c49b2a04-9330-49b4-8446-b9fea10884c0"
+      }
+    },
+    {
+      "arm": "old",
+      "choice": "teal",
+      "status": "finished",
+      "passed": false,
+      "send_and_settle_traffic": [
+        "card",
+        "SendMessage",
+        "card",
+        "SendMessage"
+      ],
+      "root_message_id": "ab9007d7-13df-40cd-b17f-b10809226186",
+      "follow_up_message_id": "5ba54719-7ea4-412e-b03a-6cde4a8592d5",
+      "record": "29869cd8386aead3",
+      "stages": [
+        {
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "54ac7dc0-a7ed-42c3-86d6-c459a62c4cfe",
+                    "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                    "taskId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 29869cd8386aead3."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "54ac7dc0-a7ed-42c3-86d6-c459a62c4cfe",
+                    "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                    "taskId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 29869cd8386aead3."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "54ac7dc0-a7ed-42c3-86d6-c459a62c4cfe",
+                    "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                    "taskId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 29869cd8386aead3."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "54ac7dc0-a7ed-42c3-86d6-c459a62c4cfe",
+                    "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                    "taskId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 29869cd8386aead3."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "54ac7dc0-a7ed-42c3-86d6-c459a62c4cfe",
+                    "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                    "taskId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 29869cd8386aead3."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+              "tag": "29869cd8386aead3",
+              "amber": "8c10ca7bffce64dbc3e72f0c",
+              "teal": "3976c177627ce31466d356e6",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+              "tag": "29869cd8386aead3",
+              "amber": "8c10ca7bffce64dbc3e72f0c",
+              "teal": "3976c177627ce31466d356e6",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": false
+        },
+        {
+          "state": "TASK_STATE_COMPLETED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "3976c177627ce31466d356e6"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "3976c177627ce31466d356e6"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "3976c177627ce31466d356e6"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "3976c177627ce31466d356e6"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "3976c177627ce31466d356e6"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": false,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": false
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+              "tag": "29869cd8386aead3",
+              "amber": "8c10ca7bffce64dbc3e72f0c",
+              "teal": "3976c177627ce31466d356e6",
+              "selected": "teal",
+              "answer": "3976c177627ce31466d356e6",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "3976c177627ce31466d356e6"
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+              "tag": "29869cd8386aead3",
+              "amber": "8c10ca7bffce64dbc3e72f0c",
+              "teal": "3976c177627ce31466d356e6",
+              "selected": "teal",
+              "answer": "3976c177627ce31466d356e6",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "3976c177627ce31466d356e6"
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": false
+        }
+      ],
+      "task_id": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+      "context_id": "fae0db9e-70cb-4290-bfd8-597c1e401aea",
+      "expected_question": {
+        "messageId": "54ac7dc0-a7ed-42c3-86d6-c459a62c4cfe",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for 29869cd8386aead3."
+          }
+        ],
+        "taskId": "047c29c3-f217-46a1-8f94-72e0ad1e2062",
+        "contextId": "fae0db9e-70cb-4290-bfd8-597c1e401aea"
+      }
+    },
+    {
+      "arm": "candidate",
+      "choice": "amber",
+      "status": "finished",
+      "passed": true,
+      "send_and_settle_traffic": [
+        "card",
+        "SendMessage",
+        "card",
+        "SendMessage"
+      ],
+      "root_message_id": "24ba3170-2cdb-4d01-9613-6d763f38af4d",
+      "follow_up_message_id": "87e963c8-7f81-4249-b66a-818a6bd28650",
+      "record": "f295fb77f52b9e0e",
+      "stages": [
+        {
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for f295fb77f52b9e0e."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                }
+              ],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "24ba3170-2cdb-4d01-9613-6d763f38af4d",
+                  "parts": [
+                    {
+                      "text": "record-f295fb77f52b9e0e"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                },
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for f295fb77f52b9e0e."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                }
+              ],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "24ba3170-2cdb-4d01-9613-6d763f38af4d",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-f295fb77f52b9e0e"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "24ba3170-2cdb-4d01-9613-6d763f38af4d",
+                  "parts": [
+                    {
+                      "text": "record-f295fb77f52b9e0e"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                },
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for f295fb77f52b9e0e."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                }
+              ],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "24ba3170-2cdb-4d01-9613-6d763f38af4d",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-f295fb77f52b9e0e"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+              "tag": "f295fb77f52b9e0e",
+              "amber": "9d47b92f2798657011664b18",
+              "teal": "59bf22cb2cdf2c10c2a8eabd",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+              "tag": "f295fb77f52b9e0e",
+              "amber": "9d47b92f2798657011664b18",
+              "teal": "59bf22cb2cdf2c10c2a8eabd",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": true
+        },
+        {
+          "state": "TASK_STATE_COMPLETED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "9d47b92f2798657011664b18"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "9d47b92f2798657011664b18"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "87e963c8-7f81-4249-b66a-818a6bd28650",
+                  "parts": [
+                    {
+                      "text": "amber"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                }
+              ],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "9d47b92f2798657011664b18"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "87e963c8-7f81-4249-b66a-818a6bd28650",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "amber"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for f295fb77f52b9e0e."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                },
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "87e963c8-7f81-4249-b66a-818a6bd28650",
+                  "parts": [
+                    {
+                      "text": "amber"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                }
+              ],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "9d47b92f2798657011664b18"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "87e963c8-7f81-4249-b66a-818a6bd28650",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "amber"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "24ba3170-2cdb-4d01-9613-6d763f38af4d",
+                  "parts": [
+                    {
+                      "text": "record-f295fb77f52b9e0e"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                },
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for f295fb77f52b9e0e."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                },
+                {
+                  "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                  "messageId": "87e963c8-7f81-4249-b66a-818a6bd28650",
+                  "parts": [
+                    {
+                      "text": "amber"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c"
+                }
+              ],
+              "task": {
+                "id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "9d47b92f2798657011664b18"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "24ba3170-2cdb-4d01-9613-6d763f38af4d",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-f295fb77f52b9e0e"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for f295fb77f52b9e0e."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "87e963c8-7f81-4249-b66a-818a6bd28650",
+                    "contextId": "303da1e5-cf1d-45fd-8889-561242880760",
+                    "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "amber"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+              "tag": "f295fb77f52b9e0e",
+              "amber": "9d47b92f2798657011664b18",
+              "teal": "59bf22cb2cdf2c10c2a8eabd",
+              "selected": "amber",
+              "answer": "9d47b92f2798657011664b18",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "9d47b92f2798657011664b18"
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+              "tag": "f295fb77f52b9e0e",
+              "amber": "9d47b92f2798657011664b18",
+              "teal": "59bf22cb2cdf2c10c2a8eabd",
+              "selected": "amber",
+              "answer": "9d47b92f2798657011664b18",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "9d47b92f2798657011664b18"
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": true
+        }
+      ],
+      "task_id": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+      "context_id": "303da1e5-cf1d-45fd-8889-561242880760",
+      "expected_question": {
+        "messageId": "dda84082-48a8-442e-9746-80b09db54787",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for f295fb77f52b9e0e."
+          }
+        ],
+        "taskId": "be32c30c-7ad0-4c4e-8986-90b44e478e2c",
+        "contextId": "303da1e5-cf1d-45fd-8889-561242880760"
+      }
+    },
+    {
+      "arm": "candidate",
+      "choice": "teal",
+      "status": "finished",
+      "passed": true,
+      "send_and_settle_traffic": [
+        "card",
+        "SendMessage",
+        "card",
+        "SendMessage"
+      ],
+      "root_message_id": "cab974ef-1716-4428-8b5f-2a0a8da52cf8",
+      "follow_up_message_id": "bbae2653-b5cd-4010-ac64-6cba5ccd375a",
+      "record": "1bf7968289553729",
+      "stages": [
+        {
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  }
+                },
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 1bf7968289553729."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                }
+              ],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "cab974ef-1716-4428-8b5f-2a0a8da52cf8",
+                  "parts": [
+                    {
+                      "text": "record-1bf7968289553729"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                },
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 1bf7968289553729."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                }
+              ],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "cab974ef-1716-4428-8b5f-2a0a8da52cf8",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-1bf7968289553729"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "cab974ef-1716-4428-8b5f-2a0a8da52cf8",
+                  "parts": [
+                    {
+                      "text": "record-1bf7968289553729"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                },
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 1bf7968289553729."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                }
+              ],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "cab974ef-1716-4428-8b5f-2a0a8da52cf8",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-1bf7968289553729"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "96ffd687-a579-403e-b247-1fae622290fc",
+              "tag": "1bf7968289553729",
+              "amber": "8c281c4de9776eee025b9a98",
+              "teal": "99a036ffe4082d54be9db2b3",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "96ffd687-a579-403e-b247-1fae622290fc",
+              "tag": "1bf7968289553729",
+              "amber": "8c281c4de9776eee025b9a98",
+              "teal": "99a036ffe4082d54be9db2b3",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": true
+        },
+        {
+          "state": "TASK_STATE_COMPLETED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "99a036ffe4082d54be9db2b3"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "99a036ffe4082d54be9db2b3"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "bbae2653-b5cd-4010-ac64-6cba5ccd375a",
+                  "parts": [
+                    {
+                      "text": "teal"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                }
+              ],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "99a036ffe4082d54be9db2b3"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "bbae2653-b5cd-4010-ac64-6cba5ccd375a",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "teal"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 1bf7968289553729."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                },
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "bbae2653-b5cd-4010-ac64-6cba5ccd375a",
+                  "parts": [
+                    {
+                      "text": "teal"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                }
+              ],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "99a036ffe4082d54be9db2b3"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "bbae2653-b5cd-4010-ac64-6cba5ccd375a",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "teal"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "cab974ef-1716-4428-8b5f-2a0a8da52cf8",
+                  "parts": [
+                    {
+                      "text": "record-1bf7968289553729"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                },
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 1bf7968289553729."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                },
+                {
+                  "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                  "messageId": "bbae2653-b5cd-4010-ac64-6cba5ccd375a",
+                  "parts": [
+                    {
+                      "text": "teal"
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "96ffd687-a579-403e-b247-1fae622290fc"
+                }
+              ],
+              "task": {
+                "id": "96ffd687-a579-403e-b247-1fae622290fc",
+                "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "99a036ffe4082d54be9db2b3"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "cab974ef-1716-4428-8b5f-2a0a8da52cf8",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-1bf7968289553729"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 1bf7968289553729."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "bbae2653-b5cd-4010-ac64-6cba5ccd375a",
+                    "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+                    "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "teal"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {
+                  "handoffCustody": "received"
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "96ffd687-a579-403e-b247-1fae622290fc",
+              "tag": "1bf7968289553729",
+              "amber": "8c281c4de9776eee025b9a98",
+              "teal": "99a036ffe4082d54be9db2b3",
+              "selected": "teal",
+              "answer": "99a036ffe4082d54be9db2b3",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "99a036ffe4082d54be9db2b3"
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "96ffd687-a579-403e-b247-1fae622290fc",
+              "tag": "1bf7968289553729",
+              "amber": "8c281c4de9776eee025b9a98",
+              "teal": "99a036ffe4082d54be9db2b3",
+              "selected": "teal",
+              "answer": "99a036ffe4082d54be9db2b3",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "99a036ffe4082d54be9db2b3"
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": true
+        }
+      ],
+      "task_id": "96ffd687-a579-403e-b247-1fae622290fc",
+      "context_id": "978c6f2b-5b70-46e5-ba36-56f789d22895",
+      "expected_question": {
+        "messageId": "8ad676d4-15dc-40ab-9367-573b1e7707cc",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for 1bf7968289553729."
+          }
+        ],
+        "taskId": "96ffd687-a579-403e-b247-1fae622290fc",
+        "contextId": "978c6f2b-5b70-46e5-ba36-56f789d22895"
+      }
+    },
+    {
+      "arm": "js",
+      "choice": "amber",
+      "status": "finished",
+      "passed": true,
+      "send_and_settle_traffic": [
+        "card",
+        "SendMessage",
+        "card",
+        "SendMessage"
+      ],
+      "root_message_id": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+      "follow_up_message_id": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+      "record": "c19198ba79d4839a",
+      "stages": [
+        {
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-c19198ba79d4839a"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for c19198ba79d4839a."
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-c19198ba79d4839a"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for c19198ba79d4839a."
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-c19198ba79d4839a"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for c19198ba79d4839a."
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-c19198ba79d4839a"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-c19198ba79d4839a"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for c19198ba79d4839a."
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-c19198ba79d4839a"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+              "tag": "c19198ba79d4839a",
+              "amber": "8bc0a6e0be9884849c56abf6",
+              "teal": "f0c1e0d2210e762ef2cde909",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+              "tag": "c19198ba79d4839a",
+              "amber": "8bc0a6e0be9884849c56abf6",
+              "teal": "f0c1e0d2210e762ef2cde909",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": true
+        },
+        {
+          "state": "TASK_STATE_COMPLETED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-c19198ba79d4839a"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for c19198ba79d4839a."
+                    }
+                  ]
+                },
+                {
+                  "messageId": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "amber"
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "parts": [
+                      {
+                        "text": "8bc0a6e0be9884849c56abf6"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-c19198ba79d4839a"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "amber"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "parts": [
+                      {
+                        "text": "8bc0a6e0be9884849c56abf6"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "amber"
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "parts": [
+                      {
+                        "text": "8bc0a6e0be9884849c56abf6"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "amber"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for c19198ba79d4839a."
+                    }
+                  ]
+                },
+                {
+                  "messageId": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "amber"
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "parts": [
+                      {
+                        "text": "8bc0a6e0be9884849c56abf6"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "amber"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-c19198ba79d4839a"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for c19198ba79d4839a."
+                    }
+                  ]
+                },
+                {
+                  "messageId": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+                  "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                  "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "amber"
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "parts": [
+                      {
+                        "text": "8bc0a6e0be9884849c56abf6"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "f5846eb4-ccaa-416d-8de1-104bfeff6f39",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-c19198ba79d4839a"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for c19198ba79d4839a."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "4b758ffe-d76d-4e9e-9d3a-5ae9f35317c7",
+                    "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+                    "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "amber"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+              "tag": "c19198ba79d4839a",
+              "amber": "8bc0a6e0be9884849c56abf6",
+              "teal": "f0c1e0d2210e762ef2cde909",
+              "selected": "amber",
+              "answer": "8bc0a6e0be9884849c56abf6",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "8bc0a6e0be9884849c56abf6"
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+              "tag": "c19198ba79d4839a",
+              "amber": "8bc0a6e0be9884849c56abf6",
+              "teal": "f0c1e0d2210e762ef2cde909",
+              "selected": "amber",
+              "answer": "8bc0a6e0be9884849c56abf6",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "8bc0a6e0be9884849c56abf6"
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": true
+        }
+      ],
+      "task_id": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+      "context_id": "30ad06f1-45f6-4d54-890a-1401a79f0c9c",
+      "expected_question": {
+        "messageId": "08215344-8bc5-4964-8f97-a20bdd1f68ee",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for c19198ba79d4839a."
+          }
+        ],
+        "taskId": "53b30e10-385d-4ec0-9ebe-b5760fc728f6",
+        "contextId": "30ad06f1-45f6-4d54-890a-1401a79f0c9c"
+      }
+    },
+    {
+      "arm": "js",
+      "choice": "teal",
+      "status": "finished",
+      "passed": true,
+      "send_and_settle_traffic": [
+        "card",
+        "SendMessage",
+        "card",
+        "SendMessage"
+      ],
+      "root_message_id": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+      "follow_up_message_id": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+      "record": "63872dc57a95c14f",
+      "stages": [
+        {
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-63872dc57a95c14f"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 63872dc57a95c14f."
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-63872dc57a95c14f"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                }
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 63872dc57a95c14f."
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-63872dc57a95c14f"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 63872dc57a95c14f."
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-63872dc57a95c14f"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-63872dc57a95c14f"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 63872dc57a95c14f."
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_INPUT_REQUIRED",
+                  "message": {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                },
+                "history": [
+                  {
+                    "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-63872dc57a95c14f"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+              "tag": "63872dc57a95c14f",
+              "amber": "fdeec9b6a7a550cf15541167",
+              "teal": "e2b5cde1792ebf089b52c804",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+              "tag": "63872dc57a95c14f",
+              "amber": "fdeec9b6a7a550cf15541167",
+              "teal": "e2b5cde1792ebf089b52c804",
+              "selected": null,
+              "answer": null,
+              "opens": 1,
+              "continuations": 0,
+              "effects": 0,
+              "committed": null
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": true
+        },
+        {
+          "state": "TASK_STATE_COMPLETED",
+          "reads": [
+            {
+              "limit": null,
+              "wire_limit": null,
+              "wire_has_limit": false,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-63872dc57a95c14f"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 63872dc57a95c14f."
+                    }
+                  ]
+                },
+                {
+                  "messageId": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "teal"
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "parts": [
+                      {
+                        "text": "e2b5cde1792ebf089b52c804"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-63872dc57a95c14f"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "teal"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 0,
+              "wire_limit": 0,
+              "wire_has_limit": true,
+              "wire_has_history": false,
+              "wire_history": [],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "parts": [
+                      {
+                        "text": "e2b5cde1792ebf089b52c804"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 1,
+              "wire_limit": 1,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "teal"
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "parts": [
+                      {
+                        "text": "e2b5cde1792ebf089b52c804"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "teal"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 2,
+              "wire_limit": 2,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 63872dc57a95c14f."
+                    }
+                  ]
+                },
+                {
+                  "messageId": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "teal"
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "parts": [
+                      {
+                        "text": "e2b5cde1792ebf089b52c804"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "teal"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            },
+            {
+              "limit": 8,
+              "wire_limit": 8,
+              "wire_has_limit": true,
+              "wire_has_history": true,
+              "wire_history": [
+                {
+                  "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "record-63872dc57a95c14f"
+                    }
+                  ]
+                },
+                {
+                  "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_AGENT",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 63872dc57a95c14f."
+                    }
+                  ]
+                },
+                {
+                  "messageId": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+                  "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                  "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                  "role": "ROLE_USER",
+                  "parts": [
+                    {
+                      "text": "teal"
+                    }
+                  ]
+                }
+              ],
+              "task": {
+                "id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "artifacts": [
+                  {
+                    "artifactId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "parts": [
+                      {
+                        "text": "e2b5cde1792ebf089b52c804"
+                      }
+                    ]
+                  }
+                ],
+                "history": [
+                  {
+                    "messageId": "064fb55e-ab49-4d61-aef8-5c1fdbde0cfd",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "record-63872dc57a95c14f"
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_AGENT",
+                    "parts": [
+                      {
+                        "text": "Choose amber or teal for 63872dc57a95c14f."
+                      }
+                    ]
+                  },
+                  {
+                    "messageId": "3d1a1557-1511-43ee-8dc6-c1f236085d08",
+                    "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+                    "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+                    "role": "ROLE_USER",
+                    "parts": [
+                      {
+                        "text": "teal"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "checks": {
+                "requested_wire_limit": true,
+                "original_scope": true,
+                "state": true,
+                "exact_ordered_history": true,
+                "stage_content": true,
+                "wire_sdk_agree": true,
+                "wire_presence_correct": true
+              },
+              "passed": true
+            }
+          ],
+          "traffic": [
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask",
+            "card",
+            "GetTask"
+          ],
+          "server_restarted": true,
+          "audit_before": [
+            {
+              "task": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+              "tag": "63872dc57a95c14f",
+              "amber": "fdeec9b6a7a550cf15541167",
+              "teal": "e2b5cde1792ebf089b52c804",
+              "selected": "teal",
+              "answer": "e2b5cde1792ebf089b52c804",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "e2b5cde1792ebf089b52c804"
+            }
+          ],
+          "audit_after": [
+            {
+              "task": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+              "tag": "63872dc57a95c14f",
+              "amber": "fdeec9b6a7a550cf15541167",
+              "teal": "e2b5cde1792ebf089b52c804",
+              "selected": "teal",
+              "answer": "e2b5cde1792ebf089b52c804",
+              "opens": 1,
+              "continuations": 1,
+              "effects": 1,
+              "committed": "e2b5cde1792ebf089b52c804"
+            }
+          ],
+          "stable_correct_ledger": true,
+          "passed": true
+        }
+      ],
+      "task_id": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+      "context_id": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8",
+      "expected_question": {
+        "messageId": "c0e01d43-2959-4bc3-adfb-3e8917846124",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Choose amber or teal for 63872dc57a95c14f."
+          }
+        ],
+        "taskId": "1cda8749-4dee-4b1a-a7f7-585cd366639b",
+        "contextId": "5eed8938-b2f0-4f3b-9538-e99ad9ebcbb8"
+      }
+    }
+  ]
+}
