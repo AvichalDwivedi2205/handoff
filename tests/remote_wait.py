@@ -10,13 +10,24 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 from a2a.client.errors import A2AClientError
-from a2a.types import Message, Part, Role, SendMessageResponse, Task, TaskState
+from a2a.types import (
+    Message,
+    Part,
+    Role,
+    SendMessageResponse,
+    StreamResponse,
+    Task,
+    TaskState,
+)
+from mcp import Client, StdioServerParameters
+from remote_stream import TASK, peer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "adapters"))
-from remote_mcp import a2a_ask, wait_for_task
+from remote_mcp import a2a_ask, a2a_status, wait_for_task
 
 
 def snapshot(state, id="task"):
@@ -92,6 +103,185 @@ class WaitTest(unittest.IsolatedAsyncioTestCase):
         client.get_task.side_effect = asyncio.CancelledError()
         with self.assertRaises(asyncio.CancelledError):
             await wait_for_task(client, t, 1)
+
+
+class HistoryTest(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.client = AsyncMock(subscribe=None)
+        self.ctx = SimpleNamespace(
+            request_context=SimpleNamespace(
+                lifespan_context=AsyncMock(return_value=self.client)
+            )
+        )
+
+    def task(self, state, *ids):
+        return Task(
+            id=TASK,
+            context_id="context",
+            status={"state": state},
+            history=[
+                Message(message_id=i, role=Role.ROLE_USER, parts=[Part(text=i)])
+                for i in ids
+            ],
+        )
+
+    async def test_wire_presence_on_both_sdk_bindings_through_stdio(self):
+        script = Path(__file__).resolve().parents[1] / "adapters/remote_mcp.py"
+        for binding in ("JSONRPC", "HTTP+JSON"):
+            with (
+                self.subTest(binding=binding),
+                peer(binding, "polling") as (url, calls),
+            ):
+                params = StdioServerParameters(
+                    command=sys.executable,
+                    args=[str(script)],
+                    env={"HANDOFF_AGENT_URL": url},
+                )
+                async with Client(params) as mcp:
+                    for limit in (None, 0, 3, 2_147_483_647):
+                        args = {"task_id": TASK}
+                        if limit is not None:
+                            args["history_length"] = limit
+                        result = await mcp.call_tool("a2a_status", args)
+                        self.assertFalse(result.is_error)
+                        if binding == "JSONRPC":
+                            method, fields, _ = calls[-1]
+                            expected = {"id": TASK}
+                            if limit is not None:
+                                expected["historyLength"] = limit
+                            self.assertEqual((method, fields), ("GetTask", expected))
+                        else:
+                            # The independent peer records the raw final path segment.
+                            route = urlsplit(calls[-1][1]["id"])
+                            self.assertEqual(route.path, TASK)
+                            self.assertEqual(
+                                parse_qs(route.query),
+                                {"historyLength": [str(limit)]}
+                                if limit is not None
+                                else {},
+                            )
+                    for invalid in (-1, 2_147_483_648, True):
+                        result = await mcp.call_tool(
+                            "a2a_status", {"task_id": TASK, "history_length": invalid}
+                        )
+                        self.assertTrue(result.is_error)
+                    self.assertEqual(len(calls), 4)
+
+    async def test_polling_preserves_requested_length_and_bounds_returned_history(self):
+        for limit, expected in (
+            (None, ["one", "two", "three"]),
+            (0, []),
+            (2, ["two", "three"]),
+        ):
+            with self.subTest(limit=limit):
+                self.client.get_task.reset_mock()
+                self.client.get_task.side_effect = [
+                    self.task(TaskState.TASK_STATE_WORKING, "obsolete"),
+                    self.task(TaskState.TASK_STATE_COMPLETED, "one", "two", "three"),
+                ]
+                returned = await a2a_status(TASK, self.ctx, 1, history_length=limit)
+                self.assertEqual(
+                    [m["messageId"] for m in returned.get("history", [])], expected
+                )
+                if limit == 0:
+                    self.assertNotIn("history", returned)
+                requests = [
+                    call.args[0] for call in self.client.get_task.await_args_list
+                ]
+                self.assertEqual(len(requests), 2)
+                for request in requests:
+                    self.assertEqual(
+                        request.HasField("history_length"), limit is not None
+                    )
+                    if limit is not None:
+                        self.assertEqual(request.history_length, limit)
+
+    async def test_stream_snapshot_reconciles_requested_history_across_advanced_turn(
+        self,
+    ):
+        initial = self.task(TaskState.TASK_STATE_WORKING, "initial")
+        streamed = self.task(TaskState.TASK_STATE_INPUT_REQUIRED)
+        current = self.task(TaskState.TASK_STATE_WORKING, "answer", "new turn")
+
+        async def subscribe(request):
+            self.assertEqual(request.id, TASK)
+            yield StreamResponse(task=streamed)
+
+        self.client.subscribe = subscribe
+        self.client.get_task.side_effect = [initial, current]
+        result = await a2a_status(TASK, self.ctx, 1, history_length=2)
+        self.assertEqual(
+            [m["messageId"] for m in result["history"]], ["answer", "new turn"]
+        )
+        self.assertEqual(result["status"]["state"], "TASK_STATE_WORKING")
+        self.assertEqual(
+            [c.args[0].history_length for c in self.client.get_task.await_args_list],
+            [2, 2],
+        )
+        for field in ("id", "context_id"):
+            with self.subTest(field=field):
+                wrong = self.task(TaskState.TASK_STATE_COMPLETED, "foreign")
+                setattr(wrong, field, "different")
+                self.client.get_task.side_effect = [initial, wrong]
+                with self.assertRaisesRegex(ValueError, "changed the task or context"):
+                    await a2a_status(TASK, self.ctx, 1, history_length=2)
+
+    async def test_full_stream_with_sufficient_history_uses_one_read(self):
+        async def subscribe(_):
+            yield StreamResponse(
+                task=self.task(TaskState.TASK_STATE_COMPLETED, "first", "last")
+            )
+
+        self.client.subscribe = subscribe
+        for limit, expected in ((1, ["last"]), (0, [])):
+            with self.subTest(limit=limit):
+                self.client.get_task.reset_mock()
+                self.client.get_task.return_value = self.task(
+                    TaskState.TASK_STATE_WORKING
+                )
+                result = await a2a_status(TASK, self.ctx, 1, history_length=limit)
+                self.assertEqual(
+                    [m["messageId"] for m in result.get("history", [])], expected
+                )
+                self.client.get_task.assert_awaited_once()
+
+    async def test_quiet_stream_timing_out_keeps_one_complete_requested_snapshot(self):
+        cancelled = asyncio.Event()
+        initial = self.task(TaskState.TASK_STATE_SUBMITTED, "opening")
+
+        async def subscribe(_):
+            yield StreamResponse(task=self.task(TaskState.TASK_STATE_WORKING))
+            await asyncio.Future()
+
+        async def get(request):
+            self.assertEqual(request.history_length, 3)
+            if self.client.get_task.await_count == 1:
+                return initial
+            try:
+                await asyncio.Future()
+            finally:
+                cancelled.set()
+
+        self.client.subscribe = subscribe
+        self.client.get_task.side_effect = get
+        async with asyncio.timeout(2):
+            result = await a2a_status(TASK, self.ctx, 1, history_length=3)
+        self.assertTrue(cancelled.is_set())
+        self.assertEqual(result["status"]["state"], "TASK_STATE_SUBMITTED")
+        self.assertEqual([m["messageId"] for m in result["history"]], ["opening"])
+
+    async def test_rejects_explicit_foreign_history_identifiers(self):
+        for field in ("task_id", "context_id"):
+            task = self.task(TaskState.TASK_STATE_COMPLETED, "foreign")
+            setattr(task.history[0], field, "other")
+            self.client.get_task.return_value = task
+            with (
+                self.subTest(field=field),
+                self.assertRaisesRegex(
+                    ValueError, "history for a different task or context"
+                ),
+            ):
+                await a2a_status(TASK, self.ctx, history_length=1)
 
 
 class AskTest(unittest.IsolatedAsyncioTestCase):

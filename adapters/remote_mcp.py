@@ -55,6 +55,15 @@ ExpectedQuestion = Annotated[
     ),
 ]
 WaitSeconds = Annotated[int, Field(strict=True, ge=0, le=45)]
+HistoryLength = Annotated[
+    int,
+    Field(
+        strict=True,
+        ge=0,
+        le=2_147_483_647,
+        description="Maximum recent messages to return. Zero omits history. Omit to use the agent's default.",
+    ),
+]
 PENDING = (TaskState.TASK_STATE_SUBMITTED, TaskState.TASK_STATE_WORKING)
 INTERRUPTED = (
     httpx.NetworkError,
@@ -404,15 +413,17 @@ async def observe_subscription(client, task, deadline):
         return task, "unsupported"
 
 
-async def read_current(client, task):
+async def read_current(client, task, history_length=None):
     async with tolerate_interruption():
-        updated = await client.get_task(GetTaskRequest(id=task.id))
+        updated = await client.get_task(
+            GetTaskRequest(id=task.id, history_length=history_length)
+        )
         check_route(updated.id, updated.context_id, task.id, task.context_id)
         return updated
     return None
 
 
-async def wait_for_task(client, task, seconds):
+async def wait_for_task(client, task, seconds, *, history_length=None):
     """Return complete snapshots and bound every optional read to a single deadline."""
     if not seconds or task.status.state not in PENDING:
         return task
@@ -426,15 +437,23 @@ async def wait_for_task(client, task, seconds):
                 # Leave enough time for one authoritative GetTask on a quiet stream.
                 stream_deadline = deadline - min(0.25, seconds / 10)
                 for _ in range(2):
-                    task, reason = await observe_subscription(
+                    observed, reason = await observe_subscription(
                         client, task, stream_deadline
                     )
-                    if reason == "full_snapshot":
-                        return task
-                    current = await read_current(client, task)
+                    # SubscribeToTask has no historyLength parameter. Keep the last
+                    # requested snapshot until a stream supplies enough history or
+                    # GetTask returns the complete current snapshot.
+                    if not history_length or len(observed.history) >= history_length:
+                        task = observed
+                        if reason == "full_snapshot":
+                            return task
+                    current = await read_current(client, task, history_length)
                     if current is not None:
                         task = current
-                        if task.status.state not in PENDING or reason == "final_delta":
+                        if task.status.state not in PENDING or reason in (
+                            "final_delta",
+                            "full_snapshot",
+                        ):
                             return task
                     if reason == "deadline" or clock.time() >= stream_deadline:
                         return task
@@ -444,7 +463,7 @@ async def wait_for_task(client, task, seconds):
             while task.status.state in PENDING:
                 await asyncio.sleep(delay)
                 delay = min(1, delay * 2)
-                current = await read_current(client, task)
+                current = await read_current(client, task, history_length)
                 if current is not None:
                     task = current
     except TimeoutError:
@@ -624,15 +643,24 @@ async def a2a_ask(
 
 
 @server.tool()
-async def a2a_status(task_id: str, ctx: Context, wait_seconds: WaitSeconds = 0) -> dict:
-    """Read a task and its output artifacts. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input."""
-    return await read_status(task_id, ctx, wait_seconds, start_tool="a2a_ask")
+async def a2a_status(
+    task_id: str,
+    ctx: Context,
+    wait_seconds: WaitSeconds = 0,
+    history_length: HistoryLength | None = None,
+) -> dict:
+    """Read a task, its output artifacts and recent message history. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input."""
+    return await read_status(
+        task_id, ctx, wait_seconds, start_tool="a2a_ask", history_length=history_length
+    )
 
 
-async def read_status(task_id, ctx, wait_seconds, *, start_tool):
+async def read_status(task_id, ctx, wait_seconds, *, start_tool, history_length=None):
     client = await ctx.request_context.lifespan_context()
     try:
-        task = await client.get_task(GetTaskRequest(id=task_id))
+        task = await client.get_task(
+            GetTaskRequest(id=task_id, history_length=history_length)
+        )
     except TaskNotFoundError as error:
         raise ToolError(
             "No accessible A2A task has that ID. Use a2a_status for a task ID returned by the agent. "
@@ -640,7 +668,20 @@ async def read_status(task_id, ctx, wait_seconds, *, start_tool):
         ) from error
     if task.id != task_id:
         raise ValueError("Agent returned a different task ID")
-    return MessageToDict(await wait_for_task(client, task, wait_seconds))
+    task = await wait_for_task(
+        client, task, wait_seconds, history_length=history_length
+    )
+    if history_length is not None:
+        if len(task.history) > history_length:
+            del task.history[: len(task.history) - history_length]
+        for message in task.history:
+            if (message.task_id and message.task_id != task.id) or (
+                message.context_id and message.context_id != task.context_id
+            ):
+                raise ValueError(
+                    "Agent returned history for a different task or context"
+                )
+    return MessageToDict(task)
 
 
 async def check_discovery():
