@@ -25,7 +25,9 @@ def stop(proc):
 
 
 @contextmanager
-def paired_devices(host, local_binary, remote_binary, origin=None):
+def paired_devices(
+    host, local_binary, remote_binary, origin=None, *, receiver_setup=None
+):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", host):
         raise ValueError("invalid SSH alias")
     ssh = [
@@ -164,6 +166,8 @@ def paired_devices(host, local_binary, remote_binary, origin=None):
             time.sleep(0.1)
         else:
             raise RuntimeError("tunnel timed out")
+        if receiver_setup is not None:
+            stack.enter_context(receiver_setup(remote, remote_dir))
         yield here, there, local, rbhash
 
 

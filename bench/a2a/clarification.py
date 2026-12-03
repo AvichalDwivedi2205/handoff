@@ -242,7 +242,10 @@ def run_one(row, opts, base, audit, token, project):
     if len(records) != 1:
         raise RuntimeError("unexpected initial request count")
     initial = records[0]
-    tid, cid = initial["task"], initial["context"]
+    tid = initial["task"]
+    cid = initial.get("context")
+    if cid is None:
+        cid = asyncio.run(direct(base, token, task=tid))["contextId"]
     row["question_in_destination_status"] = (
         first.get("status", {}).get("message", {}).get("parts", [{}])[0].get("text")
         == expected_question
