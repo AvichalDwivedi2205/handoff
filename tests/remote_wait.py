@@ -10,6 +10,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock
 
+import httpx
+from a2a.client.errors import A2AClientError
 from a2a.types import Task, TaskState
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "adapters"))
@@ -55,6 +57,23 @@ class WaitTest(unittest.IsolatedAsyncioTestCase):
         client.get_task.side_effect = get
         self.assertIs(await wait_for_task(client, submitted, 1), working)
         self.assertTrue(cancelled.is_set())
+
+    async def test_retries_disconnected_reads_and_propagates_denials(self):
+        client = AsyncMock()
+        accepted = snapshot(TaskState.TASK_STATE_SUBMITTED)
+        complete = snapshot(TaskState.TASK_STATE_COMPLETED)
+        interrupted = A2AClientError("connection lost")
+        interrupted.__cause__ = httpx.ConnectError("offline")
+        client.get_task.side_effect = [interrupted, complete]
+        self.assertIs(await wait_for_task(client, accepted, 2), complete)
+        self.assertEqual(
+            [c.args[0].id for c in client.get_task.await_args_list], ["task", "task"]
+        )
+        denial = A2AClientError("unauthorized")
+        client.get_task.side_effect = denial
+        with self.assertRaises(A2AClientError) as cm:
+            await wait_for_task(client, accepted, 2)
+        self.assertIs(cm.exception, denial)
 
     async def test_rejects_misdirected_read_and_propagates_cancellation(self):
         client = AsyncMock()

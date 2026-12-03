@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from a2a.client import ClientConfig, ClientFactory
-from a2a.client.errors import A2AClientTimeoutError
+from a2a.client.errors import A2AClientError, A2AClientTimeoutError
 from a2a.types import GetTaskRequest, Message, Part, Role, SendMessageRequest, TaskState
 from google.protobuf.json_format import MessageToDict
 from mcp.server.mcpserver import Context, MCPServer
@@ -103,14 +103,29 @@ async def wait_for_task(client, task, seconds):
         async with asyncio.timeout(seconds):
             while task.status.state in pending:
                 await asyncio.sleep(delay)
-                updated = await client.get_task(GetTaskRequest(id=task_id))
+                delay = min(1, delay * 2)
+                try:
+                    updated = await client.get_task(GetTaskRequest(id=task_id))
+                except (
+                    httpx.NetworkError,
+                    httpx.RemoteProtocolError,
+                    httpx.TimeoutException,
+                    A2AClientTimeoutError,
+                ):
+                    continue
+                except A2AClientError as error:
+                    # The SDK wraps HTTPX transport failures in this base class.
+                    if isinstance(
+                        error.__cause__, (httpx.NetworkError, httpx.RemoteProtocolError)
+                    ):
+                        continue
+                    raise
                 if updated.id != task_id:
                     raise ValueError(
                         "Agent returned a different task ID during the wait"
                     )
                 task = updated
-                delay = min(1, delay * 2)
-    except (TimeoutError, A2AClientTimeoutError, httpx.TimeoutException):
+    except TimeoutError:
         pass
     return task
 
