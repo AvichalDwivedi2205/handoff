@@ -25,7 +25,7 @@ def snapshot(state, id="task"):
 
 class WaitTest(unittest.IsolatedAsyncioTestCase):
     async def test_immediate_and_paused_states(self):
-        client = AsyncMock()
+        client = AsyncMock(subscribe=None)
         for state in (
             TaskState.TASK_STATE_AUTH_REQUIRED,
             TaskState.TASK_STATE_INPUT_REQUIRED,
@@ -54,13 +54,13 @@ class WaitTest(unittest.IsolatedAsyncioTestCase):
             finally:
                 cancelled.set()
 
-        client = AsyncMock()
+        client = AsyncMock(subscribe=None)
         client.get_task.side_effect = get
         self.assertIs(await wait_for_task(client, submitted, 1), working)
         self.assertTrue(cancelled.is_set())
 
     async def test_retries_disconnected_reads_and_propagates_denials(self):
-        client = AsyncMock()
+        client = AsyncMock(subscribe=None)
         accepted = snapshot(TaskState.TASK_STATE_SUBMITTED)
         complete = snapshot(TaskState.TASK_STATE_COMPLETED)
         interrupted = A2AClientError("connection lost")
@@ -77,7 +77,7 @@ class WaitTest(unittest.IsolatedAsyncioTestCase):
         self.assertIs(cm.exception, denial)
 
     async def test_rejects_misdirected_read_and_propagates_cancellation(self):
-        client = AsyncMock()
+        client = AsyncMock(subscribe=None)
         client.get_task.return_value = snapshot(TaskState.TASK_STATE_COMPLETED, "other")
         t = snapshot(TaskState.TASK_STATE_SUBMITTED)
         with self.assertRaises(ValueError):

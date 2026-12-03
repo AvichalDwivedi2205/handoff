@@ -7,15 +7,29 @@
 import asyncio
 import ipaddress
 import os
-from contextlib import asynccontextmanager
+from collections.abc import Callable
+from contextlib import aclosing, asynccontextmanager
+from dataclasses import dataclass, replace
 from typing import Annotated
 from urllib.parse import urlsplit
 
 import httpx
 from a2a.client import A2ACardResolver, ClientCallContext, ClientConfig, ClientFactory
 from a2a.client.errors import A2AClientError, A2AClientTimeoutError
-from a2a.types import GetTaskRequest, Message, Part, Role, SendMessageRequest, TaskState
-from a2a.utils.errors import TaskNotFoundError, UnsupportedOperationError
+from a2a.types import (
+    GetTaskRequest,
+    Message,
+    Part,
+    Role,
+    SendMessageRequest,
+    SubscribeToTaskRequest,
+    TaskState,
+)
+from a2a.utils.errors import (
+    MethodNotFoundError,
+    TaskNotFoundError,
+    UnsupportedOperationError,
+)
 from google.protobuf.json_format import MessageToDict
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -31,6 +45,20 @@ ExpectedQuestion = Annotated[
     ),
 ]
 WaitSeconds = Annotated[int, Field(strict=True, ge=0, le=45)]
+PENDING = (TaskState.TASK_STATE_SUBMITTED, TaskState.TASK_STATE_WORKING)
+INTERRUPTED = (
+    httpx.NetworkError,
+    httpx.RemoteProtocolError,
+    httpx.TimeoutException,
+    A2AClientTimeoutError,
+)
+
+
+@dataclass(frozen=True)
+class AgentOperations:
+    send_message: Callable
+    get_task: Callable
+    subscribe: Callable | None
 
 
 def origin(url):
@@ -90,14 +118,12 @@ async def remote(_server):
         trust_env=False,
         timeout=30,
     ) as http:
-        factory = ClientFactory(
-            ClientConfig(
-                streaming=False,
-                polling=True,
-                httpx_client=http,
-                accepted_output_modes=["text/plain"],
-                supported_protocol_bindings=["JSONRPC", "HTTP+JSON"],
-            )
+        config = ClientConfig(
+            streaming=False,
+            polling=True,
+            httpx_client=http,
+            accepted_output_modes=["text/plain"],
+            supported_protocol_bindings=["JSONRPC", "HTTP+JSON"],
         )
         client = None
         supported = set()
@@ -108,7 +134,18 @@ async def remote(_server):
             async with lock:
                 if client is None:
                     card = await A2ACardResolver(http, base).get_agent_card()
-                    client = factory.create(card)
+                    unary = ClientFactory(config).create(card)
+                    # In the SDK, enabling streaming also changes the *send* operation.
+                    # Only the subscription client may use that mode.
+                    subscribe = None
+                    if card.capabilities.streaming:
+                        stream = ClientFactory(replace(config, streaming=True)).create(
+                            card
+                        )
+                        subscribe = stream.subscribe
+                    client = AgentOperations(
+                        unary.send_message, unary.get_task, subscribe
+                    )
                     supported = {ext.uri for ext in card.capabilities.extensions}
                 if require_binding and QUESTION_BINDING not in supported:
                     raise ToolError(
@@ -122,41 +159,83 @@ async def remote(_server):
 server = MCPServer("Handoff remote", lifespan=remote, log_level="WARNING")
 
 
+def check_route(returned_id, returned_context, task_id, context_id):
+    if returned_id != task_id or returned_context != context_id:
+        raise ValueError("Agent changed the task or context during the wait")
+
+
+@asynccontextmanager
+async def tolerate_interruption():
+    try:
+        yield
+    except INTERRUPTED:
+        pass
+    except A2AClientError as error:
+        # The transport wraps HTTPX connection failures in the SDK's base error.
+        if not isinstance(error.__cause__, INTERRUPTED):
+            raise
+
+
 async def wait_for_task(client, task, seconds):
-    """Keep the last confirmed snapshot if the optional observation times out."""
-    pending = (TaskState.TASK_STATE_SUBMITTED, TaskState.TASK_STATE_WORKING)
-    if not seconds or task.status.state not in pending:
+    """Return full snapshots and bound every optional observation to a single deadline."""
+    if not seconds or task.status.state not in PENDING:
         return task
-    delay = 0.1
-    task_id = task.id
+    task_id, context_id = task.id, task.context_id
     if not task_id:
         raise ValueError("Agent returned a pending task without an ID")
     try:
         async with asyncio.timeout(seconds):
-            while task.status.state in pending:
-                await asyncio.sleep(delay)
-                delay = min(1, delay * 2)
+            delay = 0.1
+            if client.subscribe is not None:
+                # Reserve time for an authoritative GetTask even if SSE stays silent.
+                # A terminal status delta alone can omit interleaved or chunked artifacts.
+                stream_budget = seconds - min(0.5, seconds / 4)
                 try:
-                    updated = await client.get_task(GetTaskRequest(id=task_id))
-                except (
-                    httpx.NetworkError,
-                    httpx.RemoteProtocolError,
-                    httpx.TimeoutException,
-                    A2AClientTimeoutError,
-                ):
-                    continue
-                except A2AClientError as error:
-                    # The SDK wraps HTTPX transport failures in this base class.
-                    if isinstance(
-                        error.__cause__, (httpx.NetworkError, httpx.RemoteProtocolError)
+                    async with (
+                        asyncio.timeout(stream_budget),
+                        tolerate_interruption(),
+                        aclosing(
+                            client.subscribe(SubscribeToTaskRequest(id=task_id))
+                        ) as stream,
                     ):
-                        continue
-                    raise
-                if updated.id != task_id or updated.context_id != task.context_id:
-                    raise ValueError(
-                        "Agent changed the task or context during the wait"
-                    )
-                task = updated
+                        async for event in stream:
+                            kind = event.WhichOneof("payload")
+                            if kind == "task":
+                                updated = event.task
+                                check_route(
+                                    updated.id, updated.context_id, task_id, context_id
+                                )
+                                task = updated
+                                if task.status.state not in PENDING:
+                                    return task
+                            elif kind in ("status_update", "artifact_update"):
+                                updated = getattr(event, kind)
+                                check_route(
+                                    updated.task_id,
+                                    updated.context_id,
+                                    task_id,
+                                    context_id,
+                                )
+                                if (
+                                    kind == "status_update"
+                                    and updated.status.state not in PENDING
+                                ):
+                                    break
+                            else:
+                                raise ValueError(
+                                    "Unexpected event on the task subscription"
+                                )
+                except (TimeoutError, UnsupportedOperationError, MethodNotFoundError):
+                    # A standard endpoint rejects a subscription if the task already ended.
+                    pass
+                delay = 0
+            while task.status.state in PENDING:
+                await asyncio.sleep(delay)
+                delay = min(1, max(0.1, delay * 2))
+                async with tolerate_interruption():
+                    updated = await client.get_task(GetTaskRequest(id=task_id))
+                    check_route(updated.id, updated.context_id, task_id, context_id)
+                    task = updated
     except TimeoutError:
         pass
     return task
