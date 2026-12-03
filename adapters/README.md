@@ -75,7 +75,7 @@ Register this command in an MCP host that can launch a stdio process. Point `HAN
   "mcpServers": {
     "handoff": {
       "command": "uv",
-      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/b4bf802915cfd92731ca366aef20c106c8fd03fc/adapters/remote_mcp.py"],
+      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/0f1296ad8b6147c216361f62be42d29c38056a31/adapters/remote_mcp.py"],
       "env": {
         "HANDOFF_AGENT_URL": "http://127.0.0.1:8731",
         "HANDOFF_A2A_TOKEN": "<gateway credential>"
@@ -85,15 +85,17 @@ Register this command in an MCP host that can launch a stdio process. Point `HAN
 }
 ~~~
 
-The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. The bridge connects to a compatible third-party JSON-RPC or HTTP+JSON service and restricts discovery and optional bearer credentials to the configured HTTPS origin or HTTP loopback tunnel. Ordinary discovery happens on first use. Selecting a skill also enables discovery when the host requests the tool list. On one Apple Silicon Mac with uv and Python already installed, the pinned command returned an independent local JavaScript agent’s exact reply in 4.66 seconds from launching uv with an empty cache and 0.55 seconds with a warm cache. [Startup observations and source digest](../bench/a2a/history-install-bridge.json) · [Reproduction](../bench/a2a/portable_start.py)
+The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. The bridge connects to a compatible third-party JSON-RPC or HTTP+JSON service and restricts discovery and optional bearer credentials to the configured HTTPS origin or HTTP loopback tunnel. Ordinary discovery happens on first use. Selecting a skill also enables discovery when the host requests the tool list. On one Apple Silicon Mac with uv and Python already installed, the pinned command returned an independent local JavaScript agent’s exact reply in 7.17 seconds from launching uv with an empty cache and 1.07 seconds with a warm cache. [Startup observations and source digest](../bench/a2a/observer/install-bridge.json) · [Reproduction](../bench/a2a/portable_start.py)
+
+For a viewing host, append `"--read-only"` to the `args` array immediately after the script URL. Configure the reader bearer in that host’s secret store. The host exposes just `a2a_status` and rejects attempts to send by tool name locally. The gateway credential also enforces the role for direct HTTP calls. One Linux host used this setup to recover a paused conversation and the final receipt from a Mac gateway in one discovery request and two task reads. [Cold install on Linux, wire calls and verification](../bench/a2a/observer/README.md#install-a-read-only-connector-on-the-other-machine)
 
 Before registering the command, set `HANDOFF_AGENT_URL` and any required bearer token in your environment. If the receiver publishes an input format you want the host to use, also set `HANDOFF_A2A_SKILL_ID` to its exact skill ID. Run the discovery check from the same environment as the host.
 
 ```sh
-uv run --script https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/b4bf802915cfd92731ca366aef20c106c8fd03fc/adapters/remote_mcp.py --check
+uv run --script https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/0f1296ad8b6147c216361f62be42d29c38056a31/adapters/remote_mcp.py --check
 ```
 
-The command reads the Agent Card and prints one JSON record. `selected` means the bridge can show the configured skill. `unselected` means discovery succeeded with no skill requested. Both exit successfully. For `missing`, check the ID. For `ambiguous`, `empty_description` or `too_large`, the publisher needs to fix the skill entry. For `unavailable`, check the discovery URL, credentials, response time and advertised interfaces. The check sends zero tasks. To verify execution and return delivery, use an ordinary request with a known answer. [Public install and observed requests](../bench/a2a/history-install-check.json) · [OpenCode 2.4.4 project configuration and discovery](../bench/opencode/v2/README.md) · [OpenCode 1.x results](../bench/opencode/README.md)
+The command reads the Agent Card and prints one JSON record. `selected` means the bridge can show the configured skill. `unselected` means discovery succeeded with no skill requested. Both exit successfully. For `missing`, check the ID. For `ambiguous`, `empty_description` or `too_large`, the publisher needs to fix the skill entry. For `unavailable`, check the discovery URL, credentials, response time and advertised interfaces. The check sends zero tasks. To verify execution and return delivery, use an ordinary request with a known answer. [Public install and observed requests](../bench/a2a/observer/install-check.json) · [OpenCode 2.4.4 project configuration and discovery](../bench/opencode/v2/README.md) · [OpenCode 1.x results](../bench/opencode/README.md)
 
 Call `a2a_ask(text, message_id)` to send a new request or `a2a_status(task_id)` to read an existing task. By default both return the first observation. Store the message ID before sending and keep any returned task ID. If Handoff reports that a message ID already belongs to different content, an exact retry must use the original text and task identifiers. Generate a fresh ID for a deliberately new message. Retry semantics for third-party agents depend on that service.
 
@@ -142,7 +144,7 @@ For a role that needs fresh owner input on every paused task, register this conn
       "command": "uv",
       "args": [
         "tool", "run", "--from",
-        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@b4bf802915cfd92731ca366aef20c106c8fd03fc#subdirectory=adapters",
+        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@0f1296ad8b6147c216361f62be42d29c38056a31#subdirectory=adapters",
         "handoff-confirmed-choices"
       ],
       "env": {
@@ -156,7 +158,7 @@ For a role that needs fresh owner input on every paused task, register this conn
 
 Supply `HANDOFF_A2A_TOKEN` through the host's secret configuration when required. The first launch uses uv and Git to fetch this public commit and its Python dependencies. The package includes the three connector modules. A local checkout can also launch `uv run --script adapters/confirmed_choices.py` from its repository root. The destination defines what a new text task may do. Use the restricted connector with an endpoint that waits for a decision before acting on the selection. The model supplies the task and context. A trusted host with MCP form support displays the exact remote question and supplies the choice through its form callback. Acceptance sends one question-bound answer. Declining, canceling, an unsupported host or a stale form leaves the decision unsubmitted. After a question changes, open a fresh form and ask the owner again.
 
-On MCP 2025-06-18 and 2025-11-25, the connector requests the form over the active stdio call and waits up to ten minutes. After a disconnect or uncertain acknowledgement, read the original task first. If it is still waiting, open a fresh form. On MCP 2026-07-28, a form has a ten-minute lifetime and one stable outgoing message ID. The host can retry its identical form response with that ID while the question remains open. If the task has already advanced, `action: check_task` reports its observed state. After a connector restart, read the original task and open a fresh form if it still needs input. This boundary applies to writes through this connector and its trusted host handler. Other processes, model-accessible HTTP credentials, a general-purpose decision writer and tools that can operate the host directly confer their own access. The host chooses how it identifies a person or handles scripted responses. [Wire compatibility tests](../bench/a2a/legacy-confirmation.md) · [Connector](confirmed_choices.py) · [Current pinned installation check](../bench/a2a/history-install-confirmed.json) · [Stdio, retry and state-change checks](../tests/confirmed_choices.py)
+On MCP 2025-06-18 and 2025-11-25, the connector requests the form over the active stdio call and waits up to ten minutes. After a disconnect or uncertain acknowledgement, read the original task first. If it is still waiting, open a fresh form. On MCP 2026-07-28, a form has a ten-minute lifetime and one stable outgoing message ID. The host can retry its identical form response with that ID while the question remains open. If the task has already advanced, `action: check_task` reports its observed state. After a connector restart, read the original task and open a fresh form if it still needs input. This boundary applies to writes through this connector and its trusted host handler. Other processes, model-accessible HTTP credentials, a general-purpose decision writer and tools that can operate the host directly confer their own access. The host chooses how it identifies a person or handles scripted responses. [Wire compatibility tests](../bench/a2a/legacy-confirmation.md) · [Connector](confirmed_choices.py) · [Current pinned installation check](../bench/a2a/observer/install-confirmed.json) · [Stdio, retry and state-change checks](../tests/confirmed_choices.py)
 
 ### Configure the connector in a coding harness
 
@@ -167,7 +169,7 @@ In a trusted Codex project, save the following in `.codex/config.toml`. Start Co
 command = "uv"
 args = [
   "tool", "run", "--from",
-  "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@b4bf802915cfd92731ca366aef20c106c8fd03fc#subdirectory=adapters",
+  "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@0f1296ad8b6147c216361f62be42d29c38056a31#subdirectory=adapters",
   "handoff-confirmed-choices",
 ]
 env_vars = ["HANDOFF_AGENT_URL", "HANDOFF_CHOICES_JSON", "HANDOFF_A2A_TOKEN"]
