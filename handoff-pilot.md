@@ -48,6 +48,19 @@ Recruit five pairs that already hand work between tools. Observe one recent hand
 
 For original code use Apache-2.0, documented adapter interfaces, checksummed releases, CI, a compatibility matrix with tested version and evidence, and an uninstaller. Publish the fixture runner before a results announcement. A maintainer should be able to run a failing case against their own tool and submit a counterexample.
 
+### Record the five-pair pilot
+
+On the observer's computer, create a private sheet for the five enrolled pairs. Pick a path outside the repository. Each pair has two opportunities with its current workflow and two with Handoff. The observer can edit the CSV in a spreadsheet. Run the report locally at any point with Python 3.10 or later.
+
+```sh
+python3 bench/field_pilot.py init ~/handoff-pilot.csv
+python3 bench/field_pilot.py report ~/handoff-pilot.csv
+```
+
+Keep each pair's numbered rows, including installation failures and withdrawals. Mark an opportunity `verified` once the observer checks the intended destination's result and sees the correct reply in the original conversation. Use `missed` for an attempted handoff that failed the agreed checks or deadline, `declined` for a declined opportunity and `pending` while the outcome is unknown. A repeat qualifies when the first and second handoffs both verified, the second took place on another real project and the author operated neither terminal on that second handoff. Record `yes` or `no` for `author_operated` and, on the second opportunity, `different_project`. Leave unknown values blank.
+
+For the first handoff, start elapsed time at the beginning of setup and stop at verified receipt or the preset deadline. For later handoffs start at assignment. Record each route's pre-existing installation and access privately so a warm incumbent and a fresh install can be identified in the interpretation. Sum active operator minutes across both people for setup and intervention, including time on failed attempts. Record manual repairs as a count. Enter a measured zero as `0`. The report shows coverage for each timing and effort measure and keeps the five-pair denominator for adoption. It reads only the sheet, uses no network and requests no chat, keys, repository names or source code. Independent evidence of a verified outcome stays with the participating pair. [Local scorecard](bench/field_pilot.py)
+
 ## Primary implementation references
 
 - T3's public integration covers authentication, linked machines, outside-agent operations, and event retention. [T3 outside-agent guide](https://github.com/pingdotgg/t3code/blob/e5384f2bb165a0f8cb39ab5dd0a22ec9895d435a/docs/user/outside-agents.md)
