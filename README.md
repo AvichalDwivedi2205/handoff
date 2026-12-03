@@ -20,6 +20,8 @@ The Rust profile service runs on macOS and Linux. A profile belongs to one proje
 
 ## Measured results
 
+Can someone ask for a record in ordinary language and get the right ticket back from another computer? On one Mac–Linux pair, Claude Code and Cursor CLI returned the exact ticket in 0/4 sessions with a generic tool, 3/4 when the tool showed the receiving agent’s published input format, and 4/4 when the identical guide was copied in manually. Each of the seven successes made exactly one committed selection on Linux. [Twelve native sessions and reproduction](bench/a2a/native_skill.md) · [Shareable chart](bench/a2a/native-skill.png)
+
 The Rust gateway passed 35/35 selected upstream A2A JSON-RPC tests covering discovery, text tasks, concurrent streams and reconnects. The latest portable bridge can use two requests per turn on a streaming endpoint, down from three in its default mode. Direct SDK clients used one. All 12 two-turn tasks in that comparison returned the Linux worker’s exact result, with one committed choice per task. [Selected upstream tests](bench/a2a/official_kit.md) · [Mac and Linux experiment](bench/a2a/stream-submit-device.md) · [Enable streaming submission](adapters/README.md#connect-an-mcp-host-to-any-supported-a2a-endpoint)
 
 On a Mac waiting for an agent on Linux, the revised MCP bridge used two observation requests for a delayed answer and three after a dropped stream. The previous polling bridge used six in each case. A direct A2A SDK client matched the revised bridge on both. All three returned the expected outcomes across 36 assignments in the repeat. [Experiment and individual runs](bench/a2a/stream-observation.md) · [Shareable chart](bench/a2a/stream-observation.png)
