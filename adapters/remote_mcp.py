@@ -8,15 +8,20 @@ import asyncio
 import ipaddress
 import json
 import os
+import re
+import time
 from collections.abc import Callable
 from contextlib import aclosing, asynccontextmanager
 from dataclasses import dataclass, replace
+from email.utils import parsedate_to_datetime
 from functools import partial
 from typing import Annotated
 from urllib.parse import urlsplit
+from urllib.request import parse_http_list
 
 import httpx
 from a2a.client import A2ACardResolver, ClientCallContext, ClientConfig, ClientFactory
+from a2a.client.card_resolver import parse_agent_card
 from a2a.client.errors import A2AClientError, A2AClientTimeoutError
 from a2a.types import (
     GetTaskRequest,
@@ -112,8 +117,15 @@ async def describe_selected_skill(ctx, call_next):
         return result
     try:
         async with asyncio.timeout(2):
-            client = await ctx.lifespan_context()
-    except (A2AClientError, ValueError, httpx.HTTPError, TimeoutError):
+            client = await ctx.lifespan_context(refresh_skill=True)
+    except (
+        A2AClientError,
+        ValueError,
+        ParseError,
+        RecursionError,
+        httpx.HTTPError,
+        TimeoutError,
+    ):
         # Discovery of the local tools also works when the remote agent is offline.
         return result
     if client.input_guide:
@@ -123,6 +135,49 @@ async def describe_selected_skill(ctx, call_next):
             if tool["name"] == "a2a_ask":
                 tool["description"] += "\n\n" + client.input_guide
     return result
+
+
+@dataclass
+class Discovery:
+    operations: AgentOperations
+    extensions: set[str]
+    headers: httpx.Headers
+    fresh_until: float | None
+
+
+def fresh_seconds(headers, response, started):
+    """A private per-bridge cache. Only explicitly dated representations stay fresh."""
+    directives = [d.lower() for d in parse_http_list(headers.get("cache-control", ""))]
+    names = {d.partition("=")[0].strip() for d in directives}
+    # Unknown representation selectors are safer to refetch. Keep no validators either.
+    if "no-store" in names or headers.get("vary"):
+        return None
+    if "no-cache" in names:
+        return 0
+    now = time.time()
+    try:
+        age = response.headers.get("age", "0")
+        if not age.isascii() or not age.isdigit():
+            return 0
+        dated = response.headers.get("date")
+        date = parsedate_to_datetime(dated).timestamp() if dated else now
+        current_age = max(0, now - date, int(age) + time.monotonic() - started)
+        ages = [
+            d.partition("=")[2].strip().strip('"')
+            for d in directives
+            if d.partition("=")[0].strip() == "max-age"
+        ]
+        if ages:
+            if len(ages) != 1 or not ages[0].isascii() or not ages[0].isdigit():
+                return 0
+            lifetime = int(ages[0])
+        elif "expires" in headers:
+            lifetime = parsedate_to_datetime(headers["expires"]).timestamp() - date
+        else:
+            return 0
+        return max(0, min(300, lifetime - current_age))
+    except (ValueError, TypeError, OverflowError, OSError):
+        return 0
 
 
 @asynccontextmanager
@@ -166,41 +221,108 @@ async def remote(_server, *, allow_stream_send=False):
             accepted_output_modes=["text/plain"],
             supported_protocol_bindings=["JSONRPC", "HTTP+JSON"],
         )
-        client = None
-        supported = set()
+        resolver = A2ACardResolver(http, base)
+        card_url = f"{resolver.base_url}/{resolver.agent_card_path}"
+        selected = os.environ.get("HANDOFF_A2A_SKILL_ID")
+        cached = None
         lock = asyncio.Lock()
 
-        async def discover(*, require_binding=False):
-            nonlocal client, supported
-            async with lock:
-                if client is None:
-                    card = await A2ACardResolver(http, base).get_agent_card()
-                    unary = ClientFactory(config).create(card)
-                    # The SDK changes the send operation when streaming is enabled.
-                    # Keep ordinary sends separate from explicitly opted-in ones.
-                    subscribe = None
-                    stream_send = None
-                    if card.capabilities.streaming:
-                        stream = ClientFactory(replace(config, streaming=True)).create(
-                            card
-                        )
-                        subscribe = stream.subscribe
-                        if allow_stream_send:
-                            stream_send = stream.send_message
-                    selected_id = os.environ.get("HANDOFF_A2A_SKILL_ID")
-                    client = AgentOperations(
-                        unary.send_message,
-                        unary.get_task,
-                        subscribe,
-                        stream_send,
-                        skill_hint(card, selected_id) if selected_id else None,
+        def operations(card):
+            unary = ClientFactory(config).create(card)
+            # The SDK changes the send operation when streaming is enabled.
+            subscribe = stream_send = None
+            if card.capabilities.streaming:
+                stream = ClientFactory(replace(config, streaming=True)).create(card)
+                subscribe = stream.subscribe
+                if allow_stream_send:
+                    stream_send = stream.send_message
+            return AgentOperations(
+                unary.send_message,
+                unary.get_task,
+                subscribe,
+                stream_send,
+                skill_hint(card, selected) if selected else None,
+            )
+
+        async def fetch(previous):
+            if not selected:
+                card = await resolver.get_agent_card()
+                return Discovery(
+                    operations(card),
+                    {e.uri for e in card.capabilities.extensions},
+                    httpx.Headers(),
+                    float("inf"),
+                )
+
+            conditional = {}
+            if previous:
+                tag = previous.headers.get("etag", "")
+                # Sending a wildcard or list would validate a different representation.
+                if re.fullmatch(r'(?:W/)?"[!#-~]*"', tag):
+                    conditional["If-None-Match"] = tag
+                elif modified := previous.headers.get("last-modified"):
+                    try:
+                        if parsedate_to_datetime(modified).timestamp() <= time.time():
+                            conditional["If-Modified-Since"] = modified
+                    except (ValueError, TypeError, OverflowError, OSError):
+                        pass
+            started = time.monotonic()
+            response = await http.get(card_url, headers=conditional)
+            if response.status_code == 304 and conditional:
+                state = previous
+                headers = state.headers.copy()
+                tag = response.headers.get("etag")
+                if (
+                    tag
+                    and "If-None-Match" in conditional
+                    and (
+                        tag.removeprefix("W/")
+                        != conditional["If-None-Match"].removeprefix("W/")
                     )
-                    supported = {ext.uri for ext in card.capabilities.extensions}
-                if require_binding and QUESTION_BINDING not in supported:
+                ):
+                    raise ValueError("Agent card validator changed on a 304")
+            else:
+                response.raise_for_status()
+                if response.status_code != 200:
+                    raise ValueError("Expected a complete agent card")
+                card = parse_agent_card(response.json())
+                headers = httpx.Headers()
+                state = Discovery(
+                    operations(card),
+                    {e.uri for e in card.capabilities.extensions},
+                    headers,
+                    None,
+                )
+            for name in ("etag", "last-modified", "cache-control", "expires", "vary"):
+                if name in response.headers:
+                    headers[name] = response.headers[name]
+            ttl = fresh_seconds(headers, response, started)
+            return replace(
+                state,
+                headers=headers,
+                fresh_until=None if ttl is None else time.monotonic() + ttl,
+            )
+
+        async def discover(*, require_binding=False, refresh_skill=False):
+            nonlocal cached
+            before_lock = cached
+            async with lock:
+                state = cached
+                # Overlapping list requests can use the representation just validated by a peer.
+                if state is None or (
+                    refresh_skill
+                    and state is before_lock
+                    and time.monotonic() >= state.fresh_until
+                ):
+                    cached = None  # Failed or cancelled lookups cannot resurrect the old guide.
+                    state = await fetch(state)
+                    if state.fresh_until is not None:
+                        cached = state
+                if require_binding and QUESTION_BINDING not in state.extensions:
                     raise ToolError(
                         "This endpoint does not advertise question binding. The guarded decision was not sent."
                     )
-                return client
+                return state.operations
 
         yield discover
 

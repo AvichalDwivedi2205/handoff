@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import threading
+import time
 import unittest
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -31,16 +32,22 @@ def skill(id, description):
 
 
 @contextmanager
-def provider(skills, *, unavailable=False):
+def provider(skills, *, unavailable=False, state=None):
     calls = []
+    if state is None:
+        state = {}
+    observations = state.setdefault("observations", [])
+    state.setdefault("headers", {"Cache-Control": "private, max-age=60"})
 
     class Peer(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
 
-        def reply(self, data):
+        def reply(self, data, headers=None):
             body = json.dumps(data).encode()
             self.send_response(200)
+            for key, value in (headers or {}).items():
+                self.send_header(key, value)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -48,8 +55,27 @@ def provider(skills, *, unavailable=False):
 
         def do_GET(self):
             calls.append(("card", self.path))
+            headers = state["headers"].copy()
+            etag = self.headers.get("If-None-Match")
+            modified = self.headers.get("If-Modified-Since")
+            status = state.get("status", 200)
             if unavailable or self.headers.get("Authorization") != "Bearer " + KEY:
-                self.send_error(503)
+                status = 503
+            if status == 200 and (
+                (etag and etag == headers.get("ETag"))
+                or (not etag and modified and modified == headers.get("Last-Modified"))
+            ):
+                status = 304
+            observations.append(
+                {"status": status, "if_none_match": etag, "if_modified_since": modified}
+            )
+            if delay := state.get("delay"):
+                time.sleep(delay)
+            if status != 200:
+                self.send_response(status)
+                for k, v in headers.items():
+                    self.send_header(k, v)
+                self.end_headers()
                 return
             self.reply(
                 {
@@ -67,7 +93,8 @@ def provider(skills, *, unavailable=False):
                     "defaultInputModes": ["text/plain"],
                     "defaultOutputModes": ["text/plain"],
                     "skills": skills,
-                }
+                },
+                headers,
             )
 
         def do_POST(self):
@@ -99,11 +126,11 @@ def provider(skills, *, unavailable=False):
             thread.join()
 
 
-def host(base, selection=""):
+def host(base, selection="", *, script=SCRIPT):
     return Client(
         StdioServerParameters(
             command=sys.executable,
-            args=[str(SCRIPT)],
+            args=[str(script)],
             env={
                 "HANDOFF_AGENT_URL": base,
                 "HANDOFF_A2A_TOKEN": KEY,
@@ -114,7 +141,7 @@ def host(base, selection=""):
 
 
 async def manifest(client):
-    reply = await client.list_tools()
+    reply = await client.list_tools(cache_mode="bypass")
     return {tool.name: tool.model_dump(exclude_none=True) for tool in reply.tools}
 
 
@@ -159,6 +186,111 @@ class SkillTest(unittest.IsolatedAsyncioTestCase):
                 ],
             )
 
+    async def test_conditional_revalidation_update_removal_denial_and_recovery(self):
+        entries = [skill("records", "GRAMMAR-A")]
+        state = {"headers": {"Cache-Control": "no-cache", "ETag": '"v1"'}}
+        with provider(entries, state=state) as (base, calls):
+            async with host(base + "/prefix/", "records") as client:
+
+                async def guide():
+                    return (await manifest(client))["a2a_ask"]["description"]
+
+                self.assertIn("GRAMMAR-A", await guide())
+                self.assertIn("GRAMMAR-A", await guide())
+                entries[0] = skill("records", "GRAMMAR-B")
+                state["headers"]["ETag"] = '"v2"'
+                self.assertIn("GRAMMAR-B", await guide())
+                entries.clear()
+                state["headers"]["ETag"] = '"v3"'
+                self.assertNotIn("Selected A2A skill", await guide())
+                entries.append(skill("records", "GRAMMAR-C"))
+                state["headers"]["ETag"] = '"v4"'
+                self.assertIn("GRAMMAR-C", await guide())
+                state["status"] = 403
+                self.assertNotIn("Selected A2A skill", await guide())
+                state["status"] = 200
+                self.assertIn("GRAMMAR-C", await guide())
+        self.assertEqual(
+            [(r["status"], r["if_none_match"]) for r in state["observations"]],
+            [
+                (200, None),
+                (304, '"v1"'),
+                (200, '"v1"'),
+                (200, '"v2"'),
+                (200, '"v3"'),
+                (403, '"v4"'),
+                (200, None),
+            ],
+        )
+        self.assertEqual(calls, [("card", "/prefix/.well-known/agent-card.json")] * 7)
+
+    async def test_no_store_stale_age_and_last_modified(self):
+        modified = "Wed, 21 Oct 2015 07:28:00 GMT"
+        state = {"headers": {"Cache-Control": "no-store, max-age=300", "ETag": '"a"'}}
+        with provider([skill("records", "GUIDE")], state=state) as (base, _):
+            async with host(base, "records") as client:
+                for _ in range(2):
+                    self.assertIn(
+                        "GUIDE", (await manifest(client))["a2a_ask"]["description"]
+                    )
+                state["headers"] = {
+                    "Age": "100",
+                    "Cache-Control": "max-age=60",
+                    "Last-Modified": modified,
+                }
+                for _ in range(2):
+                    self.assertIn(
+                        "GUIDE", (await manifest(client))["a2a_ask"]["description"]
+                    )
+                state["headers"] = {
+                    "Cache-Control": "max-age=60",
+                    "Last-Modified": modified,
+                }
+                for _ in range(2):
+                    self.assertIn(
+                        "GUIDE", (await manifest(client))["a2a_ask"]["description"]
+                    )
+        self.assertEqual(
+            [
+                (r["status"], r["if_none_match"], r["if_modified_since"])
+                for r in state["observations"]
+            ],
+            [(200, None, None)] * 3 + [(304, None, modified)] * 2,
+        )
+
+    async def test_wildcard_validator_and_quoted_extension_do_not_hide_changes(self):
+        entries = [skill("records", "START")]
+        state = {"headers": {"ETag": "*", "Cache-Control": 'example="a,max-age=600,b"'}}
+        with provider(entries, state=state) as (base, calls):
+            async with host(base, "records") as client:
+                self.assertIn(
+                    "START", (await manifest(client))["a2a_ask"]["description"]
+                )
+                entries[0] = skill("records", "CHANGE")
+                self.assertIn(
+                    "CHANGE", (await manifest(client))["a2a_ask"]["description"]
+                )
+            self.assertEqual(len(calls), 2)
+            self.assertIsNone(state["observations"][-1]["if_none_match"])
+
+    async def test_concurrent_lists_share_refresh_and_timeout_never_serves_stale(self):
+        state = {"headers": {"ETag": '"v1"'}, "delay": 0.2}
+        with provider([skill("records", "CURRENT")], state=state) as (base, calls):
+            async with host(base, "records") as client:
+                initial = await manifest(client)
+                self.assertIn("CURRENT", initial["a2a_ask"]["description"])
+                concurrent = await asyncio.gather(*(manifest(client) for _ in range(4)))
+                self.assertEqual(concurrent, [initial] * 4)
+                self.assertEqual(len(calls), 2)
+                state["delay"] = 3
+                self.assertNotIn(
+                    "Selected A2A skill",
+                    (await manifest(client))["a2a_ask"]["description"],
+                )
+                state["delay"] = 0
+                self.assertEqual(initial, await manifest(client))
+                self.assertIsNone(state["observations"][-1]["if_none_match"])
+
     async def test_missing_duplicate_oversized_and_unavailable_still_list(self):
         selected = skill("records", "Example.")
         for skills, down in (
@@ -200,7 +332,7 @@ class SkillTest(unittest.IsolatedAsyncioTestCase):
                     },
                 )
 
-                async def send(request):
+                async def send(request, proc=proc):
                     proc.stdin.write(
                         json.dumps({"jsonrpc": "2.0", **request}).encode() + b"\n"
                     )
