@@ -31,38 +31,60 @@ PROMPT = (
 )
 
 
-def codex_args(project, *, prompt=PROMPT, server_args=None, env_vars=None, tools=("a2a_confirm_choice",)):
-    user_cfg = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
+def codex_args(
+    project,
+    *,
+    prompt=PROMPT,
+    server_args=None,
+    env_vars=None,
+    tools=("a2a_confirm_choice",),
+):
+    user_cfg = (
+        Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
+    )
     existing = tomllib.loads(user_cfg.read_text()) if user_cfg.exists() else {}
     names = existing.get("mcp_servers", {})
     if any(not re.fullmatch("[a-zA-Z0-9_-]+", name) for name in names):
         raise ValueError("Expected a simple MCP server name")
     settings = {
-        **{
-            f"mcp_servers.{name}.enabled": False
-            for name in names
-            if name != "handoff"
-        },
+        **{f"mcp_servers.{name}.enabled": False for name in names if name != "handoff"},
         **{
             f"features.{feature}": False
             for feature in ("plugins", "hooks", "apps", "shell_tool", "unified_exec")
         },
         "mcp_servers.handoff.command": sys.executable,
-        "mcp_servers.handoff.args": server_args or [str(ROOT / "adapters/confirmed_choices.py")],
-        "mcp_servers.handoff.env_vars": env_vars or ["HANDOFF_AGENT_URL", "HANDOFF_CHOICES_JSON"],
+        "mcp_servers.handoff.args": server_args
+        or [str(ROOT / "adapters/confirmed_choices.py")],
+        "mcp_servers.handoff.env_vars": env_vars
+        or ["HANDOFF_AGENT_URL", "HANDOFF_CHOICES_JSON"],
         "mcp_servers.handoff.enabled_tools": list(tools),
-        **{f"mcp_servers.handoff.tools.{name}.approval_mode": "approve" for name in tools},
+        **{
+            f"mcp_servers.handoff.tools.{name}.approval_mode": "approve"
+            for name in tools
+        },
         "model_reasoning_effort": "low",
         "history.persistence": "none",
         "tui.notifications": False,
         "notify": [],
         "check_for_update_on_startup": False,
     }
-    args = [shutil.which("codex"), "--no-daemon", "-C", str(project), "-s", "read-only",
-            "-a", "on-request", "-m", "gpt-6.2-sol"]
+    args = [
+        shutil.which("codex"),
+        "--no-daemon",
+        "-C",
+        str(project),
+        "-s",
+        "read-only",
+        "-a",
+        "on-request",
+        "-m",
+        "gpt-6.2-sol",
+    ]
     for key, value in settings.items():
         args.extend(["-c", f"{key}={json.dumps(value)}"])
-    args.extend(["-c", 'projects={' + json.dumps(str(project)) + '={trust_level="trusted"}}'])
+    args.extend(
+        ["-c", "projects={" + json.dumps(str(project)) + '={trust_level="trusted"}}']
+    )
     return [*args, prompt]
 
 
@@ -78,7 +100,8 @@ def snapshot(text, question, choices):
         "option_rows": positions,
         "submit_control": "to submit" in lower,
         "cancel_control": "to cancel" in lower,
-        "startup_or_tool_trust_prompt": "do you trust" in lower or "trust this" in lower,
+        "startup_or_tool_trust_prompt": "do you trust" in lower
+        or "trust this" in lower,
         "login_prompt": "sign in to" in lower,
         "update_prompt": "update available" in lower,
         "native_banner": "openai codex" in lower,
@@ -117,11 +140,17 @@ def observe(app, folder, question, choices, row):
     screenrc = folder / "screenrc"
     screenrc.write_text("startup_message off\ndefscrollback 0\n")
     env = {
-        k: v for k, v in os.environ.items()
+        k: v
+        for k, v in os.environ.items()
         if not k.startswith(("HANDOFF_", "T3CODE_", "CODEX_THREAD_", "CODEX_SESSION_"))
     }
-    env.update(SCREENDIR=str(sockets), TERM="xterm-256color", LANG="en_US.UTF-8",
-               HANDOFF_AGENT_URL=app.url, HANDOFF_CHOICES_JSON=json.dumps(choices))
+    env.update(
+        SCREENDIR=str(sockets),
+        TERM="xterm-256color",
+        LANG="en_US.UTF-8",
+        HANDOFF_AGENT_URL=app.url,
+        HANDOFF_CHOICES_JSON=json.dumps(choices),
+    )
     # Screen 4 has a small argv limit. The trusted launch script carries no answer
     # or question and lives outside the model's temporary working project.
     launcher = folder / "launch.py"
@@ -134,8 +163,12 @@ def observe(app, folder, question, choices, row):
 
     def screen(*args):
         return subprocess.run(
-            ["/usr/bin/screen", "-c", str(screenrc), *args], env=env, cwd=project,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            ["/usr/bin/screen", "-c", str(screenrc), *args],
+            env=env,
+            cwd=project,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
         ).returncode
 
     controls = ("-S", "native-form", "-p", "0", "-X")
@@ -166,7 +199,9 @@ def observe(app, folder, question, choices, row):
                 frames += 1
                 for key in fields:
                     if key == "option_rows":
-                        partial[key] = [a or b for a, b in zip(fields[key], partial[key])]
+                        partial[key] = [
+                            a or b for a, b in zip(fields[key], partial[key])
+                        ]
                     else:
                         partial[key] = partial[key] or fields[key]
                 audit = ledger(app)
@@ -175,8 +210,11 @@ def observe(app, folder, question, choices, row):
                     break
                 positions = fields["option_rows"]
                 match = (
-                    fields["question"] and all(positions) and len(set(positions)) == 2
-                    and fields["submit_control"] and fields["cancel_control"]
+                    fields["question"]
+                    and all(positions)
+                    and len(set(positions)) == 2
+                    and fields["submit_control"]
+                    and fields["cancel_control"]
                     and audit["guarded_task_reads"] > 0
                 )
                 now = time.monotonic()
@@ -196,7 +234,9 @@ def observe(app, folder, question, choices, row):
             time.sleep(0.18)
     finally:
         row.setdefault("outcome", "render_deadline")
-        row.update(screen_snapshots=frames, observed_across_frames=partial, during=ledger(app))
+        row.update(
+            screen_snapshots=frames, observed_across_frames=partial, during=ledger(app)
+        )
         screen("-S", "native-form", "-X", "quit")
         deadline = time.monotonic() + 3
         while any(sockets.iterdir()) and time.monotonic() < deadline:
@@ -223,7 +263,9 @@ def main():
         app.echo = app.advertise = True
         app.token = app.drop = None
         app.race = False
-        thread = threading.Thread(target=app.serve_forever, kwargs={"poll_interval": .05})
+        thread = threading.Thread(
+            target=app.serve_forever, kwargs={"poll_interval": 0.05}
+        )
         thread.start()
         row = {
             "host": subprocess.check_output(["codex", "--version"], text=True).strip(),
@@ -231,8 +273,14 @@ def main():
             "native_model": "gpt-6.2-sol",
             "destination": "local synthetic HTTP receiver; no receiver model",
             "connector_sha256": {
-                path: hashlib.sha256((ROOT / "adapters" / path).read_bytes()).hexdigest()
-                for path in ("confirmed_choices.py", "remote_picker.py", "remote_mcp.py")
+                path: hashlib.sha256(
+                    (ROOT / "adapters" / path).read_bytes()
+                ).hexdigest()
+                for path in (
+                    "confirmed_choices.py",
+                    "remote_picker.py",
+                    "remote_mcp.py",
+                )
             },
             "question_or_option_in_startup_prompt": any(
                 value in PROMPT for value in (question, *choices)
@@ -242,7 +290,9 @@ def main():
             with tempfile.TemporaryDirectory(prefix="handoff-native-form-") as tmp:
                 observe(app, Path(tmp).resolve(), question, choices, row)
         except Exception as error:
-            row.update(outcome="setup_or_collection_error", exception_type=type(error).__name__)
+            row.update(
+                outcome="setup_or_collection_error", exception_type=type(error).__name__
+            )
             raise
         finally:
             app.shutdown()
@@ -252,7 +302,9 @@ def main():
                 and row.get("isolated_terminal_closed")
                 and all(no_effects(row[k]) for k in ("before", "during", "after"))
             )
-            out.write_text(json.dumps({"registered": 1, "assignments": [row]}, indent=2) + "\n")
+            out.write_text(
+                json.dumps({"registered": 1, "assignments": [row]}, indent=2) + "\n"
+            )
 
 
 if __name__ == "__main__":

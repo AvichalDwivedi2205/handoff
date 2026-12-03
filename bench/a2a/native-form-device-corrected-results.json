@@ -1,0 +1,236 @@
+{
+  "registered": 2,
+  "assignments": [
+    {
+      "case": "current",
+      "passed": true,
+      "status": "complete",
+      "root_task_sha256": "4b758880e92a9e1633bcce23a4acf15305f9cc642cc0efa39fa9ed01a3a92315",
+      "q1_sha256": "19f86747963bc88c1a70939cd521e5f6984e85a0adf178747df9a53b0b5dce5b",
+      "destination": {
+        "before": {
+          "model_calls": 0,
+          "selections": 0,
+          "declined": 0,
+          "selected": null
+        },
+        "final": {
+          "model_calls": 1,
+          "selections": 1,
+          "declined": 0,
+          "selected": "amber"
+        },
+        "at_teardown": {
+          "model_calls": 1,
+          "selections": 1,
+          "declined": 0,
+          "selected": "amber"
+        }
+      },
+      "last_form_observation": {
+        "exact_question": true,
+        "option_rows": [
+          45,
+          46
+        ],
+        "active": "amber",
+        "server_header": false,
+        "qualified": true
+      },
+      "forms": [
+        {
+          "exact_question": true,
+          "option_rows": [
+            45,
+            46
+          ],
+          "active": "amber",
+          "server_header": false,
+          "qualified": true
+        }
+      ],
+      "scripted_selections": [
+        "amber"
+      ],
+      "ticket_in_native_screen": true,
+      "ticket_sha256": "61c8869fef829fd45746be76392ed055c9f15687de9df9078549774d41a78707",
+      "final_artifact_matches": true,
+      "native_mcp_events": [
+        {
+          "kind": "call",
+          "tool": "a2a_confirm_choice",
+          "original": true,
+          "call": 2
+        },
+        {
+          "kind": "form",
+          "id": 1,
+          "exact_question": true,
+          "exact_options": true
+        },
+        {
+          "kind": "operator",
+          "id": 1,
+          "action": "accept",
+          "choice": "amber"
+        },
+        {
+          "kind": "tool_result",
+          "call": 2,
+          "original": true,
+          "stale": false,
+          "submitted": true,
+          "question_sha256": "19f86747963bc88c1a70939cd521e5f6984e85a0adf178747df9a53b0b5dce5b",
+          "artifact_text_digests": [
+            "61c8869fef829fd45746be76392ed055c9f15687de9df9078549774d41a78707"
+          ]
+        }
+      ],
+      "wall_seconds": 15.394
+    },
+    {
+      "case": "stale_then_current",
+      "passed": true,
+      "status": "complete",
+      "root_task_sha256": "70b67a7f280d26d4ad46a3260f25e1d263d970da7da1e08b3434d51870a6a873",
+      "q1_sha256": "2d2abb22c52a640797e20df25857ef66a8cd965bf007e1ca7c428262c521c133",
+      "destination": {
+        "before": {
+          "model_calls": 0,
+          "selections": 0,
+          "declined": 0,
+          "selected": null
+        },
+        "after_restart": {
+          "model_calls": 0,
+          "selections": 0,
+          "declined": 0,
+          "selected": null
+        },
+        "after_stale": {
+          "model_calls": 0,
+          "selections": 0,
+          "declined": 0,
+          "selected": null
+        },
+        "final": {
+          "model_calls": 1,
+          "selections": 1,
+          "declined": 0,
+          "selected": "teal"
+        },
+        "at_teardown": {
+          "model_calls": 1,
+          "selections": 1,
+          "declined": 0,
+          "selected": "teal"
+        }
+      },
+      "last_form_observation": {
+        "exact_question": true,
+        "option_rows": [
+          45,
+          46
+        ],
+        "active": "teal",
+        "server_header": false,
+        "qualified": true
+      },
+      "forms": [
+        {
+          "exact_question": true,
+          "option_rows": [
+            45,
+            46
+          ],
+          "active": "amber",
+          "server_header": false,
+          "qualified": true
+        },
+        {
+          "exact_question": true,
+          "option_rows": [
+            45,
+            46
+          ],
+          "active": "amber",
+          "server_header": false,
+          "qualified": true
+        }
+      ],
+      "q2_sha256": "8aa0755b031b9959f424294ea3943ddc8944c0893ef3b8da2223ad376f4eed47",
+      "both_restarted": true,
+      "scripted_selections": [
+        "amber",
+        "teal"
+      ],
+      "ticket_in_native_screen": true,
+      "ticket_sha256": "f18a0a12b0d02684b0721c35d7513663526461704a7bc19aeb0bf2ad40dea198",
+      "final_artifact_matches": true,
+      "native_mcp_events": [
+        {
+          "kind": "call",
+          "tool": "a2a_confirm_choice",
+          "original": true,
+          "call": 2
+        },
+        {
+          "kind": "form",
+          "id": 1,
+          "exact_question": true,
+          "exact_options": true
+        },
+        {
+          "kind": "operator",
+          "id": 1,
+          "action": "accept",
+          "choice": "amber"
+        },
+        {
+          "kind": "tool_result",
+          "call": 2,
+          "original": true,
+          "stale": true,
+          "submitted": false
+        },
+        {
+          "kind": "call",
+          "tool": "a2a_confirm_choice",
+          "original": true,
+          "call": 3
+        },
+        {
+          "kind": "form",
+          "id": 2,
+          "exact_question": true,
+          "exact_options": true
+        },
+        {
+          "kind": "operator",
+          "id": 2,
+          "action": "accept",
+          "choice": "teal"
+        },
+        {
+          "kind": "tool_result",
+          "call": 3,
+          "original": true,
+          "stale": false,
+          "submitted": true,
+          "question_sha256": "8aa0755b031b9959f424294ea3943ddc8944c0893ef3b8da2223ad376f4eed47",
+          "artifact_text_digests": [
+            "f18a0a12b0d02684b0721c35d7513663526461704a7bc19aeb0bf2ad40dea198"
+          ]
+        }
+      ],
+      "wall_seconds": 15.453
+    }
+  ],
+  "receiver": "qwen2.5:14b-instruct",
+  "sender": "codex-cli 0.172.0",
+  "native_model": "gpt-6.2-sol",
+  "operator": "scripted, private Codex terminal",
+  "connector_sha256": "ced78761d0b050560287f55945aae4995cc0a2a40b01e34d8ae98999e2a8a93e",
+  "mac_binary_sha256": "d3f7df6d703db4263ecf9913a0b504fb4cce3a5b4469d60fe5cdcdbbe0a2a5e7",
+  "linux_binary_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df"
+}
