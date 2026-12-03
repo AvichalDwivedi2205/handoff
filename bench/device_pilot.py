@@ -157,6 +157,7 @@ def main():
             "bin": binary,
             "host": "claude",
             "disconnect_seconds": args.disconnect_seconds,
+            "retry_control": bool(args.disconnect_seconds or args.bridge),
         }
         if args.bridge:
             # Confine upstream sftp to this experiment's already authenticated SSH master.
@@ -225,6 +226,7 @@ def main():
                         "bin": remote_binary,
                         "host": "ollama",
                         "disconnect_seconds": args.disconnect_seconds,
+                        "retry_control": bool(args.disconnect_seconds or args.bridge),
                     }
                 ),
             ),
@@ -372,6 +374,7 @@ def main():
             "mac_model": CLAUDE,
             "linux_model": QWEN,
             "disconnect_seconds": args.disconnect_seconds,
+            "retry_control": bool(args.disconnect_seconds or args.bridge),
             "assignments": [],
         }
         for i in range(args.blocks):

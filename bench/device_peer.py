@@ -152,14 +152,11 @@ class Peer:
                     reply = read_line(conn)
                     if reply["id"] != self.rid:
                         raise RuntimeError("uncorrelated control reply")
-                    if self.config.get("disconnect_seconds"):
+                    if self.config.get("retry_control"):
                         conn.sendall((self.rid + "\n").encode())
                     return reply["answer"]
             except (OSError, EOFError):
-                if (
-                    not self.config.get("disconnect_seconds")
-                    or time.monotonic() >= deadline
-                ):
+                if not self.config.get("retry_control") or time.monotonic() >= deadline:
                     raise
                 self.count_retry()
                 time.sleep(0.1)
@@ -373,14 +370,14 @@ class Peer:
                                     json.dumps({"id": self.rid, "answer": reply}) + "\n"
                                 ).encode()
                             )
-                            if self.config.get("disconnect_seconds"):
+                            if self.config.get("retry_control"):
                                 with conn.makefile("rb") as ack:
                                     if ack.readline(128).decode().strip() != self.rid:
                                         raise EOFError("missing final receipt")
                             break
                         except (EOFError, ConnectionError):
                             if (
-                                not self.config.get("disconnect_seconds")
+                                not self.config.get("retry_control")
                                 or time.monotonic() >= deadline
                             ):
                                 raise
