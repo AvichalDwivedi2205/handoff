@@ -1,0 +1,30 @@
+{
+  "assignments": [
+    {
+      "sdk": "1.12.4",
+      "pydantic": "2.11.7",
+      "expected_revision": "2025-06-18",
+      "passed": true,
+      "callbacks": 1,
+      "negotiated_revision": "2025-06-18",
+      "guarded_sends": 1,
+      "effects": 1
+    },
+    {
+      "sdk": "1.25.0",
+      "pydantic": "2.14.4",
+      "expected_revision": "2025-11-25",
+      "passed": true,
+      "callbacks": 1,
+      "negotiated_revision": "2025-11-25",
+      "guarded_sends": 1,
+      "effects": 1
+    }
+  ],
+  "server_sdk": "2.3.0",
+  "sources": {
+    "confirmed_choices.py": "ced78761d0b050560287f55945aae4995cc0a2a40b01e34d8ae98999e2a8a93e",
+    "remote_mcp.py": "b347500dda41c0040f641154b05c4efd4d0fb98e5585b3ed0f0f6dc36a6161ac",
+    "remote_picker.py": "325a8353c9afb2accf4272365deefba50a00e7711582106572c39374358ded12"
+  }
+}

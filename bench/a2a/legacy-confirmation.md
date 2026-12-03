@@ -27,3 +27,11 @@ uv run --script bench/a2a/legacy_confirmation.py --baseline --connector "$old/ad
 uv run --script bench/a2a/legacy_confirmation.py --connector adapters/confirmed_choices.py --output /tmp/handoff-legacy-candidate.json
 uv run --script tests/confirmed_choices.py
 ```
+
+## Historical official client parsers
+
+A separate positive check launched each historical official Python client in its own pinned environment and connected it to the same frozen connector used in the comparison. SDK 1.12.4 with Pydantic 2.11.7 negotiated 2025-06-18. SDK 1.25.0 with Pydantic 2.14.4 negotiated 2025-11-25. Each parsed the actual form, including the emitted mode field, delivered the exact question and two configured options to one scripted callback, and submitted teal. The destination observed one guarded write and one corresponding effect per client. These two acceptance checks supplement the seven-case raw-wire comparison. [Client and server source digests and outcomes](legacy-sdk-smoke-results.json) · [Reproduction script](legacy_sdk_smoke.py)
+
+```sh
+uv run --script bench/a2a/legacy_sdk_smoke.py --output /tmp/handoff-historical-clients.json
+```
