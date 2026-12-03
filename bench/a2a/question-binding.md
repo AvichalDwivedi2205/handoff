@@ -89,6 +89,12 @@ uv run --script tests/confirmed_choices.py
 uv run --script bench/a2a/confirmed_choice_device.py "$host" --output /tmp/handoff-confirmed-device.json
 ```
 
+## What did a requester actually see in Codex?
+
+A scripted test operator used the real Codex terminal on the Mac to answer a Linux task. In the first case, choosing amber returned the corresponding Linux-only ticket in that same terminal. In the second, the operator left the first form open while another writer advanced the question. We restarted the Mac gateway and the Linux worker. Answering the still-open form produced a stale result, zero Linux model calls and zero selections. Codex reopened the current form under the original workflow instructions. Choosing teal returned the correct ticket, with one Qwen call and one committed selection.
+
+Both corrected assignments passed, taking 15.39 and 15.45 seconds including setup and audit. The first two registered attempts timed out because the test operator looked for a server-name heading that this Codex setup omits. No keys or decisions were sent in those attempts. Across all four attempts, two completed. The working cohort gave Codex the task and context IDs and explicit instructions to reopen a stale form. [Device plan](native-form-device-plan.md) · [First attempts](native-form-device-results.json) · [Corrected assignments and native observations](native-form-device-corrected-results.json) · [Device controller](native_form_device.py)
+
 ## Independent gateway processes
 
 In the registered local experiment, two gateway processes on a Mac shared the same SQLite profile and credential. The paired receiver used a return-only route. The two questions had different meanings, first a day and then a time. We sent a delayed day to the time question using a fresh message ID.
