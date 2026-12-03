@@ -8,6 +8,7 @@ on:
       - 'tests/a2a_client.mjs'
       - 'tests/a2a_streams.py'
       - 'tests/a2a_skills.py'
+      - 'tests/a2a_observer.py'
       - 'tests/a2a_turns.py'
       - 'tests/remote_stream_turns.py'
       - 'adapters/remote_mcp.py'
@@ -20,6 +21,7 @@ on:
       - 'tests/a2a_client.mjs'
       - 'tests/a2a_streams.py'
       - 'tests/a2a_skills.py'
+      - 'tests/a2a_observer.py'
       - 'tests/a2a_turns.py'
       - 'tests/remote_stream_turns.py'
       - 'adapters/remote_mcp.py'
@@ -58,5 +60,6 @@ jobs:
           python tests/a2a_turns.py --bin target/debug/handoff
           python tests/a2a_streams.py --bin target/debug/handoff --node-dir sdk-fixture
           python tests/a2a_skills.py --bin target/debug/handoff
+          python tests/a2a_observer.py --bin target/debug/handoff
           python -m pip install uv==0.13.5
           uv run --python 3.12 --script tests/remote_stream_turns.py --binary target/debug/handoff

@@ -40,6 +40,7 @@ struct Gateway {
     peer: String,
     scope: String,
     credential: [u8; 32],
+    read_credential: Option<[u8; 32]>,
     discovery: AgentCard,
     requests: Semaphore,
     waits: Semaphore,
@@ -771,11 +772,12 @@ async fn rpc(State(g): State<Arc<Gateway>>, headers: HeaderMap, body: Bytes) -> 
         .filter(|(scheme, _)| scheme.eq_ignore_ascii_case("bearer"))
         .map(|(_, t)| t)
         .unwrap_or("");
-    if !bool::from(
-        Sha256::digest(token.as_bytes())
-            .as_slice()
-            .ct_eq(&g.credential),
-    ) {
+    let digest = Sha256::digest(token.as_bytes());
+    let writer = bool::from(digest.as_slice().ct_eq(&g.credential));
+    let reader = g
+        .read_credential
+        .is_some_and(|key| bool::from(digest.as_slice().ct_eq(&key)));
+    if !writer && !reader {
         return (StatusCode::UNAUTHORIZED, [("www-authenticate", "Bearer")]).into_response();
     }
     let Ok(q) = serde_json::from_slice::<Value>(&body) else {
@@ -804,6 +806,13 @@ async fn rpc(State(g): State<Arc<Gateway>>, headers: HeaderMap, body: Bytes) -> 
         return rpc_error(id, INVALID);
     }
     let method = q["method"].as_str().expect("validated method");
+    if reader && !matches!(method, "GetTask" | "SubscribeToTask") {
+        return (
+            StatusCode::FORBIDDEN,
+            [("www-authenticate", r#"Bearer error="insufficient_scope""#)],
+        )
+            .into_response();
+    }
     let binding = matches!(
         method,
         "GetTask" | "SendMessage" | "SubscribeToTask" | "SendStreamingMessage"
@@ -910,6 +919,14 @@ async fn call(g: &Arc<Gateway>, method: &str, p: &Value, id: &Value, binding: bo
     }
 }
 
+fn bearer_digest(token: &str) -> Result<[u8; 32]> {
+    ensure!(
+        (32..=512).contains(&token.len()) && token.bytes().all(|c| c.is_ascii_graphic()),
+        "invalid bearer token length or characters"
+    );
+    Ok(Sha256::digest(token.as_bytes()).into())
+}
+
 #[tokio::main(flavor = "multi_thread", worker_threads = 2)]
 pub async fn serve(
     st: Store,
@@ -924,11 +941,14 @@ pub async fn serve(
     );
     let token = std::env::var("HANDOFF_A2A_TOKEN")
         .context("set HANDOFF_A2A_TOKEN to a random secret of at least 32 ASCII characters")?;
+    let credential = bearer_digest(&token)?;
+    let read_credential = std::env::var_os("HANDOFF_A2A_READ_TOKEN")
+        .map(|value| bearer_digest(value.to_str().context("invalid read-only bearer token")?))
+        .transpose()?;
     ensure!(
-        (32..=512).contains(&token.len()) && token.bytes().all(|c| c.is_ascii_graphic()),
-        "invalid bearer token length or characters"
+        read_credential != Some(credential),
+        "use different bearer tokens for the writer and reader"
     );
-    let credential: [u8; 32] = Sha256::digest(token.as_bytes()).into();
     let skills = load_skills(skills_file.as_deref())?;
     let scope = wire::hash(format!("{}:{}", hex::encode(credential), st.pk(&peer)?).as_bytes());
     st.db.execute_batch(TASK_SCHEMA)?;
@@ -961,6 +981,7 @@ pub async fn serve(
             peer,
             scope,
             credential,
+            read_credential,
             discovery: AgentCard::new(&endpoint, skills),
             requests: Semaphore::new(64),
             waits: Semaphore::new(32),
@@ -990,6 +1011,7 @@ mod tests {
             peer: "dest".into(),
             scope: "scope".into(),
             credential: [0; 32],
+            read_credential: None,
             discovery: AgentCard::new("http://127.0.0.1/a2a", load_skills(None)?),
             requests: Semaphore::new(1),
             waits: Semaphore::new(1),
