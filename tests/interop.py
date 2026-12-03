@@ -64,15 +64,16 @@ async def independent_agent(tmp):
             ClientSession(reader, writer) as session,
         ):
             await session.initialize()
-            challenge = secrets.token_hex(12)
-            response = await session.call_tool(
-                "a2a_ask", {"text": challenge, "message_id": str(uuid.uuid4())}
-            )
-            assert not response.is_error, response
-            message = json.loads(response.content[0].text)["message"]
-            assert (
-                message["parts"][0]["text"] == "Independent agent received " + challenge
-            )
+            for extra in ({}, {"wait_seconds": 2}):
+                challenge = secrets.token_hex(12)
+                response = await session.call_tool(
+                    "a2a_ask", {"text": challenge, "message_id": str(uuid.uuid4()), **extra}
+                )
+                assert not response.is_error, response
+                message = json.loads(response.content[0].text)["message"]
+                assert (
+                    message["parts"][0]["text"] == "Independent agent received " + challenge
+                )
         print(
             "PASS MCP bridge called a separate HTTP+JSON JavaScript SDK agent, receiving a direct message",
             flush=True,
@@ -316,6 +317,15 @@ if event["kind"] == "request":
                     break
                 await asyncio.sleep(0.1)
             assert body["artifacts"][0]["parts"][0]["text"] == ticket
+            waited = await session.call_tool(
+                "a2a_ask", {"text": GOAL, "message_id": str(uuid.uuid4()), "wait_seconds": 5}
+            )
+            assert not waited.is_error, waited
+            task = json.loads(waited.content[0].text)["task"]
+            assert task["status"]["state"] == "TASK_STATE_COMPLETED"
+            assert task["artifacts"][0]["parts"][0]["text"] == ticket
+            invalid = await session.call_tool("a2a_status", {"task_id": task["id"], "wait_seconds": 46})
+            assert invalid.is_error, invalid
         print(
             "PASS portable MCP-to-A2A bridge, discovery, ask and status through official Python clients",
             flush=True,
