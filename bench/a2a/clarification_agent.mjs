@@ -34,7 +34,8 @@ const executor = {
       events.publish(AgentEvent.task(Task.fromJSON(task)));
       events.finished();
     }
-    if (!message.taskId) {
+    // The SDK assigns taskId on the first message too. An existing task identifies a continuation.
+    if (!context.task) {
       const tag = /^record-([0-9a-f]{16})$/.exec(text)?.[1];
       if (!tag) return finish("TASK_STATE_FAILED","Unknown initial request.");
       db.prepare("INSERT INTO records(task,context,tag,amber,teal) VALUES(?,?,?,?,?)")

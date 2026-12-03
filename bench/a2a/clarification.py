@@ -24,6 +24,7 @@ from pathlib import Path
 import claude_turn
 import httpx
 from a2a.client import ClientConfig, ClientFactory
+from a2a.client.errors import A2AError
 from a2a.types import GetTaskRequest, Message, Part, Role, SendMessageRequest
 from google.protobuf.json_format import MessageToDict
 from native_effect import ROOT, SSH, codex_turn, next_line, stop
@@ -376,6 +377,8 @@ def main():
                     run_one(row, opts, base, audit, token, project)
             except (
                 OSError,
+                A2AError,
+                httpx.HTTPError,
                 RuntimeError,
                 StopIteration,
                 ValueError,
