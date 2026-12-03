@@ -1,0 +1,336 @@
+{
+  "smoke": {
+    "deadline_seconds": 120,
+    "mac_model": "claude-haiku-5-5",
+    "linux_model": "qwen2.5:14b-instruct",
+    "assignments": [
+      {
+        "direction": "mac_to_linux",
+        "arm": "handoff",
+        "block": 1,
+        "exact": true,
+        "seconds_to_origin": 9.169,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "direct",
+        "block": 1,
+        "exact": true,
+        "seconds_to_origin": 4.697,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "handoff",
+        "block": 1,
+        "exact": true,
+        "seconds_to_origin": 4.534,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "direct",
+        "block": 1,
+        "exact": true,
+        "seconds_to_origin": 4.273,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "direct",
+        "block": 2,
+        "exact": true,
+        "seconds_to_origin": 4.288,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "handoff",
+        "block": 2,
+        "exact": true,
+        "seconds_to_origin": 4.21,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "direct",
+        "block": 2,
+        "exact": true,
+        "seconds_to_origin": 4.618,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "handoff",
+        "block": 2,
+        "exact": true,
+        "seconds_to_origin": 4.775,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      }
+    ]
+  },
+  "replication": {
+    "deadline_seconds": 120,
+    "mac_model": "claude-haiku-5-5",
+    "linux_model": "qwen2.5:14b-instruct",
+    "assignments": [
+      {
+        "direction": "mac_to_linux",
+        "arm": "handoff",
+        "block": 1,
+        "exact": true,
+        "seconds_to_origin": 5.279,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "direct",
+        "block": 1,
+        "exact": true,
+        "seconds_to_origin": 4.392,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "handoff",
+        "block": 1,
+        "exact": true,
+        "seconds_to_origin": 4.43,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "direct",
+        "block": 1,
+        "exact": true,
+        "seconds_to_origin": 4.366,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "direct",
+        "block": 2,
+        "exact": true,
+        "seconds_to_origin": 3.938,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "handoff",
+        "block": 2,
+        "exact": true,
+        "seconds_to_origin": 4.461,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "direct",
+        "block": 2,
+        "exact": true,
+        "seconds_to_origin": 4.618,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "handoff",
+        "block": 2,
+        "exact": true,
+        "seconds_to_origin": 4.865,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "handoff",
+        "block": 3,
+        "exact": true,
+        "seconds_to_origin": 4.663,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "direct",
+        "block": 3,
+        "exact": true,
+        "seconds_to_origin": 4.764,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "handoff",
+        "block": 3,
+        "exact": true,
+        "seconds_to_origin": 4.355,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "direct",
+        "block": 3,
+        "exact": true,
+        "seconds_to_origin": 4.718,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "direct",
+        "block": 4,
+        "exact": true,
+        "seconds_to_origin": 4.299,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "handoff",
+        "block": 4,
+        "exact": true,
+        "seconds_to_origin": 4.491,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "direct",
+        "block": 4,
+        "exact": true,
+        "seconds_to_origin": 4.706,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "handoff",
+        "block": 4,
+        "exact": true,
+        "seconds_to_origin": 4.508,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "handoff",
+        "block": 5,
+        "exact": true,
+        "seconds_to_origin": 5.398,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "direct",
+        "block": 5,
+        "exact": true,
+        "seconds_to_origin": 4.602,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "handoff",
+        "block": 5,
+        "exact": true,
+        "seconds_to_origin": 4.853,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "direct",
+        "block": 5,
+        "exact": true,
+        "seconds_to_origin": 3.984,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "direct",
+        "block": 6,
+        "exact": true,
+        "seconds_to_origin": 4.281,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "linux_to_mac",
+        "arm": "handoff",
+        "block": 6,
+        "exact": true,
+        "seconds_to_origin": 4.186,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "direct",
+        "block": 6,
+        "exact": true,
+        "seconds_to_origin": 4.91,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      },
+      {
+        "direction": "mac_to_linux",
+        "arm": "handoff",
+        "block": 6,
+        "exact": true,
+        "seconds_to_origin": 5.055,
+        "receiver_exact": true,
+        "one_correct_tool_result": true,
+        "origin_exact": true
+      }
+    ]
+  }
+}

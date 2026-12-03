@@ -2,6 +2,8 @@
 
 Development is staying at 0.8.0. In the latest single-machine replication, a Codex user got six of six correct answers back in the original turn from an idle Claude Code receiver. The direct native control also completed six of six and had a lower median latency. Six Handoff lookups also recovered after an eight-second service interruption with only an outbound return path. The separate T3 enrollment pilot still requires direct user confirmation. [Live results and reproduction](bench/RECEIVER-PILOT.md) · [Connect a receiving session](adapters/README.md#connect-a-receiving-session) · [Current milestones](ROADMAP.md)
 
+On two physical devices, Claude Code on a Mac and Qwen on a Linux GPU server exchanged synthetic lookups in both directions. Handoff and a direct SSH control each returned 12/12 exact answers in the repeated run. Direct SSH had the lower median in both directions. [Two-device setup, timings and raw data](bench/TWO-DEVICE.md)
+
 Handoff delivers a question to a paired workspace and returns the recipient’s answer to the sender. A person can use the CLI, a tool-enabled agent can use MCP and a remote service can use A2A. The receiving workspace can stay offline until it is ready. A durable task ID lets the sender reconnect and retrieve the result.
 
 | What you already use | How to connect |
