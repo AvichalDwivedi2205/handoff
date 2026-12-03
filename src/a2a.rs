@@ -1,0 +1,406 @@
+//! A2A 1.0 text handoffs. The gateway shares the profile's durable outbox;
+//! the ordinary delivery service owns transport retries and return collection.
+use crate::{
+    Store,
+    wire::{self, Body},
+};
+use anyhow::{Context, Result, ensure};
+use axum::{
+    Json, Router,
+    body::Bytes,
+    extract::{DefaultBodyLimit, State},
+    http::{HeaderMap, StatusCode, Uri},
+    response::{IntoResponse, Response},
+    routing::{get, post},
+};
+use rusqlite::{OptionalExtension, TransactionBehavior, params};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    net::SocketAddr,
+    sync::{Arc, Mutex},
+    time::Duration,
+};
+use subtle::ConstantTimeEq;
+use tokio::sync::Semaphore;
+use uuid::Uuid;
+
+struct Gateway {
+    store: Mutex<Store>,
+    peer: String,
+    scope: String,
+    credential: [u8; 32],
+    endpoint: String,
+    requests: Semaphore,
+    waits: Semaphore,
+    replies: Option<tokio::sync::watch::Receiver<()>>,
+}
+
+#[derive(Debug)]
+struct Fault(i32, &'static str);
+type Rpc<T> = std::result::Result<T, Fault>;
+const INVALID: Fault = Fault(-32602, "Invalid parameters for this single-turn text skill");
+const INTERNAL: Fault = Fault(-32603, "Local handoff store unavailable");
+const MISSING: Fault = Fault(-32001, "Task not found");
+const UNSUPPORTED: Fault = Fault(-32004, "Operation not supported by this text handoff");
+const MEDIA: Fault = Fault(
+    -32005,
+    "Expected one text/plain part, up to 16384 UTF-8 bytes",
+);
+
+fn field<'a>(obj: &'a Value, name: &str) -> Rpc<&'a str> {
+    obj[name]
+        .as_str()
+        .filter(|s| !s.is_empty() && s.len() <= 512)
+        .ok_or(INVALID)
+}
+
+fn rpc_error(id: &Value, fault: Fault) -> Response {
+    Json(json!({"jsonrpc":"2.0","id":id,"error":{"code":fault.0,"message":fault.1}}))
+        .into_response()
+}
+
+async fn card(State(g): State<Arc<Gateway>>) -> Json<Value> {
+    Json(json!({
+        "name":"Handoff", "description":"Send a single text task to the paired workspace and retrieve its answer.",
+        "version":env!("CARGO_PKG_VERSION"),
+        "supportedInterfaces":[{"url":g.endpoint,"protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
+        "defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],
+        "capabilities":{"streaming":false,"pushNotifications":false},
+        "securitySchemes":{"access":{"httpAuthSecurityScheme":{"scheme":"Bearer"}}},
+        "securityRequirements":[{"schemes":{"access":{"list":[]}}}],
+        "skills":[{"id":"text-handoff","name":"Text handoff","description":"Submit one text part and read the paired recipient's reply.","tags":["handoff"]}]
+    }))
+}
+
+fn task(st: &Store, scope: &str, id: &str) -> Rpc<Value> {
+    let (context, mut failed): (String, bool) = st
+        .db
+        .query_row(
+            "SELECT context,failed FROM a2a_tasks WHERE scope=? AND id=?",
+            params![scope, id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(|_| INTERNAL)?
+        .ok_or(MISSING)?;
+    let mut status = st.status(id).map_err(|_| INTERNAL)?;
+    if !failed && status["expired"] == true && status["result_at_origin_connector"].is_null() {
+        // Pin the terminal observation even if an already-issued reply arrives after expiry.
+        failed = st.db.execute(
+            "UPDATE a2a_tasks SET failed=1 WHERE id=? AND NOT EXISTS(SELECT 1 FROM returns WHERE request=?)",
+            [id,id],
+        ).map_err(|_| INTERNAL)? == 1;
+        if !failed {
+            status = st.status(id).map_err(|_| INTERNAL)?;
+        }
+    }
+    let reply = &status["result_at_origin_connector"];
+    let state = if failed {
+        "TASK_STATE_FAILED"
+    } else if reply["answer"].is_string() {
+        "TASK_STATE_COMPLETED"
+    } else {
+        // A custody receipt says nothing about whether a human or agent has started work.
+        "TASK_STATE_SUBMITTED"
+    };
+    let mut task = json!({"id":id,"contextId":context,"status":{"state":state},"metadata":{"handoffCustody":status["custody"]}});
+    if state == "TASK_STATE_COMPLETED" {
+        task["artifacts"] =
+            json!([{"artifactId":id,"name":"Reply","parts":[{"text":reply["answer"]}]}]);
+    }
+    Ok(task)
+}
+
+fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
+    let msg = &p["message"];
+    let msg_id = field(msg, "messageId")?;
+    if msg["role"] != "ROLE_USER" || !msg.is_object() {
+        return Err(INVALID);
+    }
+    if let Some(id) = msg["taskId"].as_str().filter(|s| !s.is_empty()) {
+        task(st, &g.scope, id)?;
+        return Err(UNSUPPORTED);
+    }
+    let parts = msg["parts"].as_array().ok_or(MEDIA)?;
+    let [part] = parts.as_slice() else {
+        return Err(MEDIA);
+    };
+    if !part["raw"].is_null()
+        || !part["url"].is_null()
+        || !part["data"].is_null()
+        || part["mediaType"]
+            .as_str()
+            .is_some_and(|v| !v.is_empty() && v != "text/plain")
+    {
+        return Err(MEDIA);
+    }
+    let goal = part["text"]
+        .as_str()
+        .filter(|t| !t.trim().is_empty() && t.len() <= 16384)
+        .ok_or(MEDIA)?;
+    let cfg = &p["configuration"];
+    if (!cfg.is_null() && !cfg.is_object())
+        || cfg
+            .get("acceptedOutputModes")
+            .is_some_and(|v| !v.is_array())
+        || cfg
+            .get("historyLength")
+            .is_some_and(|v| v.as_u64().is_none())
+    {
+        return Err(INVALID);
+    }
+    if !cfg["taskPushNotificationConfig"].is_null() {
+        return Err(Fault(-32003, "Push notifications unavailable"));
+    }
+    if let Some(modes) = cfg["acceptedOutputModes"].as_array()
+        && !modes.is_empty()
+        && !modes
+            .iter()
+            .any(|m| m == "text/plain" || m == "text/*" || m == "*/*")
+    {
+        return Err(MEDIA);
+    }
+    if msg["extensions"].as_array().is_some_and(|v| !v.is_empty())
+        || msg["referenceTaskIds"]
+            .as_array()
+            .is_some_and(|v| !v.is_empty())
+    {
+        return Err(UNSUPPORTED);
+    }
+    let context = match msg.get("contextId") {
+        None => None,
+        Some(v) if v.as_str() == Some("") => None,
+        Some(_) => Some(field(msg, "contextId")?),
+    };
+    let fingerprint = wire::hash(&serde_json::to_vec(msg).map_err(|_| INTERNAL)?);
+    let tx = rusqlite::Transaction::new_unchecked(&st.db, TransactionBehavior::Immediate)
+        .map_err(|_| INTERNAL)?;
+    let old: Option<(String, String)> = tx
+        .query_row(
+            "SELECT id,fingerprint FROM a2a_tasks WHERE scope=? AND message=?",
+            params![g.scope, msg_id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(|_| INTERNAL)?;
+    let id = if let Some((id, original)) = old {
+        if original != fingerprint {
+            return Err(Fault(-32602, "Message ID already has different content"));
+        }
+        id
+    } else {
+        let id = Uuid::new_v4().to_string();
+        let context = context
+            .map(str::to_owned)
+            .unwrap_or_else(|| Uuid::new_v4().to_string());
+        let route: String = tx
+            .query_row(
+                "SELECT route FROM peers WHERE pk=? AND enabled=1",
+                [pk],
+                |r| r.get(0),
+            )
+            .map_err(|_| INTERNAL)?;
+        if route == "return-only" {
+            return Err(UNSUPPORTED);
+        }
+        st.queue(
+            &tx,
+            pk,
+            &id,
+            &Body::Ask {
+                goal: goal.into(),
+                request_check: false,
+                revision: None,
+                artifact: None,
+            },
+        )
+        .map_err(|_| INTERNAL)?;
+        tx.execute(
+            "INSERT INTO a2a_tasks(scope,message,fingerprint,id,context) VALUES(?,?,?,?,?)",
+            params![g.scope, msg_id, fingerprint, id, context],
+        )
+        .map_err(|_| INTERNAL)?;
+        id
+    };
+    tx.commit().map_err(|_| INTERNAL)?;
+    crate::pulse::Topic::Outbox.signal(&st.home);
+    task(st, &g.scope, &id)
+}
+
+async fn database(g: Arc<Gateway>, method: &'static str, params: Value) -> Rpc<Value> {
+    tokio::task::spawn_blocking(move || {
+        let st = g.store.lock().map_err(|_| INTERNAL)?;
+        crate::store::private_dir(&st.home).map_err(|_| INTERNAL)?;
+        let pk = st.pk(&g.peer).map_err(|_| MISSING)?;
+        match method {
+            "send" => submit(&st, &g, &pk, &params),
+            "get" => task(&st, &g.scope, field(&params, "id")?),
+            _ => unreachable!(),
+        }
+    })
+    .await
+    .map_err(|_| INTERNAL)?
+}
+
+async fn rpc(State(g): State<Arc<Gateway>>, headers: HeaderMap, body: Bytes) -> Response {
+    let token = headers
+        .get("authorization")
+        .and_then(|h| h.to_str().ok())
+        .and_then(|h| h.split_once(' '))
+        .filter(|(scheme, _)| scheme.eq_ignore_ascii_case("bearer"))
+        .map(|(_, t)| t)
+        .unwrap_or("");
+    if !bool::from(
+        Sha256::digest(token.as_bytes())
+            .as_slice()
+            .ct_eq(&g.credential),
+    ) {
+        return (StatusCode::UNAUTHORIZED, [("www-authenticate", "Bearer")]).into_response();
+    }
+    let Ok(q) = serde_json::from_slice::<Value>(&body) else {
+        return rpc_error(&Value::Null, Fault(-32700, "Parse error"));
+    };
+    let id = &q["id"];
+    if q["jsonrpc"] != "2.0" || !q["method"].is_string() || !(id.is_number() || id.is_string()) {
+        return rpc_error(&Value::Null, Fault(-32600, "Invalid JSON-RPC request"));
+    }
+    let version = headers
+        .get("a2a-version")
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or("0.3");
+    let mut numbers = version.split('.');
+    let supported = numbers.next() == Some("1")
+        && numbers.next() == Some("0")
+        && numbers
+            .next()
+            .is_none_or(|patch| !patch.is_empty() && patch.bytes().all(|b| b.is_ascii_digit()))
+        && numbers.next().is_none();
+    if !supported {
+        return rpc_error(id, Fault(-32009, "Supported A2A version is 1.0"));
+    }
+    let p = &q["params"];
+    if !p.is_object() || p["tenant"].as_str().is_some_and(|t| !t.is_empty()) {
+        return rpc_error(id, INVALID);
+    }
+    let Ok(_request) = g.requests.try_acquire() else {
+        return StatusCode::TOO_MANY_REQUESTS.into_response();
+    };
+    let result = match q["method"].as_str() {
+        Some("SendMessage") => {
+            let wait = match p["configuration"].get("returnImmediately") {
+                None => true,
+                Some(v) if v.is_boolean() => v == false,
+                _ => return rpc_error(id, INVALID),
+            };
+            let _wait = if wait {
+                match g.waits.try_acquire() {
+                    Ok(slot) => Some(slot),
+                    Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
+                }
+            } else {
+                None
+            };
+            let mut replies = g.replies.clone();
+            if let Some(rx) = &mut replies {
+                rx.mark_unchanged();
+            }
+            let mut state = database(g.clone(), "send", p.clone()).await;
+            let deadline = tokio::time::Instant::now() + Duration::from_secs(45);
+            let mut poll = Duration::from_millis(50);
+            while wait
+                && state
+                    .as_ref()
+                    .is_ok_and(|t| t["status"]["state"] == "TASK_STATE_SUBMITTED")
+            {
+                let lookup = json!({"id":state.as_ref().expect("submitted task")["id"]});
+                if tokio::time::Instant::now() >= deadline {
+                    return (StatusCode::GATEWAY_TIMEOUT,Json(json!({"jsonrpc":"2.0","id":id,
+                        "error":{"code":-32000,"message":"Wait timed out. Retrieve the durable task with GetTask.","data":{"taskId":lookup["id"]}}}))).into_response();
+                }
+                if let Some(rx) = &mut replies {
+                    let _ = tokio::time::timeout(poll, rx.changed()).await;
+                } else {
+                    tokio::time::sleep(poll).await;
+                }
+                poll = (poll * 2).min(Duration::from_millis(500));
+                state = database(g.clone(), "get", lookup).await;
+            }
+            state.map(|t| json!({"task":t}))
+        }
+        Some("GetTask") => database(g.clone(), "get", p.clone()).await,
+        Some("CancelTask") => database(g.clone(), "get", p.clone()).await.and(Err(Fault(
+            -32002,
+            "Dispatched handoffs cannot be cancelled",
+        ))),
+        Some("SendStreamingMessage" | "SubscribeToTask" | "ListTasks") => Err(UNSUPPORTED),
+        Some("GetExtendedAgentCard") => Err(Fault(-32007, "No extended agent card")),
+        Some(s) if s.contains("PushNotificationConfig") => {
+            Err(Fault(-32003, "Push notifications unavailable"))
+        }
+        _ => Err(Fault(-32601, "Method not found")),
+    };
+    match result {
+        Ok(result) => Json(json!({"jsonrpc":"2.0","id":id,"result":result})).into_response(),
+        Err(e) => rpc_error(id, e),
+    }
+}
+
+#[tokio::main(flavor = "multi_thread", worker_threads = 2)]
+pub async fn serve(
+    st: Store,
+    peer: String,
+    listen: SocketAddr,
+    public_url: Option<String>,
+) -> Result<()> {
+    ensure!(
+        listen.ip().is_loopback(),
+        "bind a loopback address and use SSH forwarding or an HTTPS reverse proxy"
+    );
+    let token = std::env::var("HANDOFF_A2A_TOKEN")
+        .context("set HANDOFF_A2A_TOKEN to a random secret of at least 32 ASCII characters")?;
+    ensure!(
+        (32..=512).contains(&token.len()) && token.bytes().all(|c| c.is_ascii_graphic()),
+        "invalid bearer token length or characters"
+    );
+    let credential: [u8; 32] = Sha256::digest(token.as_bytes()).into();
+    let scope = wire::hash(format!("{}:{}", hex::encode(credential), st.pk(&peer)?).as_bytes());
+    st.db.execute_batch("CREATE TABLE IF NOT EXISTS a2a_tasks(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,id TEXT NOT NULL UNIQUE,context TEXT NOT NULL,failed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(scope,message))")?;
+    let listener = tokio::net::TcpListener::bind(listen).await?;
+    let endpoint = match public_url {
+        Some(url) => {
+            let uri: Uri = url.parse()?;
+            ensure!(
+                uri.scheme_str() == Some("https")
+                    && uri.host().is_some()
+                    && uri.authority().is_some_and(|a| !a.as_str().contains('@'))
+                    && uri.query().is_none(),
+                "public-url must be an absolute HTTPS endpoint"
+            );
+            url
+        }
+        None => format!("http://{}/a2a", listener.local_addr()?),
+    };
+    let (tx, rx) = tokio::sync::watch::channel(());
+    let watcher = crate::pulse::Topic::Reply.listen(&st.home, move || {
+        tx.send_replace(());
+    });
+    let replies = watcher.as_ref().map(|_| rx);
+    let app = Router::new()
+        .route("/.well-known/agent-card.json", get(card))
+        .route("/a2a", post(rpc))
+        .layer(DefaultBodyLimit::max(80 * 1024))
+        .with_state(Arc::new(Gateway {
+            store: Mutex::new(st),
+            peer,
+            scope,
+            credential,
+            endpoint,
+            requests: Semaphore::new(64),
+            waits: Semaphore::new(32),
+            replies,
+        }));
+    eprintln!("Handoff A2A listening on {}", listener.local_addr()?);
+    axum::serve(listener, app).await?;
+    Ok(())
+}

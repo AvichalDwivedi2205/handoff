@@ -1,0 +1,550 @@
+//! Owner-scoped workers share a receiver's durable inbox. All ownership changes
+//! and the accepted reply are fenced by the same SQLite writer transaction.
+use crate::{
+    Store,
+    pulse::{Pulse, Topic},
+    wire,
+};
+use anyhow::{Context, Result, ensure};
+use rusqlite::{OptionalExtension, Transaction, TransactionBehavior, params};
+use serde_json::{Value, json};
+use std::sync::Arc;
+use std::{
+    sync::atomic::{AtomicBool, Ordering},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+};
+
+#[derive(Clone)]
+pub struct Worker {
+    peer: String,
+    name: String,
+    lease_ms: i64,
+    generation: i64,
+    work: Arc<Pulse>,
+}
+
+pub const MAX_BATCH: usize = 4;
+
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Completion {
+    pub claim_id: uuid::Uuid,
+    pub answer: String,
+}
+
+struct Claim {
+    request: String,
+    state: String,
+    expires: i64,
+    issued: i64,
+    reply: Option<String>,
+    answer_hash: Option<String>,
+}
+
+fn now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("system clock")
+        .as_millis() as i64
+}
+
+impl Claim {
+    fn result(&self, id: &str) -> Value {
+        let mut v = json!({"claim_id":id,"request_id":self.request,"state":self.state});
+        if self.state == "held" {
+            v["expires_at_ms"] = self.expires.into();
+        }
+        if self.state == "completed" {
+            v["reply_id"] = json!(self.reply);
+            v["accepted_by"] = "local_outbox".into();
+        }
+        v
+    }
+}
+
+fn prepare<'a>(st: &'a Store, peer: &str, name: &str) -> Result<(Transaction<'a>, String)> {
+    ensure!(
+        !name.is_empty()
+            && name.len() <= 100
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)),
+        "invalid worker name"
+    );
+    st.db.execute_batch("
+            CREATE TABLE IF NOT EXISTS worker_access(
+                peer TEXT NOT NULL, worker TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1,
+                generation INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(peer,worker));
+            CREATE TABLE IF NOT EXISTS worker_claims(
+                peer TEXT NOT NULL, worker TEXT NOT NULL, claim_id TEXT NOT NULL,
+                request TEXT NOT NULL, state TEXT NOT NULL, expires INTEGER NOT NULL, answer_hash TEXT,
+                PRIMARY KEY(peer,worker,claim_id));
+            CREATE TABLE IF NOT EXISTS worker_successors(
+                peer TEXT NOT NULL, worker TEXT NOT NULL, completed_claim TEXT NOT NULL,
+                next_claim TEXT, PRIMARY KEY(peer,worker,completed_claim));
+            CREATE TABLE IF NOT EXISTS worker_exchanges(
+                peer TEXT NOT NULL, worker TEXT NOT NULL, first_claim TEXT NOT NULL,
+                fingerprint TEXT NOT NULL, successors TEXT NOT NULL, PRIMARY KEY(peer,worker,first_claim));
+            CREATE UNIQUE INDEX IF NOT EXISTS worker_held ON worker_claims(peer,request) WHERE state='held';
+            CREATE INDEX IF NOT EXISTS worker_text_inbox ON incoming(peer)
+                WHERE reply IS NULL AND json_extract(body,'$.kind')='ask'
+                AND json_extract(body,'$.artifact') IS NULL AND json_extract(body,'$.request_check') IS NOT 1;
+        ")?;
+    let tx = Transaction::new_unchecked(&st.db, TransactionBehavior::Immediate)?;
+    let pk = st.pk(peer)?;
+    tx.execute(
+        "INSERT INTO worker_access(peer,worker) VALUES(?,?) ON CONFLICT DO NOTHING",
+        params![pk, name],
+    )?;
+    Ok((tx, pk))
+}
+
+pub fn set_access(st: &Store, peer: &str, name: &str, enabled: bool) -> Result<Value> {
+    let (tx, pk) = prepare(st, peer, name)?;
+    tx.execute(
+        "UPDATE worker_access SET enabled=?,generation=generation+1 WHERE peer=? AND worker=? AND enabled!=?",
+        params![enabled, pk, name, enabled],
+    )?;
+    let released = if enabled {
+        0
+    } else {
+        tx.execute(
+            "UPDATE worker_claims SET state='revoked' WHERE peer=? AND worker=? AND state='held'",
+            params![pk, name],
+        )?
+    };
+    tx.commit()?;
+    Ok(json!({"peer":peer,"worker":name,"enabled":enabled,"released_claims":released}))
+}
+
+fn generation(tx: &Transaction<'_>, pk: &str, name: &str) -> Result<i64> {
+    tx.query_row(
+        "SELECT generation FROM worker_access WHERE peer=? AND worker=? AND enabled=1",
+        params![pk, name],
+        |row| row.get(0),
+    )
+    .optional()?
+    .context("worker access disabled")
+}
+
+impl Worker {
+    pub fn open(st: &Store, peer: String, name: String, seconds: u32) -> Result<Self> {
+        let (tx, pk) = prepare(st, &peer, &name)?;
+        let generation = generation(&tx, &pk, &name)?;
+        tx.commit()?;
+        Ok(Self {
+            peer,
+            name,
+            lease_ms: i64::from(seconds) * 1000,
+            generation,
+            work: Arc::new(Pulse::new(&st.home, Topic::Work)),
+        })
+    }
+
+    // Acquiring the write lock precedes both the authorization and the time check.
+    fn transaction<'a>(&self, st: &'a Store) -> Result<(Transaction<'a>, String, i64)> {
+        let tx = Transaction::new_unchecked(&st.db, TransactionBehavior::Immediate)?;
+        let pk = st.pk(&self.peer)?;
+        ensure!(
+            generation(&tx, &pk, &self.name)? == self.generation,
+            "worker access changed; reconnect"
+        );
+        Ok((tx, pk, now_ms()))
+    }
+
+    fn lookup(&self, tx: &Transaction<'_>, pk: &str, id: &str, now: i64) -> Result<Option<Claim>> {
+        let found = tx.query_row(
+            "SELECT c.request,c.state,c.expires,i.issued,i.reply,c.answer_hash FROM worker_claims c
+             JOIN incoming i ON i.peer=c.peer AND i.id=c.request
+             WHERE c.peer=? AND c.worker=? AND c.claim_id=?",
+            params![pk, self.name, id],
+            |row| Ok(Claim {
+                request: row.get(0)?,
+                state: row.get(1)?,
+                expires: row.get(2)?,
+                issued: row.get(3)?,
+                reply: row.get(4)?,
+                answer_hash: row.get(5)?,
+            }),
+        ).optional()?;
+        let Some(mut claim) = found else {
+            return Ok(None);
+        };
+        if claim.state == "held" && (claim.reply.is_some() || claim.expires <= now) {
+            claim.state = if claim.reply.is_some() {
+                "answered_elsewhere"
+            } else {
+                "expired"
+            }
+            .into();
+            tx.execute(
+                "UPDATE worker_claims SET state=? WHERE peer=? AND worker=? AND claim_id=?",
+                params![claim.state, pk, self.name, id],
+            )?;
+        }
+        Ok(Some(claim))
+    }
+
+    fn expiry(&self, now: i64, issued: i64) -> i64 {
+        (now + self.lease_ms).min((issued + wire::TTL + 1) * 1000)
+    }
+
+    fn claim_once(&self, st: &Store, id: &str) -> Result<Option<Value>> {
+        let (tx, pk, now) = self.transaction(st)?;
+        let result = if let Some(prior) = self.lookup(&tx, &pk, id, now)? {
+            Some(self.assignment(st, id, &prior)?)
+        } else {
+            self.take_available(st, &tx, &pk, id, now)?
+        };
+        tx.commit()?;
+        Ok(result)
+    }
+
+    fn take_available(
+        &self,
+        st: &Store,
+        tx: &Transaction<'_>,
+        pk: &str,
+        id: &str,
+        now: i64,
+    ) -> Result<Option<Value>> {
+        // Selection does not depend on the recent-inbox display limit or on a
+        // client's wall clock. An older worker loses its claim before reassignment.
+        let next: Option<(String, i64)> = tx.query_row(
+                "SELECT i.id,i.issued FROM incoming i WHERE i.peer=? AND i.reply IS NULL
+                 AND json_extract(i.body,'$.kind')='ask' AND json_extract(i.body,'$.artifact') IS NULL
+                 AND json_extract(i.body,'$.request_check') IS NOT 1 AND i.issued>=?
+                 AND NOT EXISTS (SELECT 1 FROM worker_claims c WHERE c.peer=i.peer AND c.request=i.id
+                                 AND c.state='held' AND c.expires>?)
+                 ORDER BY i.rowid LIMIT 1",
+                params![pk, now / 1000 - wire::TTL, now],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            ).optional()?;
+        let Some((request, issued)) = next else {
+            return Ok(None);
+        };
+        let expires = self.expiry(now, issued);
+        tx.execute(
+            "UPDATE worker_claims SET state='expired' WHERE peer=? AND request=? AND state='held'",
+            params![pk, request],
+        )?;
+        tx.execute(
+                "INSERT INTO worker_claims(peer,worker,claim_id,request,state,expires) VALUES(?,?,?,?,'held',?)",
+                params![pk, self.name, id, request, expires],
+            )?;
+        let claim = Claim {
+            request,
+            issued,
+            expires,
+            state: "held".into(),
+            reply: None,
+            answer_hash: None,
+        };
+        Ok(Some(self.assignment(st, id, &claim)?))
+    }
+
+    fn assignment(&self, st: &Store, id: &str, claim: &Claim) -> Result<Value> {
+        let mut result = claim.result(id);
+        if claim.state == "held" {
+            let read = st.read(&self.peer, &claim.request)?;
+            result["peer"] = json!(self.peer);
+            result["message"] = read["message"].clone();
+        }
+        Ok(result)
+    }
+
+    pub fn claim(&self, st: &Store, id: &str, wait: u64, cancelled: &AtomicBool) -> Result<Value> {
+        let deadline = Instant::now() + Duration::from_secs(wait);
+        loop {
+            if cancelled.load(Ordering::Relaxed) {
+                return Ok(json!({"state":"cancelled","claim_id":id}));
+            }
+            let seen = self.work.version();
+            if let Some(result) = self.claim_once(st, id)? {
+                return Ok(result);
+            }
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Ok(json!({"state":"empty","claim_id":id}));
+            }
+            self.work
+                .wait(seen, remaining.min(Duration::from_millis(150)));
+        }
+    }
+
+    pub fn update(&self, st: &Store, id: &str, renew: bool) -> Result<Value> {
+        let (tx, pk, now) = self.transaction(st)?;
+        let mut claim = self
+            .lookup(&tx, &pk, id, now)?
+            .context("unknown claim for this worker")?;
+        if claim.state == "held" {
+            if renew {
+                claim.expires = claim.expires.max(self.expiry(now, claim.issued));
+            } else {
+                claim.state = "released".into();
+            }
+            tx.execute(
+                "UPDATE worker_claims SET state=?,expires=? WHERE peer=? AND worker=? AND claim_id=?",
+                params![claim.state, claim.expires, pk, self.name, id],
+            )?;
+        }
+        tx.commit()?;
+        Ok(claim.result(id))
+    }
+
+    fn successor(
+        &self,
+        st: &Store,
+        tx: &Transaction<'_>,
+        pk: &str,
+        completed: &str,
+        now: i64,
+        replay: bool,
+    ) -> Result<Value> {
+        if replay {
+            let saved: Option<String> = tx.query_row(
+                "SELECT next_claim FROM worker_successors WHERE peer=? AND worker=? AND completed_claim=?",
+                params![pk, self.name, completed], |row| row.get(0),
+            ).optional()?.context("original completion did not request a successor")?;
+            let Some(id) = saved else {
+                return Ok(json!({"state":"empty"}));
+            };
+            let claim = self
+                .lookup(tx, pk, &id, now)?
+                .context("missing successor claim")?;
+            return self.assignment(st, &id, &claim);
+        }
+        let id = uuid::Uuid::new_v4().to_string();
+        let next = self.take_available(st, tx, pk, &id, now)?;
+        tx.execute(
+            "INSERT INTO worker_successors(peer,worker,completed_claim,next_claim) VALUES(?,?,?,?)",
+            params![pk, self.name, completed, next.as_ref().map(|_| &id)],
+        )?;
+        Ok(next.unwrap_or_else(|| json!({"state":"empty"})))
+    }
+
+    fn finish_held(
+        &self,
+        st: &Store,
+        tx: &Transaction<'_>,
+        pk: &str,
+        id: &str,
+        claim: &mut Claim,
+        answer: &str,
+    ) -> Result<()> {
+        let queued = st.queue_reply(tx, &self.peer, &claim.request, answer, None)?;
+        claim.reply = Some(queued["id"].as_str().context("missing reply ID")?.into());
+        claim.state = "completed".into();
+        tx.execute(
+            "UPDATE worker_claims SET state='completed',answer_hash=? WHERE peer=? AND worker=? AND claim_id=?",
+            params![wire::hash(answer.as_bytes()), pk, self.name, id],
+        )?;
+        Ok(())
+    }
+
+    /// The first completed claim identifies the exchange. Its immutable manifest
+    /// binds every answer and the requested capacity, including an empty reservation.
+    pub fn exchange(&self, st: &Store, answers: &[Completion], capacity: usize) -> Result<Value> {
+        ensure!(
+            (1..=MAX_BATCH).contains(&answers.len()) && capacity <= MAX_BATCH,
+            "invalid exchange size"
+        );
+        for (i, answer) in answers.iter().enumerate() {
+            ensure!(
+                !answers[..i].iter().any(|a| a.claim_id == answer.claim_id),
+                "duplicate claim in exchange"
+            );
+            ensure!(
+                !answer.answer.trim().is_empty() && answer.answer.len() <= 16384,
+                "invalid answer"
+            );
+        }
+        let anchor = answers[0].claim_id.to_string();
+        let fingerprint = wire::hash(&serde_json::to_vec(&(answers, capacity))?);
+        let (tx, pk, now) = self.transaction(st)?;
+        let saved: Option<(String,String)> = tx.query_row(
+            "SELECT fingerprint,successors FROM worker_exchanges WHERE peer=? AND worker=? AND first_claim=?",
+            params![pk,self.name,anchor], |r| Ok((r.get(0)?,r.get(1)?)),
+        ).optional()?;
+        if let Some((original, _)) = &saved {
+            ensure!(
+                *original == fingerprint,
+                "exchange retry changed the original arguments"
+            );
+        }
+        let mut completed = Vec::new();
+        for answer in answers {
+            let id = answer.claim_id.to_string();
+            let mut claim = self
+                .lookup(&tx, &pk, &id, now)?
+                .with_context(|| format!("unknown claim {id}"))?;
+            if saved.is_some() {
+                ensure!(claim.state == "completed", "missing completed claim {id}");
+            } else {
+                ensure!(
+                    claim.state == "held",
+                    "claim {id} is {}; exchange refused",
+                    claim.state
+                );
+                self.finish_held(st, &tx, &pk, &id, &mut claim, &answer.answer)?;
+            }
+            completed.push(claim.result(&id));
+        }
+        let mut next = Vec::new();
+        if let Some((_, encoded)) = saved {
+            for id in serde_json::from_str::<Vec<String>>(&encoded)? {
+                let claim = self
+                    .lookup(&tx, &pk, &id, now)?
+                    .context("missing exchange successor")?;
+                next.push(self.assignment(st, &id, &claim)?);
+            }
+        } else {
+            let mut ids = Vec::new();
+            for _ in 0..capacity {
+                let id = uuid::Uuid::new_v4().to_string();
+                let Some(assignment) = self.take_available(st, &tx, &pk, &id, now)? else {
+                    break;
+                };
+                ids.push(id);
+                next.push(assignment);
+            }
+            tx.execute("INSERT INTO worker_exchanges(peer,worker,first_claim,fingerprint,successors) VALUES(?,?,?,?,?)",
+                params![pk,self.name,anchor,fingerprint,serde_json::to_string(&ids)?])?;
+        }
+        tx.commit()?;
+        Topic::Outbox.signal(&st.home);
+        Ok(json!({"completed":completed,"next":next}))
+    }
+
+    pub fn complete(&self, st: &Store, id: &str, answer: &str, claim_next: bool) -> Result<Value> {
+        let (tx, pk, now) = self.transaction(st)?;
+        let mut claim = self
+            .lookup(&tx, &pk, id, now)?
+            .context("unknown claim for this worker")?;
+        let replay = claim.state == "completed";
+        match claim.state.as_str() {
+            "completed" => ensure!(
+                claim.answer_hash.as_ref() == Some(&wire::hash(answer.as_bytes())),
+                "a different answer was already committed"
+            ),
+            "held" => self.finish_held(st, &tx, &pk, id, &mut claim, answer)?,
+            _ => {
+                tx.commit()?;
+                anyhow::bail!("claim is {}; completion refused", claim.state);
+            }
+        }
+        let mut result = claim.result(id);
+        if claim_next {
+            result["next"] = self.successor(st, &tx, &pk, id, now, replay)?;
+        }
+        tx.commit()?;
+        Topic::Outbox.signal(&st.home);
+        Ok(result)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        store,
+        wire::{Body, Message},
+    };
+    use uuid::Uuid;
+
+    #[test]
+    fn failed_claim_commit_rolls_back_the_outgoing_reply() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let home = tmp.path().join("profile");
+        store::init(&home, "manual", "worker", tmp.path(), None)?;
+        let st = Store::load(&home)?;
+        let source = wire::Identity::load(&wire::new_secret())?;
+        st.pair("source", &source.public, "return-only")?;
+        let id = Uuid::new_v4().to_string();
+        st.receive(
+            &wire::seal(
+                &source,
+                &st.identity.public,
+                &Message {
+                    id: id.clone(),
+                    issued: wire::now(),
+                    body: Body::Ask {
+                        goal: "answer me".into(),
+                        revision: None,
+                        artifact: None,
+                        request_check: false,
+                    },
+                },
+            )?,
+            false,
+        )?;
+        let w = Worker::open(&st, "source".into(), "test".into(), 30)?;
+        let claim_id = Uuid::new_v4().to_string();
+        assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["request_id"], id);
+        st.db.execute_batch(
+            "CREATE TEMP TRIGGER fault BEFORE UPDATE OF state ON worker_claims
+            WHEN NEW.state='completed' BEGIN SELECT RAISE(ABORT,'simulated commit failure'); END;",
+        )?;
+        assert!(w.complete(&st, &claim_id, "answer", false).is_err());
+        let queued = || {
+            st.db.query_row(
+                "SELECT count(*) FROM outgoing WHERE json_extract(body,'$.kind')='reply'",
+                [],
+                |row| row.get::<_, i64>(0),
+            )
+        };
+        assert_eq!(queued()?, 0);
+        assert!(st.inbox()?[0]["reply_id"].is_null());
+        assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["state"], "held");
+        st.db.execute_batch("DROP TRIGGER fault")?;
+        st.db.execute_batch(
+            "CREATE TEMP TRIGGER fault BEFORE INSERT ON worker_successors
+             BEGIN SELECT RAISE(ABORT,'simulated successor failure'); END;",
+        )?;
+        assert!(w.complete(&st, &claim_id, "answer", true).is_err());
+        assert_eq!(queued()?, 0);
+        assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["state"], "held");
+        st.db.execute_batch("DROP TRIGGER fault")?;
+        let next_request = Uuid::new_v4().to_string();
+        st.receive(
+            &wire::seal(
+                &source,
+                &st.identity.public,
+                &Message {
+                    id: next_request.clone(),
+                    issued: wire::now(),
+                    body: Body::Ask {
+                        goal: "next".into(),
+                        revision: None,
+                        artifact: None,
+                        request_check: false,
+                    },
+                },
+            )?,
+            false,
+        )?;
+        st.db.execute_batch(
+            "CREATE TEMP TRIGGER fault BEFORE INSERT ON worker_exchanges
+            BEGIN SELECT RAISE(ABORT,'simulated failure after reservation'); END;",
+        )?;
+        let batch = [Completion {
+            claim_id: Uuid::parse_str(&claim_id)?,
+            answer: "answer".into(),
+        }];
+        assert!(w.exchange(&st, &batch, 4).is_err());
+        assert_eq!(queued()?, 0);
+        assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["state"], "held");
+        let count: i64 = st.db.query_row(
+            "SELECT count(*) FROM worker_claims WHERE request=?",
+            [&next_request],
+            |row| row.get(0),
+        )?;
+        assert_eq!(count, 0);
+        st.db.execute_batch("DROP TRIGGER fault")?;
+        let done = w.complete(&st, &claim_id, "answer", false)?;
+        assert_eq!(w.complete(&st, &claim_id, "answer", false)?, done);
+        assert!(w.complete(&st, &claim_id, "answer", true).is_err());
+        assert_eq!(queued()?, 1);
+        Ok(())
+    }
+}
