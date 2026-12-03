@@ -1,0 +1,23 @@
+{
+  "cli": "2.1.332 (Claude Code)",
+  "model": "claude-haiku-5-5",
+  "tools_flag": "",
+  "exit": 0,
+  "seconds": 3.069,
+  "init_tools": [
+    "StructuredOutput"
+  ],
+  "tool_uses": [
+    "StructuredOutput"
+  ],
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "result": "{\"marker\":\"SYNTHETIC-OK\"}",
+    "structured_output": {
+      "marker": "SYNTHETIC-OK"
+    },
+    "total_cost_usd": 0.0026386,
+    "num_turns": 2
+  }
+}

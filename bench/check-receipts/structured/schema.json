@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "status": {"type": "string", "enum": ["PASS", "FAIL"]},
+    "exit_code": {"type": "integer", "enum": [0, 1]},
+    "revision": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "test_name": {"type": "string", "minLength": 1},
+    "receipt": {"type": "string", "pattern": "^[0-9a-f]{32}$"}
+  },
+  "required": ["status", "exit_code", "revision", "test_name", "receipt"]
+}
