@@ -46,25 +46,33 @@ def pending_question(task, task_id, context_id):
     return message
 
 
-def supports_form(ctx):
+def advertises_form(ctx):
     capabilities = ctx.client_capabilities
     elicitation = capabilities.elicitation if capabilities else None
-    return not (
-        not ctx.protocol_version
-        or ctx.protocol_version < "2026-07-28"
-        or elicitation is None
-        or (elicitation.form is None and elicitation.url is not None)
+    return elicitation is not None and (
+        elicitation.form is not None or elicitation.url is None
     )
+
+
+def supports_form(ctx):
+    return bool(
+        ctx.protocol_version
+        and ctx.protocol_version >= "2026-07-28"
+        and advertises_form(ctx)
+    )
+
+
+def choice_schema(choices):
+    return {
+        "type": "object",
+        "properties": {"choice": {"type": "string", "enum": list(choices)}},
+        "required": ["choice"],
+    }
 
 
 def choice_form(question, choices, state):
     form = types.ElicitRequestFormParams(
-        message=question,
-        requested_schema={
-            "type": "object",
-            "properties": {"choice": {"type": "string", "enum": choices}},
-            "required": ["choice"],
-        },
+        message=question, requested_schema=choice_schema(choices)
     )
     return types.InputRequiredResult(
         input_requests={"choice": types.ElicitRequest(params=form)},
@@ -77,6 +85,10 @@ def read_decision(ctx, choices):
     response = responses.get("choice")
     if set(responses) != {"choice"} or not isinstance(response, types.ElicitResult):
         raise ToolError("Expected one host form response")
+    return checked_decision(response, choices)
+
+
+def checked_decision(response, choices):
     result = {"action": response.action}
     if response.action == "accept":
         content = response.content or {}

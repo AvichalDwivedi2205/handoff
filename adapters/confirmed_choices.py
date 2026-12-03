@@ -4,6 +4,7 @@
 # ///
 """Scoped MCP connector that submits decisions only after a trusted host form."""
 
+import asyncio
 import hashlib
 import os
 import time
@@ -16,6 +17,7 @@ from google.protobuf.json_format import MessageToDict
 from mcp import types
 from mcp.server.mcpserver import Context, MCPServer, RequestStateSecurity
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.shared.exceptions import NoBackChannelError
 from pydantic import TypeAdapter
 from remote_mcp import (
     WaitSeconds,
@@ -29,7 +31,10 @@ from remote_mcp import (
 )
 from remote_picker import (
     Choices,
+    advertises_form,
+    checked_decision,
     choice_form,
+    choice_schema,
     pending_question,
     read_decision,
     supports_form,
@@ -148,24 +153,48 @@ async def a2a_confirm_choice(
         raise ToolError(STALE)
     message = pending_question(snapshot, task_id, context_id)
     fields["question_id"] = message.message_id
-    if not supports_form(ctx):
-        return {**fields, "action": "unsupported"}
-    # The capability is process-local. Its lifespan fixes the destination, credentials
-    # and ordered choice configuration. MCP seals its ID to this tool and its arguments.
-    digest = hashlib.sha256(message.SerializeToString(deterministic=True)).digest()
-    if form is None:
+    if ctx.protocol_version in {"2025-06-18", "2025-11-25"} and advertises_form(ctx):
+        # On handshake-based stdio the host answers during this call. Recheck
+        # the exact displayed message before writing under the remote condition.
+        try:
+            async with asyncio.timeout(FORM_TTL):
+                response = await ctx.session.elicit_form(
+                    message.parts[0].text,
+                    choice_schema(session.choices),
+                    related_request_id=ctx.request_context.request_id,
+                )
+        except NoBackChannelError:
+            return {**fields, "action": "unsupported"}
+        except TimeoutError as exc:
+            raise ToolError("The host form expired. Open a fresh form.") from exc
+        decision = checked_decision(response, session.choices)
+        if decision["action"] == "accept":
+            current, call = await bound_task(client, task_id, context_id)
+            if (
+                current.status.state != snapshot.status.state
+                or current.status.message != message
+            ):
+                raise ToolError(STALE)
         mid = str(uuid.uuid4())
-        session.forms[mid] = Form(
-            message.message_id, digest, time.monotonic() + FORM_TTL
-        )
-        return choice_form(message.parts[0].text, list(session.choices), mid)
-    if digest != form.digest:
-        raise ToolError(STALE)
+    elif supports_form(ctx):
+        # MCP seals the form ID to this process, tool, arguments and TTL.
+        digest = hashlib.sha256(message.SerializeToString(deterministic=True)).digest()
+        if form is None:
+            mid = str(uuid.uuid4())
+            session.forms[mid] = Form(
+                message.message_id, digest, time.monotonic() + FORM_TTL
+            )
+            return choice_form(message.parts[0].text, session.choices, mid)
+        if digest != form.digest:
+            raise ToolError(STALE)
+        if decision["action"] == "accept":
+            form.attempted = True
+    else:
+        return {**fields, "action": "unsupported"}
     if decision["action"] != "accept":
         return {**fields, "action": decision["action"]}
-    form.attempted = True
     msg = user_message(decision["choice"], mid, task_id, context_id)
-    sent = await submit_message(client, msg, 40, binding=(call, form.question_id))
+    sent = await submit_message(client, msg, 40, binding=(call, message.message_id))
     return {**fields, "action": "submitted", "message_id": mid, "result": sent}
 
 
