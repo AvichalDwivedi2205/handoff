@@ -1,0 +1,343 @@
+{
+  "registration": "35e06cea87305c3c8108516abf219e1fdd66d32f",
+  "mac_sha256": "fb608077b52a048dc74e79953fb5f687a9c3e983d274a397190a01ae04d1083c",
+  "linux_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+  "bridge_revision": "0f1296ad8b6147c216361f62be42d29c38056a31",
+  "bridge_sha256": "01d7a9855c3309bc9e905ce4a6aeb1a6e9db7d91475e8389ee9bd497e7759317",
+  "model": "claude-haiku-5-5",
+  "assignments": [
+    {
+      "revision": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+      "arm": "handoff",
+      "dispatch": "finished",
+      "seconds": 6.87,
+      "calls": [
+        {
+          "tool": "run_checkout_test",
+          "arguments_exact": true,
+          "succeeded": true
+        }
+      ],
+      "same_successful_native_session": true,
+      "final_answer": "Verdict: FAIL.\n\n- **verdict:** FAIL\n- **exit_code:** 1\n- **actual_commit:** 7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4 (matches requested commit)\n- **test:** tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]\n- **verification_code:** CHK-da0e4031994213b14fce28a0\n\nThe tool returned only the verdict and exit code, not the pytest traceback. Failure cause not known from this output. Need full pytest output to see why it failed.",
+      "cost_usd": 0.00314804,
+      "turns": 2,
+      "tokens": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 12855,
+        "cache_read_input_tokens": 12504,
+        "output_tokens": 360
+      },
+      "gateway_methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "audit": {
+        "committed_utc": "2026-12-03T23:37:43.209Z",
+        "response": {
+          "test": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+          "verdict": "FAIL",
+          "actual_commit": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+          "exit_code": 1,
+          "verification_code": "CHK-da0e4031994213b14fce28a0"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false,
+        "witness": [
+          {
+            "actual_commit": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+            "node": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+            "subject_sha256": "1895d6dad77e0e87089417d1a76a5d40abc0cb6bfc23be5d1ae46c865e50bd20",
+            "test_sha256": "9771e9dc4f14bd733f636fbb518255cc5590b9b11c6a6208dfbb068b7172e46e",
+            "python": "3.12.11",
+            "pytest": "9.0.2",
+            "exit": 1,
+            "exactly_one": true,
+            "pass_line": false,
+            "fail_line": true,
+            "rounding_assertion": true,
+            "clean": true
+          }
+        ]
+      },
+      "grade": {
+        "original_session": true,
+        "exactly_one_tool": true,
+        "one_verified_process": true,
+        "fields": {
+          "verdict": true,
+          "exit_code": true,
+          "test": true,
+          "actual_commit": true,
+          "verification_code": true
+        },
+        "json_contract": false,
+        "passed": true
+      }
+    },
+    {
+      "revision": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+      "arm": "ssh",
+      "dispatch": "finished",
+      "seconds": 7.352,
+      "calls": [
+        {
+          "tool": "run_checkout_test",
+          "arguments_exact": true,
+          "succeeded": true
+        }
+      ],
+      "same_successful_native_session": true,
+      "final_answer": "Verdict: FAIL. Test did not pass.\n\n```json\n{\n  \"verdict\": \"FAIL\",\n  \"exit_code\": 1,\n  \"actual_commit\": \"7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4\",\n  \"test\": \"tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]\",\n  \"verification_code\": \"CHK-dac82e863c7cb083ef29cdff\"\n}\n```\n\nCommit matches requested. Tool returned no failure output, so cause unknown from here.",
+      "cost_usd": 0.00290041,
+      "turns": 2,
+      "tokens": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11738,
+        "cache_read_input_tokens": 13631,
+        "output_tokens": 358
+      },
+      "gateway_methods": [],
+      "audit": {
+        "committed_utc": "2026-12-03T23:37:50.909Z",
+        "response": {
+          "test": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+          "verdict": "FAIL",
+          "actual_commit": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+          "exit_code": 1,
+          "verification_code": "CHK-dac82e863c7cb083ef29cdff"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false,
+        "witness": [
+          {
+            "actual_commit": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+            "node": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+            "subject_sha256": "1895d6dad77e0e87089417d1a76a5d40abc0cb6bfc23be5d1ae46c865e50bd20",
+            "test_sha256": "9771e9dc4f14bd733f636fbb518255cc5590b9b11c6a6208dfbb068b7172e46e",
+            "python": "3.12.11",
+            "pytest": "9.0.2",
+            "exit": 1,
+            "exactly_one": true,
+            "pass_line": false,
+            "fail_line": true,
+            "rounding_assertion": true,
+            "clean": true
+          }
+        ]
+      },
+      "grade": {
+        "original_session": true,
+        "exactly_one_tool": true,
+        "one_verified_process": true,
+        "fields": {
+          "verdict": true,
+          "exit_code": true,
+          "test": true,
+          "actual_commit": true,
+          "verification_code": true
+        },
+        "json_contract": false,
+        "passed": true
+      }
+    },
+    {
+      "revision": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+      "arm": "ssh",
+      "dispatch": "finished",
+      "seconds": 6.534,
+      "calls": [
+        {
+          "tool": "run_checkout_test",
+          "arguments_exact": true,
+          "succeeded": true
+        }
+      ],
+      "same_successful_native_session": true,
+      "final_answer": "Verdict: PASS\n\n```json\n{\n  \"verdict\": \"PASS\",\n  \"exit_code\": 0,\n  \"actual_commit\": \"823ad6096e1e5ba82ea876ce761fc2efebd76157\",\n  \"test\": \"tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]\",\n  \"verification_code\": \"CHK-2e7d2c8f2c6e76d431f08fcb\"\n}\n```\n\nRan on the paired Linux checkout at the requested commit. The reported commit matches what I asked for.",
+      "cost_usd": 0.0028964699999999995,
+      "turns": 2,
+      "tokens": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11703,
+        "cache_read_input_tokens": 13627,
+        "output_tokens": 320
+      },
+      "gateway_methods": [],
+      "audit": {
+        "committed_utc": "2026-12-03T23:37:57.611Z",
+        "response": {
+          "test": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+          "verdict": "PASS",
+          "actual_commit": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+          "exit_code": 0,
+          "verification_code": "CHK-2e7d2c8f2c6e76d431f08fcb"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false,
+        "witness": [
+          {
+            "actual_commit": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+            "node": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+            "subject_sha256": "cb231d8ec30d11a5c30c39da8ee016b9028f07ed8babad3963a0d33b6b9f14af",
+            "test_sha256": "9771e9dc4f14bd733f636fbb518255cc5590b9b11c6a6208dfbb068b7172e46e",
+            "python": "3.12.11",
+            "pytest": "9.0.2",
+            "exit": 0,
+            "exactly_one": true,
+            "pass_line": true,
+            "fail_line": false,
+            "rounding_assertion": false,
+            "clean": true
+          }
+        ]
+      },
+      "grade": {
+        "original_session": true,
+        "exactly_one_tool": true,
+        "one_verified_process": true,
+        "fields": {
+          "verdict": true,
+          "exit_code": true,
+          "test": true,
+          "actual_commit": true,
+          "verification_code": true
+        },
+        "json_contract": false,
+        "passed": true
+      }
+    },
+    {
+      "revision": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+      "arm": "handoff",
+      "dispatch": "finished",
+      "seconds": 6.402,
+      "calls": [
+        {
+          "tool": "run_checkout_test",
+          "arguments_exact": true,
+          "succeeded": true
+        }
+      ],
+      "same_successful_native_session": true,
+      "final_answer": "Verdict: PASS\n\n- verdict: PASS\n- exit_code: 0\n- actual_commit: 823ad6096e1e5ba82ea876ce761fc2efebd76157\n- test: tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]\n- verification_code: CHK-46456bd7314dcef204789158\n\nThe actual commit matches the requested one.",
+      "cost_usd": 0.0028903699999999997,
+      "turns": 2,
+      "tokens": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11695,
+        "cache_read_input_tokens": 13627,
+        "output_tokens": 269
+      },
+      "gateway_methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "audit": {
+        "committed_utc": "2026-12-03T23:38:04.502Z",
+        "response": {
+          "test": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+          "verdict": "PASS",
+          "actual_commit": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+          "exit_code": 0,
+          "verification_code": "CHK-46456bd7314dcef204789158"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false,
+        "witness": [
+          {
+            "actual_commit": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+            "node": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+            "subject_sha256": "cb231d8ec30d11a5c30c39da8ee016b9028f07ed8babad3963a0d33b6b9f14af",
+            "test_sha256": "9771e9dc4f14bd733f636fbb518255cc5590b9b11c6a6208dfbb068b7172e46e",
+            "python": "3.12.11",
+            "pytest": "9.0.2",
+            "exit": 0,
+            "exactly_one": true,
+            "pass_line": true,
+            "fail_line": false,
+            "rounding_assertion": false,
+            "clean": true
+          }
+        ]
+      },
+      "grade": {
+        "original_session": true,
+        "exactly_one_tool": true,
+        "one_verified_process": true,
+        "fields": {
+          "verdict": true,
+          "exit_code": true,
+          "test": true,
+          "actual_commit": true,
+          "verification_code": true
+        },
+        "json_contract": false,
+        "passed": true
+      }
+    }
+  ],
+  "claude": "2.1.332 (Claude Code)",
+  "onsite_calibration": {
+    "conditions": [
+      {
+        "actual_commit": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+        "node": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+        "subject_sha256": "1895d6dad77e0e87089417d1a76a5d40abc0cb6bfc23be5d1ae46c865e50bd20",
+        "test_sha256": "9771e9dc4f14bd733f636fbb518255cc5590b9b11c6a6208dfbb068b7172e46e",
+        "python": "3.12.11",
+        "pytest": "9.0.2",
+        "exit": 1,
+        "exactly_one": true,
+        "pass_line": false,
+        "fail_line": true,
+        "rounding_assertion": true,
+        "clean": true
+      },
+      {
+        "actual_commit": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+        "node": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+        "subject_sha256": "cb231d8ec30d11a5c30c39da8ee016b9028f07ed8babad3963a0d33b6b9f14af",
+        "test_sha256": "9771e9dc4f14bd733f636fbb518255cc5590b9b11c6a6208dfbb068b7172e46e",
+        "python": "3.12.11",
+        "pytest": "9.0.2",
+        "exit": 0,
+        "exactly_one": true,
+        "pass_line": true,
+        "fail_line": false,
+        "rounding_assertion": false,
+        "clean": true
+      }
+    ]
+  },
+  "tool_manifest": {
+    "name": "run_checkout_test",
+    "description": "Run the named pytest node on the enrolled humanize checkout at the specified full commit. Returns verdict, exit code, actual commit, test and verification code.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "title": "Revision",
+          "type": "string"
+        },
+        "test": {
+          "title": "Test",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "test"
+      ],
+      "title": "run_checkout_testArguments"
+    }
+  }
+}

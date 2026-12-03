@@ -1,0 +1,32 @@
+{
+  "conditions": [
+    {
+      "actual_commit": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+      "node": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+      "subject_sha256": "1895d6dad77e0e87089417d1a76a5d40abc0cb6bfc23be5d1ae46c865e50bd20",
+      "test_sha256": "9771e9dc4f14bd733f636fbb518255cc5590b9b11c6a6208dfbb068b7172e46e",
+      "python": "3.12.11",
+      "pytest": "9.0.2",
+      "exit": 1,
+      "exactly_one": true,
+      "pass_line": false,
+      "fail_line": true,
+      "rounding_assertion": true,
+      "clean": true
+    },
+    {
+      "actual_commit": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+      "node": "tests/test_filesize.py::test_naturalsize[test_args70-1.0 MB]",
+      "subject_sha256": "cb231d8ec30d11a5c30c39da8ee016b9028f07ed8babad3963a0d33b6b9f14af",
+      "test_sha256": "9771e9dc4f14bd733f636fbb518255cc5590b9b11c6a6208dfbb068b7172e46e",
+      "python": "3.12.11",
+      "pytest": "9.0.2",
+      "exit": 0,
+      "exactly_one": true,
+      "pass_line": true,
+      "fail_line": false,
+      "rounding_assertion": false,
+      "clean": true
+    }
+  ]
+}
