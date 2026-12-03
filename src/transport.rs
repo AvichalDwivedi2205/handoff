@@ -102,20 +102,44 @@ fn ssh_exchange(route: &str, packet: &str) -> Result<Value> {
         host,
     ]);
     cmd.arg(format!(r#""$HOME/.local/bin/handoff" --home "$HOME/.local/share/handoff/profiles/{profile}" receive"#));
-    let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
-    let result = (|| -> Result<Value> {
+    // SSH keepalives cover the connection, including when the remote process
+    // itself is stuck. Bound the complete exchange, including pipe I/O and exit.
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    runtime.block_on(ssh_frame(cmd, packet, Duration::from_secs(15)))
+}
+
+async fn ssh_frame(cmd: Command, packet: &str, budget: Duration) -> Result<Value> {
+    use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt};
+    let mut child = tokio::process::Command::from(cmd)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()?;
+    let result = tokio::time::timeout(budget, async {
         let mut stdin = child.stdin.take().context("SSH stdin")?;
-        writeln!(stdin, "{packet}")?;
+        stdin.write_all(packet.as_bytes()).await?;
+        stdin.write_all(b"\n").await?;
         drop(stdin);
-        Ok(serde_json::from_slice(&frame(
-            child.stdout.take().context("SSH stdout")?,
-        )?)?)
-    })();
-    if result.is_err() {
-        let _ = child.kill();
+        let stdout = child.stdout.take().context("SSH stdout")?;
+        let mut reader = tokio::io::BufReader::new(stdout.take(MAX_FRAME as u64 + 1));
+        let mut bytes = Vec::new();
+        reader.read_until(b'\n', &mut bytes).await?;
+        ensure!(
+            !bytes.is_empty() && bytes.len() <= MAX_FRAME,
+            "invalid frame length"
+        );
+        let response = serde_json::from_slice(&bytes)?;
+        ensure!(child.wait().await?.success(), "SSH receive failed");
+        Ok(response)
+    })
+    .await;
+    if !matches!(result, Ok(Ok(_))) {
+        // Reap the local ssh client. Its peer may already have committed the packet.
+        let _ = child.kill().await;
     }
-    ensure!(child.wait()?.success(), "SSH receive failed");
-    result
+    result.context("SSH exchange timed out")?
 }
 fn socket_exchange(path: &str, packet: &str) -> Result<Value> {
     let mut sock = UnixStream::connect(path)?;
@@ -450,4 +474,44 @@ pub fn serve(
         let _ = writeln!(stream, "{reply}");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod ssh_deadline_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn deadline_covers_blocked_input_silent_receiver_and_missing_exit() {
+        for (script, payload) in [
+            ("exec sleep 20", "x".repeat(MAX_FRAME)),
+            ("cat >/dev/null; exec sleep 20", String::new()),
+            ("cat >/dev/null; echo '{}'; exec sleep 20", String::new()),
+        ] {
+            let mut cmd = Command::new("sh");
+            cmd.args(["-c", script]);
+            let result = tokio::time::timeout(
+                Duration::from_secs(3),
+                ssh_frame(cmd, &payload, Duration::from_millis(150)),
+            )
+            .await
+            .unwrap();
+            assert_eq!(result.unwrap_err().to_string(), "SSH exchange timed out");
+        }
+    }
+
+    #[tokio::test]
+    async fn receipt_requires_valid_json_and_a_successful_exit() {
+        for (script, ok) in [
+            ("cat", true),
+            ("cat; exit 1", false),
+            ("echo invalid", false),
+        ] {
+            let mut cmd = Command::new("sh");
+            cmd.args(["-c", script]);
+            assert_eq!(
+                ssh_frame(cmd, "{}", Duration::from_secs(2)).await.is_ok(),
+                ok
+            );
+        }
+    }
 }
