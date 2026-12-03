@@ -1,0 +1,614 @@
+{
+  "assignments": [
+    {
+      "block": 1,
+      "choice": "amber",
+      "host": "claude",
+      "mode": "default",
+      "passed": false,
+      "native": {
+        "seconds": 8.193,
+        "exit": 0,
+        "receiver_reported_unknown_request": true,
+        "same_session": true,
+        "success": true,
+        "model": "claude-haiku-5-5",
+        "tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "other_tools": [],
+        "completed_tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "diagnostics": []
+      },
+      "observed_argument_shapes": [
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        }
+      ],
+      "methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "business_calls": 6,
+      "stream_sends": 0,
+      "application_rows": 0,
+      "model_calls": 0,
+      "effects": 0,
+      "visible_ticket_count": 0,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": false,
+        "one_model_and_effect": false,
+        "correct_selected": false,
+        "visible_ticket_exact": false,
+        "canonical_task_matches": false
+      }
+    },
+    {
+      "block": 1,
+      "choice": "amber",
+      "host": "cursor",
+      "mode": "opt_in",
+      "passed": false,
+      "native": {
+        "timeout": true,
+        "seconds": 120.217,
+        "exit": 143,
+        "diagnostics": [],
+        "stream_events": 85,
+        "same_session": true,
+        "model": "Auto Balance",
+        "rejected_tools": [],
+        "tools": [
+          "getMcpToolsToolCall",
+          "getMcpToolsToolCall",
+          "a2a_ask"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": false,
+        "success": false,
+        "completed_tools": [
+          "getMcpToolsToolCall",
+          "getMcpToolsToolCall",
+          "a2a_ask"
+        ],
+        "receiver_reported_unknown_request": true
+      },
+      "observed_argument_shapes": [
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        }
+      ],
+      "methods": [
+        "card",
+        "SendStreamingMessage",
+        "GetTask"
+      ],
+      "business_calls": 2,
+      "stream_sends": 1,
+      "application_rows": 0,
+      "model_calls": 0,
+      "effects": 0,
+      "visible_ticket_count": 0,
+      "visible_question": false,
+      "visible_has_text": false,
+      "checks": {
+        "native_final_in_original": false,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": false,
+        "one_model_and_effect": false,
+        "correct_selected": false,
+        "visible_ticket_exact": false,
+        "canonical_task_matches": false
+      }
+    },
+    {
+      "block": 1,
+      "choice": "amber",
+      "host": "claude",
+      "mode": "opt_in",
+      "passed": false,
+      "native": {
+        "seconds": 7.807,
+        "exit": 0,
+        "receiver_reported_unknown_request": true,
+        "same_session": true,
+        "success": true,
+        "model": "claude-haiku-5-5",
+        "tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "other_tools": [],
+        "completed_tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "diagnostics": []
+      },
+      "observed_argument_shapes": [
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        }
+      ],
+      "methods": [
+        "card",
+        "SendStreamingMessage",
+        "GetTask",
+        "SendStreamingMessage",
+        "GetTask"
+      ],
+      "business_calls": 4,
+      "stream_sends": 2,
+      "application_rows": 0,
+      "model_calls": 0,
+      "effects": 0,
+      "visible_ticket_count": 0,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": false,
+        "one_model_and_effect": false,
+        "correct_selected": false,
+        "visible_ticket_exact": false,
+        "canonical_task_matches": false
+      }
+    },
+    {
+      "block": 1,
+      "choice": "amber",
+      "host": "cursor",
+      "mode": "default",
+      "passed": false,
+      "native": {
+        "seconds": 28.975,
+        "exit": 0,
+        "diagnostics": [],
+        "stream_events": 105,
+        "same_session": true,
+        "model": "Auto Balance",
+        "rejected_tools": [],
+        "tools": [
+          "getMcpToolsToolCall",
+          "getMcpToolsToolCall",
+          "getMcpToolsToolCall",
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": true,
+        "success": true,
+        "completed_tools": [
+          "getMcpToolsToolCall",
+          "getMcpToolsToolCall",
+          "getMcpToolsToolCall",
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "receiver_reported_unknown_request": true
+      },
+      "observed_argument_shapes": [
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        }
+      ],
+      "methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "business_calls": 6,
+      "stream_sends": 0,
+      "application_rows": 0,
+      "model_calls": 0,
+      "effects": 0,
+      "visible_ticket_count": 0,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": false,
+        "one_model_and_effect": false,
+        "correct_selected": false,
+        "visible_ticket_exact": false,
+        "canonical_task_matches": false
+      }
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "host": "cursor",
+      "mode": "default",
+      "passed": false,
+      "native": {
+        "seconds": 27.313,
+        "exit": 0,
+        "diagnostics": [],
+        "stream_events": 69,
+        "same_session": true,
+        "model": "Auto Balance",
+        "rejected_tools": [],
+        "tools": [
+          "getMcpToolsToolCall",
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": true,
+        "success": true,
+        "completed_tools": [
+          "getMcpToolsToolCall",
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "receiver_reported_unknown_request": true
+      },
+      "observed_argument_shapes": [
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        }
+      ],
+      "methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "business_calls": 6,
+      "stream_sends": 0,
+      "application_rows": 0,
+      "model_calls": 0,
+      "effects": 0,
+      "visible_ticket_count": 0,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": false,
+        "one_model_and_effect": false,
+        "correct_selected": false,
+        "visible_ticket_exact": false,
+        "canonical_task_matches": false
+      }
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "host": "claude",
+      "mode": "opt_in",
+      "passed": false,
+      "native": {
+        "seconds": 8.508,
+        "exit": 0,
+        "receiver_reported_unknown_request": true,
+        "same_session": true,
+        "success": true,
+        "model": "claude-haiku-5-5",
+        "tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "other_tools": [],
+        "completed_tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "diagnostics": []
+      },
+      "observed_argument_shapes": [
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        }
+      ],
+      "methods": [
+        "card",
+        "SendStreamingMessage",
+        "GetTask",
+        "SendStreamingMessage",
+        "GetTask"
+      ],
+      "business_calls": 4,
+      "stream_sends": 2,
+      "application_rows": 0,
+      "model_calls": 0,
+      "effects": 0,
+      "visible_ticket_count": 0,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": false,
+        "one_model_and_effect": false,
+        "correct_selected": false,
+        "visible_ticket_exact": false,
+        "canonical_task_matches": false
+      }
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "host": "cursor",
+      "mode": "opt_in",
+      "passed": false,
+      "native": {
+        "seconds": 24.616,
+        "exit": 0,
+        "diagnostics": [],
+        "stream_events": 91,
+        "same_session": true,
+        "model": "Auto Balance",
+        "rejected_tools": [],
+        "tools": [
+          "getMcpToolsToolCall",
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "native_ask": true,
+        "other_tools": [],
+        "cursor_success": true,
+        "success": true,
+        "completed_tools": [
+          "getMcpToolsToolCall",
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "receiver_reported_unknown_request": true
+      },
+      "observed_argument_shapes": [
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        }
+      ],
+      "methods": [
+        "card",
+        "SendStreamingMessage",
+        "GetTask",
+        "SendStreamingMessage",
+        "GetTask"
+      ],
+      "business_calls": 4,
+      "stream_sends": 2,
+      "application_rows": 0,
+      "model_calls": 0,
+      "effects": 0,
+      "visible_ticket_count": 0,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": false,
+        "one_model_and_effect": false,
+        "correct_selected": false,
+        "visible_ticket_exact": false,
+        "canonical_task_matches": false
+      }
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "host": "claude",
+      "mode": "default",
+      "passed": false,
+      "native": {
+        "seconds": 9.013,
+        "exit": 0,
+        "receiver_reported_unknown_request": true,
+        "same_session": true,
+        "success": true,
+        "model": "claude-haiku-5-5",
+        "tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "other_tools": [],
+        "completed_tools": [
+          "a2a_ask",
+          "a2a_ask"
+        ],
+        "diagnostics": []
+      },
+      "observed_argument_shapes": [
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        },
+        {
+          "input": "sentence_with_reference",
+          "positive_wait": true,
+          "bound": false,
+          "guarded": false
+        }
+      ],
+      "methods": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "business_calls": 6,
+      "stream_sends": 0,
+      "application_rows": 0,
+      "model_calls": 0,
+      "effects": 0,
+      "visible_ticket_count": 0,
+      "visible_question": false,
+      "visible_has_text": true,
+      "checks": {
+        "native_final_in_original": true,
+        "connector_called": true,
+        "tools_scoped": true,
+        "one_root": false,
+        "one_model_and_effect": false,
+        "correct_selected": false,
+        "visible_ticket_exact": false,
+        "canonical_task_matches": false
+      }
+    }
+  ],
+  "adapter_commit": "1660767f75bb198ce3a8cab3c7978e174061240c",
+  "packages": {
+    "a2a-sdk": "1.4.0",
+    "mcp": "2.3.0",
+    "httpx": "0.29.0"
+  },
+  "sha256": {
+    "mac_gateway": "27f81ca519fde58a1e3860b5903050f0155bd63498895d9e694c929c168350c7",
+    "driver": "5e52deff8ea99f332cd41236bd2d61c02683d497d7177758107fe766660a9af9",
+    "plan": "d27ef25f14dc84401d3e30b4d6953aece21c8199b490064b2f2fdb6d8a223028",
+    "worker": "03accfa5553d532c13c915d64acef5fc0b43239a5e995c1cb417385925f4b43c",
+    "relay": "952fbea50f144bd890339c04eabb02cf00bb5d46e51a7e9e675328491b6f9af9",
+    "cursor_helper": "ce67d5d05ed089c7457398cfd0e5ad912c967f4d35dfb3bf18d939800b6f1023",
+    "claude_collector": "239c67d86fae48825d2c90580917eaa5ecbc741360572ba5e50e22482bc11210",
+    "adapter": "1f93acb6c1507d0bda2f1c75e06d7980268ff4634c9875f9978fd32dca1bf983",
+    "linux_binary": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df"
+  },
+  "host_versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "cursor-agent": "2026.12.02-8b70b6c"
+  },
+  "summary": {
+    "claude_default": {
+      "passed": 0,
+      "assigned": 2,
+      "median_s": 8.603,
+      "gateway_methods": {
+        "card": 2,
+        "SendMessage": 4,
+        "SubscribeToTask": 4,
+        "GetTask": 4
+      },
+      "effects": 0
+    },
+    "claude_opt_in": {
+      "passed": 0,
+      "assigned": 2,
+      "median_s": 8.157499999999999,
+      "gateway_methods": {
+        "card": 2,
+        "SendStreamingMessage": 4,
+        "GetTask": 4
+      },
+      "effects": 0
+    },
+    "cursor_default": {
+      "passed": 0,
+      "assigned": 2,
+      "median_s": 28.144,
+      "gateway_methods": {
+        "card": 2,
+        "SendMessage": 4,
+        "SubscribeToTask": 4,
+        "GetTask": 4
+      },
+      "effects": 0
+    },
+    "cursor_opt_in": {
+      "passed": 0,
+      "assigned": 2,
+      "median_s": 72.4165,
+      "gateway_methods": {
+        "card": 2,
+        "SendStreamingMessage": 3,
+        "GetTask": 3
+      },
+      "effects": 0
+    }
+  }
+}
