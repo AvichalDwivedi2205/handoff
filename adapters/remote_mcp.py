@@ -139,7 +139,7 @@ async def a2a_ask(
     task_id: str | None = None,
     context_id: str | None = None,
 ) -> dict:
-    """Send a user message. For an input-required task, relay the question in status.message as the entire user-facing reply, verbatim, unless the user requested another format. Wait for the user's decision. To answer on the same task, supply its task_id, its returned context_id if available, and a fresh message_id. Reuse the message ID only for the same message. Optionally wait up to 45 seconds after acceptance."""
+    """Send a user message. To answer a task's question, supply its task_id, its returned context_id if available, and a fresh message_id for the answer. Reuse the message ID only for the same message. Optionally wait up to 45 seconds after acceptance."""
     if not text.strip() or not message_id.strip():
         raise ValueError("Both text and message_id are required")
     msg = Message(message_id=message_id, role=Role.ROLE_USER, parts=[Part(text=text)])
@@ -175,7 +175,7 @@ async def a2a_ask(
 
 @server.tool()
 async def a2a_status(task_id: str, ctx: Context, wait_seconds: WaitSeconds = 0) -> dict:
-    """Read a task and its output artifacts. For an input-required task, relay the question in status.message as the entire user-facing reply, verbatim, unless the user requested another format. Wait for the user's decision. Optionally wait up to 45 seconds after the read for a pending task to advance."""
+    """Read a task and its output artifacts. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input."""
     client = await ctx.request_context.lifespan_context()
     task = await client.get_task(GetTaskRequest(id=task_id))
     if task.id != task_id:
