@@ -151,6 +151,9 @@ enum Cmd {
         /// Print an MCP client configuration for this receiver and exit.
         #[arg(long)]
         print_config: bool,
+        /// Offer only the two MCP tools for opening and answering this request.
+        #[arg(long, value_parser = request_uuid)]
+        for_notice: Option<String>,
         /// Run one scoped action as JSON for a host with CLI access. Omit to serve MCP.
         #[command(subcommand)]
         action: Option<WorkerAction>,
@@ -168,14 +171,34 @@ enum Cmd {
 enum WorkerAction {
     /// Inspect the current grant without consuming any message.
     Ready,
+    /// Reserve an unopened notification for a local launcher. Returns only routing metadata.
+    NextNotice {
+        #[arg(long)]
+        host: String,
+        #[arg(long, default_value_t=0, value_parser=clap::value_parser!(u64).range(0..=45))]
+        wait_seconds: u64,
+    },
+    /// After checking the previous native turn, park its reservation and allow the next notice.
+    ParkNotice {
+        #[arg(value_parser = request_uuid)]
+        request_id: String,
+    },
+    /// Inspect a claim without acquiring a lease or opening a message.
+    ClaimStatus { claim_id: Uuid },
     /// Open only this notice under an exclusive text-request lease.
     Open {
-        request_id: Uuid,
+        #[arg(value_parser = request_uuid)]
+        request_id: String,
         #[arg(long)]
         claim_id: Uuid,
     },
     /// Return an answer under an existing claim.
     Complete { claim_id: Uuid, answer: String },
+}
+
+fn request_uuid(value: &str) -> Result<String, uuid::Error> {
+    Uuid::parse_str(value)?;
+    Ok(value.to_owned())
 }
 
 #[derive(Clone, clap::ValueEnum)]
@@ -393,23 +416,38 @@ fn run() -> Result<()> {
             name,
             lease_seconds,
             print_config,
+            for_notice,
             action,
         } => {
             ensure!(
                 !(print_config && action.is_some()),
                 "choose --print-config or one scoped action"
             );
-            let worker = worker::Worker::open(&st, peer.clone(), name.clone(), lease_seconds)?;
+            ensure!(
+                for_notice.is_none() || action.is_none(),
+                "--for-notice applies only to an MCP server"
+            );
+            let mut worker = worker::Worker::open(&st, peer.clone(), name.clone(), lease_seconds)?;
+            worker.notice = for_notice;
             if let Some(action) = action {
                 match action {
                     WorkerAction::Ready => worker.ready(&st)?,
+                    WorkerAction::NextNotice { host, wait_seconds } => {
+                        worker.next_notice(&st, &host, wait_seconds)?
+                    }
+                    WorkerAction::ParkNotice { request_id } => {
+                        worker.park_notice(&st, &request_id)?
+                    }
+                    WorkerAction::ClaimStatus { claim_id } => {
+                        worker.claim_status(&st, &claim_id.to_string())?
+                    }
                     WorkerAction::Open {
                         request_id,
                         claim_id,
                     } => worker.claim(
                         &st,
                         &claim_id.to_string(),
-                        Some(&request_id.to_string()),
+                        Some(&request_id),
                         0,
                         &AtomicBool::new(false),
                     )?,
@@ -418,11 +456,18 @@ fn run() -> Result<()> {
                     }
                 }
             } else if print_config {
-                json!({"mcpServers":{"handoff_receiver":{
+                let mut config = json!({"mcpServers":{"handoff_receiver":{
                     "command":std::env::current_exe()?,
                     "args":["--home",st.home.canonicalize()?,"worker","--peer",peer,"--name",name,
                             "--lease-seconds",lease_seconds.to_string()]
-                }}})
+                }}});
+                if let Some(rid) = worker.notice {
+                    let args = config["mcpServers"]["handoff_receiver"]["args"]
+                        .as_array_mut()
+                        .unwrap();
+                    args.extend([json!("--for-notice"), json!(rid)]);
+                }
+                config
             } else {
                 return mcp::session(st, Some(worker));
             }

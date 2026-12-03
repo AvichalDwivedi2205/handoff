@@ -17,6 +17,7 @@ use std::{
 #[derive(Clone)]
 pub struct Worker {
     peer: String,
+    pub notice: Option<String>,
     name: String,
     lease_ms: i64,
     generation: i64,
@@ -86,6 +87,8 @@ fn prepare<'a>(st: &'a Store, peer: &str, name: &str) -> Result<(Transaction<'a>
                 peer TEXT NOT NULL, worker TEXT NOT NULL, first_claim TEXT NOT NULL,
                 fingerprint TEXT NOT NULL, successors TEXT NOT NULL, PRIMARY KEY(peer,worker,first_claim));
             CREATE UNIQUE INDEX IF NOT EXISTS worker_held ON worker_claims(peer,request) WHERE state='held';
+            CREATE INDEX IF NOT EXISTS worker_reserved_notice ON incoming(notification)
+                WHERE notification='reserved_for_receiver' AND reply IS NULL;
             CREATE INDEX IF NOT EXISTS worker_text_inbox ON incoming(peer)
                 WHERE reply IS NULL AND json_extract(body,'$.kind')='ask'
                 AND json_extract(body,'$.artifact') IS NULL AND json_extract(body,'$.request_check') IS NOT 1;
@@ -133,6 +136,7 @@ impl Worker {
         let generation = generation(&tx, &pk, &name)?;
         tx.commit()?;
         Ok(Self {
+            notice: None,
             peer,
             name,
             lease_ms: i64::from(seconds) * 1000,
@@ -213,15 +217,13 @@ impl Worker {
         Ok(result)
     }
 
-    fn take_available(
-        &self,
-        st: &Store,
+    fn eligible(
         tx: &Transaction<'_>,
         pk: &str,
-        id: &str,
         now: i64,
         request: Option<&str>,
-    ) -> Result<Option<Value>> {
+        undispatched: bool,
+    ) -> Result<Option<(String, i64)>> {
         // Selection does not depend on the recent-inbox display limit or on a
         // client's wall clock. An older worker loses its claim before reassignment.
         const ELIGIBLE: &str = "SELECT i.id,i.issued FROM incoming i WHERE i.peer=?1 AND i.reply IS NULL
@@ -231,7 +233,12 @@ impl Worker {
                                  AND c.state='held' AND c.expires>?3)";
         let cutoff = now / 1000 - wire::TTL;
         let read = |row: &rusqlite::Row<'_>| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?));
-        let next = if let Some(rid) = request {
+        let pending = if undispatched {
+            " AND i.notification IS NULL AND i.seen=0"
+        } else {
+            ""
+        };
+        let row = if let Some(rid) = request {
             tx.query_row(
                 &format!("{ELIGIBLE} AND i.id=?4"),
                 params![pk, cutoff, now, rid],
@@ -239,12 +246,79 @@ impl Worker {
             )
         } else {
             tx.query_row(
-                &format!("{ELIGIBLE} ORDER BY i.rowid LIMIT 1"),
+                &format!("{ELIGIBLE}{pending} ORDER BY i.rowid LIMIT 1"),
                 params![pk, cutoff, now],
                 read,
             )
         }
         .optional()?;
+        Ok(row)
+    }
+
+    // Persist the intent before releasing the notice to a native launcher. A lost
+    // response must never silently launch a second native turn for that notice.
+    pub fn next_notice(&self, st: &Store, host: &str, wait: u64) -> Result<Value> {
+        let binding: (String, String, String) =
+            st.db
+                .query_row("SELECT host,thread,project FROM config", [], |r| {
+                    Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+                })?;
+        ensure!(
+            binding.0 == host,
+            "receiver host differs from profile binding"
+        );
+        let result = self.poll(wait, &AtomicBool::new(false), || {
+            let (tx, pk, now) = self.transaction(st)?;
+            let reserved: Option<(String, String)> = tx.query_row(
+                "SELECT peer,id FROM incoming WHERE notification='reserved_for_receiver' AND reply IS NULL LIMIT 1",
+                [], |r| Ok((r.get(0)?,r.get(1)?)),
+            ).optional()?;
+            if let Some((owner, rid)) = reserved {
+                return Ok(Some(json!({"state":"needs_attention","request_id":(owner==pk).then_some(rid)})));
+            }
+            let Some((rid, _)) = Self::eligible(&tx, &pk, now, None, true)? else {
+                return Ok(None);
+            };
+            tx.execute(
+                "UPDATE incoming SET notification='reserved_for_receiver' WHERE peer=? AND id=? AND notification IS NULL",
+                params![pk,rid],
+            )?;
+            tx.commit()?;
+            Ok(Some(json!({"state":"reserved","request_id":rid,"session":binding.1,"project":binding.2})))
+        })?;
+        Ok(result.unwrap_or_else(|| json!({"state":"empty"})))
+    }
+
+    pub fn park_notice(&self, st: &Store, rid: &str) -> Result<Value> {
+        let (tx, pk, _) = self.transaction(st)?;
+        ensure!(tx.execute(
+            "UPDATE incoming SET notification='parked_by_operator' WHERE peer=? AND id=? AND reply IS NULL
+             AND notification IN ('reserved_for_receiver','parked_by_operator')",
+            params![pk,rid],
+        )? == 1, "no pending reservation for this peer and request");
+        tx.commit()?;
+        Ok(json!({"state":"parked_by_operator","request_id":rid}))
+    }
+
+    pub fn claim_status(&self, st: &Store, id: &str) -> Result<Value> {
+        let (tx, pk, now) = self.transaction(st)?;
+        let claim = self
+            .lookup(&tx, &pk, id, now)?
+            .context("unknown claim for this worker")?;
+        tx.commit()?;
+        Ok(claim.result(id))
+    }
+
+    fn take_available(
+        &self,
+        st: &Store,
+        tx: &Transaction<'_>,
+        pk: &str,
+        id: &str,
+        now: i64,
+        request: Option<&str>,
+    ) -> Result<Option<Value>> {
+        let next = Self::eligible(tx, pk, now, request, false)?;
         let Some((request, issued)) = next else {
             return Ok(None);
         };
@@ -286,22 +360,38 @@ impl Worker {
         wait: u64,
         cancelled: &AtomicBool,
     ) -> Result<Value> {
+        Ok(self
+            .poll(wait, cancelled, || self.claim_once(st, id, request))?
+            .unwrap_or_else(|| {
+                let state = if cancelled.load(Ordering::Relaxed) {
+                    "cancelled"
+                } else {
+                    "empty"
+                };
+                json!({"state":state,"claim_id":id})
+            }))
+    }
+
+    fn poll(
+        &self,
+        wait: u64,
+        cancelled: &AtomicBool,
+        mut next: impl FnMut() -> Result<Option<Value>>,
+    ) -> Result<Option<Value>> {
         let deadline = Instant::now() + Duration::from_secs(wait);
-        loop {
-            if cancelled.load(Ordering::Relaxed) {
-                return Ok(json!({"state":"cancelled","claim_id":id}));
-            }
+        while !cancelled.load(Ordering::Relaxed) {
             let seen = self.work.version();
-            if let Some(result) = self.claim_once(st, id, request)? {
-                return Ok(result);
+            if let Some(result) = next()? {
+                return Ok(Some(result));
             }
             let remaining = deadline.saturating_duration_since(Instant::now());
             if remaining.is_zero() {
-                return Ok(json!({"state":"empty","claim_id":id}));
+                break;
             }
             self.work
                 .wait(seen, remaining.min(Duration::from_millis(150)));
         }
+        Ok(None)
     }
 
     pub fn update(&self, st: &Store, id: &str, renew: bool) -> Result<Value> {
@@ -453,6 +543,12 @@ impl Worker {
         let mut claim = self
             .lookup(&tx, &pk, id, now)?
             .context("unknown claim for this worker")?;
+        ensure!(
+            self.notice
+                .as_ref()
+                .is_none_or(|rid| rid == &claim.request && !claim_next),
+            "claim outside the bound notice"
+        );
         let replay = claim.state == "completed";
         match claim.state.as_str() {
             "completed" => ensure!(

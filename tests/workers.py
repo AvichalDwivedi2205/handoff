@@ -31,15 +31,19 @@ def uid():
 
 
 @asynccontextmanager
-async def session(command, args):
+async def session(command, args, *, notice=False):
     params = StdioServerParameters(command=str(command), args=list(map(str, args)))
     async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
         await client.initialize()
-        assert {t.name for t in (await client.list_tools()).tools} in (
-            TOOLS,
-            TOOLS | {"handoff_exchange"},
-            TOOLS | {"handoff_exchange", "handoff_ready"},
-        )
+        found = {t.name for t in (await client.list_tools()).tools}
+        if notice:
+            assert found == {"handoff_open_notice", "handoff_answer_notice"}
+        else:
+            assert found in (
+                TOOLS,
+                TOOLS | {"handoff_exchange"},
+                TOOLS | {"handoff_exchange", "handoff_ready"},
+            )
         yield client
 
 
@@ -221,6 +225,83 @@ async def run(binary, size, workers, folder, offline_return, compat=None):
             "PASS lost claim response, renewal, expired and released worker fencing, completion replay after reconnect",
             flush=True,
         )
+
+        if any(t.name == "handoff_ready" for t in tools):
+            # These are independent CLI launches. Losing the reservation response must
+            # leave the original request unopened and never schedule a second turn.
+            prefix = ("worker", "--peer", "source", "--name", "listener")
+            target = uid().upper()
+            ask("source", "targeted notice", "--id", target)
+            pending = ask("source", "second notice")
+
+            def reserve():
+                return cli(
+                    "receiver", *prefix, "next-notice", "--host", "custom-runtime"
+                )
+
+            notices = await asyncio.gather(
+                *(asyncio.to_thread(reserve) for _ in range(3))
+            )
+            assert sum(n["state"] == "reserved" for n in notices) == 1
+            assert sum(n["state"] == "needs_attention" for n in notices) == 2
+            assert all(n["request_id"] == target for n in notices)
+            assert reserve() == {"state": "needs_attention", "request_id": target}
+            assert cli(
+                "receiver",
+                "worker",
+                "--peer",
+                "other",
+                "--name",
+                "unrelated",
+                "next-notice",
+                "--host",
+                "custom-runtime",
+            ) == {"state": "needs_attention", "request_id": None}
+            original = cli("receiver", "inbox", "--id", target)[0]
+            assert (
+                original["notification"] == "reserved_for_receiver"
+                and not original["opened_locally"]
+            )
+            config = cli("receiver", *prefix, "--for-notice", target, "--print-config")[
+                "mcpServers"
+            ]["handoff_receiver"]
+            async with session(config["command"], config["args"], notice=True) as bound:
+                for name, args in [
+                    ("handoff_claim", {"claim_id": uid()}),
+                    ("handoff_open_notice", {"id": pending}),
+                    ("handoff_answer_notice", {"answer": "premature"}),
+                ]:
+                    assert (await bound.call_tool(name, args)).is_error
+                opened = await bound.call_tool("handoff_open_notice", {})
+                assert json.loads(opened.content[0].text)["request_id"] == target
+                args = {"answer": "selected"}
+                assert not (
+                    await bound.call_tool("handoff_answer_notice", args)
+                ).is_error
+                assert not (
+                    await bound.call_tool("handoff_answer_notice", args)
+                ).is_error
+                assert (
+                    await bound.call_tool(
+                        "handoff_answer_notice", {"answer": "changed"}
+                    )
+                ).is_error
+            assert (
+                cli("receiver", *prefix, "claim-status", target)["state"] == "completed"
+            )
+            assert not cli("receiver", "inbox", "--id", pending)[0]["opened_locally"]
+            assert reserve()["request_id"] == pending
+            assert (
+                cli("receiver", *prefix, "park-notice", pending)["state"]
+                == "parked_by_operator"
+            )
+            assert reserve()["state"] == "empty"
+            cli("receiver", "reply", "source", pending, "clean up fixture")
+            await answer_at_origin(target, "selected")
+            print(
+                "PASS concurrent notice reservation, unopened inspection, scoped MCP tools, exact mixed-case ID and completion replay",
+                flush=True,
+            )
 
         # Drop the entire response stream, then kill the worker as soon as the
         # independent inbox reports a durable reply. The new client knows only its claim ID.

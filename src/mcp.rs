@@ -12,8 +12,23 @@ use std::{
 };
 use uuid::Uuid;
 
-fn tools(worker: bool) -> Vec<Value> {
-    let specs: &[(&str, &str, &[&str], &[&str])] = if worker {
+fn tools(worker: Option<&Worker>) -> Vec<Value> {
+    let specs: &[(&str, &str, &[&str], &[&str])] = if worker.is_some_and(|w| w.notice.is_some()) {
+        &[
+            (
+                "handoff_open_notice",
+                "Open the single enrolled text request if this session holds or can acquire its lease.",
+                &[],
+                &[],
+            ),
+            (
+                "handoff_answer_notice",
+                "Return an answer to this session's open request.",
+                &["answer"],
+                &[],
+            ),
+        ]
+    } else if worker.is_some() {
         &[
             (
                 "handoff_ready",
@@ -144,6 +159,19 @@ fn call(
         })
         .transpose()?;
     if let Some(worker) = worker {
+        if let Some(rid) = &worker.notice {
+            let fields = args.as_object().context("expected notice arguments")?;
+            let claim_id = Uuid::parse_str(rid)?.to_string();
+            return match name {
+                "handoff_open_notice" if fields.is_empty() => {
+                    worker.claim(st, &claim_id, Some(rid), 0, cancelled)
+                }
+                "handoff_answer_notice" if fields.len() == 1 => {
+                    worker.complete(st, &claim_id, s("answer")?, false)
+                }
+                _ => bail!("operation outside the bound notice"),
+            };
+        }
         let allowed: &[&str] = match name {
             "handoff_exchange" => &["completions", "capacity"],
             "handoff_ready" => &[],
@@ -182,16 +210,13 @@ fn call(
             "handoff_claim" => {
                 let request = args
                     .get("request_id")
-                    .map(|_| Uuid::parse_str(s("request_id")?).context("request_id must be a UUID"))
-                    .transpose()?
-                    .map(|id| id.to_string());
-                worker.claim(
-                    st,
-                    &claim_id,
-                    request.as_deref(),
-                    wait.unwrap_or(0),
-                    cancelled,
-                )
+                    .map(|_| {
+                        let id = s("request_id")?;
+                        Uuid::parse_str(id).context("request_id must be a UUID")?;
+                        Ok::<_, anyhow::Error>(id)
+                    })
+                    .transpose()?;
+                worker.claim(st, &claim_id, request, wait.unwrap_or(0), cancelled)
             }
             "handoff_renew" | "handoff_release" => {
                 worker.update(st, &claim_id, name == "handoff_renew")
@@ -321,7 +346,7 @@ pub(crate) fn session(st: Store, worker: Option<Worker>) -> Result<()> {
                         )
                     }
                     Some("ping") => Some(json!({})),
-                    Some("tools/list") => Some(json!({"tools":tools(worker.is_some())})),
+                    Some("tools/list") => Some(json!({"tools":tools(worker.as_ref())})),
                     Some("tools/call") => {
                         let params = &q["params"];
                         let name = params["name"].as_str().unwrap_or("");
