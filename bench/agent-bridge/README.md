@@ -1,6 +1,6 @@
 # Native Claude-to-Codex receipt lookup
 
-**Handoff and Agent Bridge each returned two exact first-turn receipts on their working routes.** Handoff used one source tool call per assignment. Agent Bridge used three when Claude combined its ten-second wait with a read scoped to the original request. The two observations per working route do not establish a latency lead. [Matched assignments](native-aged.json) · [Scoped-read assignments](native-target-peek.json)
+**Handoff and Agent Bridge each returned two exact first-turn receipts on their working routes.** Handoff used one source tool call per assignment. Agent Bridge used three when Claude combined its ten-second wait with a read scoped to the original request. The two observations per working route do not establish a latency lead. [Matched assignments](native-aged.json) · [Scoped-read assignments](native-target-peek.json) · [Download the chart](native-receipts.png)
 
 Claude Code 2.1.332 (`claude-haiku-5-5`) sent a private record reference to a separate real Codex 0.172.0 session (`gpt-6.2-sol`) on the same Mac. Only the receiver could call the business tool to commit the lookup and obtain its random receipt. A pass requires the exact receipt as the original Claude session's first final answer within 120 seconds, a single business call and committed row, and the reference and receipt in the addressed Codex thread. All prompts named each product's transport tools. The source could finish early and the driver never reopened its turn. [Plan](plan.md) · [Driver](native.py)
 
