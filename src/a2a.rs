@@ -64,13 +64,57 @@ fn rpc_error(id: &Value, fault: Fault) -> Response {
         .into_response()
 }
 
+const QUESTION_BINDING: &str =
+    "https://github.com/AvichalDwivedi2205/handoff/blob/main/extensions/question-binding-v1.md";
+const EXTENSION_HEADER: &str = "a2a-extensions";
+
+fn question_binding(msg: &Value, active: bool) -> Rpc<()> {
+    let guard = msg["metadata"].get(QUESTION_BINDING);
+    if let Some(extensions) = msg.get("extensions").filter(|v| !v.is_null()) {
+        let items = extensions.as_array().ok_or(INVALID)?;
+        if items.iter().any(|uri| uri != QUESTION_BINDING) {
+            return Err(UNSUPPORTED);
+        }
+        if !items.is_empty() && !active {
+            return Err(Fault(
+                -32602,
+                "Question binding requires A2A-Extensions activation",
+            ));
+        }
+    }
+    if !active && guard.is_none() {
+        return Ok(());
+    }
+    if !active {
+        return Err(Fault(
+            -32602,
+            "Question binding requires A2A-Extensions activation",
+        ));
+    }
+    if field(msg, "taskId")?.trim().is_empty() {
+        return Err(INVALID);
+    }
+    let object = guard
+        .and_then(Value::as_object)
+        .filter(|g| g.len() == 1)
+        .ok_or(Fault(-32602, "Expected one question binding"))?;
+    object
+        .get("expectedQuestionMessageId")
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty() && s.len() <= 512)
+        .ok_or(Fault(-32602, "Expected a question message ID"))?;
+    Ok(())
+}
+
 async fn card(State(g): State<Arc<Gateway>>) -> Json<Value> {
     Json(json!({
         "name":"Handoff", "description":"Send a text task to the paired workspace, answer requests for input, and retrieve its result.",
         "version":env!("CARGO_PKG_VERSION"),
         "supportedInterfaces":[{"url":g.endpoint,"protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
         "defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],
-        "capabilities":{"streaming":false,"pushNotifications":false},
+        "capabilities":{"streaming":false,"pushNotifications":false,"extensions":[{
+            "uri":QUESTION_BINDING,"required":false,"description":"Condition a follow-up on the open question message ID."
+        }]},
         "securitySchemes":{"access":{"httpAuthSecurityScheme":{"scheme":"Bearer"}}},
         "securityRequirements":[{"schemes":{"access":{"list":[]}}}],
         "skills":[{"id":"text-handoff","name":"Text handoff","description":"Submit one text part and read the paired recipient's reply.","tags":["handoff"]}]
@@ -162,8 +206,9 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
     if msg["role"] != "ROLE_USER" || !msg.is_object() {
         return Err(INVALID);
     }
-    let target = match msg.get("taskId") {
+    let target = match msg.get("taskId").filter(|v| !v.is_null()) {
         None => None,
+        Some(v) if v.as_str() == Some("") => None,
         Some(_) => Some(field(msg, "taskId")?),
     };
     let parts = msg["parts"].as_array().ok_or(MEDIA)?;
@@ -205,10 +250,9 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
     {
         return Err(MEDIA);
     }
-    if msg["extensions"].as_array().is_some_and(|v| !v.is_empty())
-        || msg["referenceTaskIds"]
-            .as_array()
-            .is_some_and(|v| !v.is_empty())
+    if msg["referenceTaskIds"]
+        .as_array()
+        .is_some_and(|v| !v.is_empty())
     {
         return Err(UNSUPPORTED);
     }
@@ -247,6 +291,15 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
                     tx.commit().map_err(|_| INTERNAL)?;
                 }
                 return Err(Fault(-32004, "This task is not waiting for input"));
+            }
+            if let Some(expected) =
+                msg["metadata"][QUESTION_BINDING].get("expectedQuestionMessageId")
+                && snapshot.view["status"]["message"]["messageId"] != *expected
+            {
+                return Err(Fault(
+                    -32004,
+                    "The observed question is no longer open; retrieve the task",
+                ));
             }
             let previous = snapshot.current;
             tx.execute("INSERT INTO a2a_turns(scope,message,fingerprint,root,previous,turn) VALUES(?,?,?,?,?,?)",
@@ -351,11 +404,33 @@ async fn rpc(State(g): State<Arc<Gateway>>, headers: HeaderMap, body: Bytes) -> 
     if !p.is_object() || p["tenant"].as_str().is_some_and(|t| !t.is_empty()) {
         return rpc_error(id, INVALID);
     }
+    let method = q["method"].as_str().expect("validated method");
+    let binding = matches!(method, "GetTask" | "SendMessage")
+        && headers
+            .get_all(EXTENSION_HEADER)
+            .iter()
+            .filter_map(|h| h.to_str().ok())
+            .flat_map(|h| h.split(','))
+            .any(|uri| uri.trim() == QUESTION_BINDING);
+    let mut response = call(&g, method, p, id, binding).await;
+    if binding {
+        response.headers_mut().insert(
+            EXTENSION_HEADER,
+            axum::http::HeaderValue::from_static(QUESTION_BINDING),
+        );
+    }
+    response
+}
+
+async fn call(g: &Arc<Gateway>, method: &str, p: &Value, id: &Value, binding: bool) -> Response {
     let Ok(_request) = g.requests.try_acquire() else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
-    let result = match q["method"].as_str() {
-        Some("SendMessage") => {
+    let result = match method {
+        "SendMessage" => {
+            if let Err(fault) = question_binding(&p["message"], binding) {
+                return rpc_error(id, fault);
+            }
             let wait = match p["configuration"].get("returnImmediately") {
                 None => true,
                 Some(v) if v.is_boolean() => v == false,
@@ -396,14 +471,14 @@ async fn rpc(State(g): State<Arc<Gateway>>, headers: HeaderMap, body: Bytes) -> 
             }
             state.map(|t| json!({"task":t}))
         }
-        Some("GetTask") => database(g.clone(), "get", p.clone()).await,
-        Some("CancelTask") => database(g.clone(), "get", p.clone()).await.and(Err(Fault(
+        "GetTask" => database(g.clone(), "get", p.clone()).await,
+        "CancelTask" => database(g.clone(), "get", p.clone()).await.and(Err(Fault(
             -32002,
             "Dispatched handoffs cannot be cancelled",
         ))),
-        Some("SendStreamingMessage" | "SubscribeToTask" | "ListTasks") => Err(UNSUPPORTED),
-        Some("GetExtendedAgentCard") => Err(Fault(-32007, "No extended agent card")),
-        Some(s) if s.contains("PushNotificationConfig") => {
+        "SendStreamingMessage" | "SubscribeToTask" | "ListTasks" => Err(UNSUPPORTED),
+        "GetExtendedAgentCard" => Err(Fault(-32007, "No extended agent card")),
+        s if s.contains("PushNotificationConfig") => {
             Err(Fault(-32003, "Push notifications unavailable"))
         }
         _ => Err(Fault(-32601, "Method not found")),

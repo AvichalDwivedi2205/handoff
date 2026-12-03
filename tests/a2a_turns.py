@@ -10,9 +10,11 @@ import subprocess
 import tempfile
 import time
 import uuid
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing
 from pathlib import Path
+from typing import NamedTuple
 from urllib.request import Request, urlopen
 
 
@@ -29,7 +31,7 @@ def message(text, **fields):
     }
 
 
-def rpc(endpoint, method, params):
+def rpc(endpoint, method, params, *, extensions=None, expected_echo=None):
     url, token = endpoint
     packet = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     headers = {
@@ -37,21 +39,25 @@ def rpc(endpoint, method, params):
         "Authorization": "Bearer " + token,
         "Content-Type": "application/json",
     }
+    if extensions is not None:
+        headers["A2A-Extensions"] = extensions
     request = Request(url, json.dumps(packet).encode(), headers)
     with urlopen(request, timeout=10) as response:
+        assert response.headers.get("A2A-Extensions") == expected_echo, response.headers
         return json.load(response)
 
 
-def send(endpoint, msg):
+def send(endpoint, msg, **negotiation):
     return rpc(
         endpoint,
         "SendMessage",
         {"message": msg, "configuration": {"returnImmediately": True}},
+        **negotiation,
     )
 
 
-def get(endpoint, task):
-    return rpc(endpoint, "GetTask", {"id": task})
+def get(endpoint, task, **negotiation):
+    return rpc(endpoint, "GetTask", {"id": task}, **negotiation)
 
 
 def stop(proc):
@@ -60,7 +66,15 @@ def stop(proc):
         proc.wait(timeout=5)
 
 
-def run(binary, previous, tmp, cleanup):
+class LocalPair(NamedTuple):
+    cli: Callable
+    gateway: Callable
+    receive: Callable
+    respond: Callable
+    seen: set
+
+
+def local_pair(binary, previous, tmp, cleanup):
     origin, dest = tmp / "origin", tmp / "dest"
     token = secrets.token_hex(32)
     worker = ["worker", "--peer", "origin", "--name", "receiver"]
@@ -173,6 +187,15 @@ def run(binary, previous, tmp, cleanup):
         assert cli(dest, *args, exe=exe) == receipt
         cli(origin, "collect", rid, exe=exe)
         return receipt["reply_id"]
+
+    return LocalPair(cli, gateway, receive, respond, seen)
+
+
+def run(binary, previous, tmp, cleanup):
+    origin, dest = tmp / "origin", tmp / "dest"
+    legacy = previous or binary
+    worker = ["worker", "--peer", "origin", "--name", "receiver"]
+    cli, gateway, receive, respond, seen = local_pair(binary, previous, tmp, cleanup)
 
     def status_message(task, root, context, state, mid, text):
         assert (task["id"], task["contextId"]) == (root, context)
