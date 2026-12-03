@@ -1,0 +1,33 @@
+Handoff 0.8 with 0.7 workers, 16 workers, offline origin listener
+PASS lost claim response, renewal, expired and released worker fencing, completion replay after reconnect
+PASS lost completion response and restarted worker recovered the original reply and successor; empty replay stayed empty
+PASS lost batch response, concurrent replay, immutable reservation, wrong worker and all-or-nothing validation
+PASS expired batch leases were reassigned; a suspended worker could not replay a batch
+PASS sender listener offline throughout processing; 1024 queued replies arrived after restart
+PASS 1024/1024 distinct exact replies with 16 concurrent MCP workers; oldest item recovered beyond the 100-item display
+PASS peer isolation, attachment exclusion, owner override, selective suspension, re-enable fencing and peer revocation
+
+Mixed-version Python and JavaScript A2A interoperability, first direction
+PASS Python A2A SDK, offline send, eight concurrent replays, restart, scoped access, exact reply and one wake
+PASS portable MCP-to-A2A bridge, discovery, ask and status through official Python clients
+PASS JavaScript A2A SDK, resumed Python task and completed a separate blocking send
+PASS MCP bridge called a separate HTTP+JSON JavaScript SDK agent, receiving a direct message
+PASS running gateway observed peer revocation on reads and sends
+
+Mixed-version Python and JavaScript A2A interoperability, reverse direction
+PASS Python A2A SDK, offline send, eight concurrent replays, restart, scoped access, exact reply and one wake
+PASS portable MCP-to-A2A bridge, discovery, ask and status through official Python clients
+PASS JavaScript A2A SDK, resumed Python task and completed a separate blocking send
+PASS MCP bridge called a separate HTTP+JSON JavaScript SDK agent, receiving a direct message
+PASS running gateway observed peer revocation on reads and sends
+
+Pending tasks after client disconnection and application crash
+0 False [('candidate', 'exact'), ('0.7', 'exact'), ('SDK leased', 'exact')]
+0 True [('candidate', 'exact'), ('0.7', 'exact'), ('SDK leased', 'exact')]
+1 False [('candidate', 'exact'), ('0.7', 'exact'), ('SDK leased', 'exact')]
+1 True [('candidate', 'exact'), ('0.7', 'exact'), ('SDK leased', 'exact')]
+2 False [('candidate', 'exact'), ('0.7', 'exact'), ('SDK leased', 'exact')]
+2 True [('candidate', 'exact'), ('0.7', 'exact'), ('SDK leased', 'exact')]
+
+Rust release matched measured candidate SHA-256 88f30c77173a7056cd8dc30a70d4c3be6295839aee94207cf1ace1d19b5c344d
+Cargo test --locked passed 5 unit and 7 integration tests. Clippy --all-targets --locked -- -D warnings passed.

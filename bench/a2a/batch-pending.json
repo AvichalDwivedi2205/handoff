@@ -1,0 +1,128 @@
+[
+  {
+    "arm": "candidate",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.59024999779649,
+    "repeat": 0
+  },
+  {
+    "arm": "0.7",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 51.45654200168792,
+    "repeat": 0
+  },
+  {
+    "arm": "SDK leased",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 54.450457988423295,
+    "repeat": 0
+  },
+  {
+    "arm": "candidate",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2107.70649999904,
+    "repeat": 0
+  },
+  {
+    "arm": "0.7",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2090.9304170054384,
+    "repeat": 0
+  },
+  {
+    "arm": "SDK leased",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 1861.7003749968717,
+    "repeat": 0
+  },
+  {
+    "arm": "candidate",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.348625006037764,
+    "repeat": 1
+  },
+  {
+    "arm": "0.7",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 52.351332997204736,
+    "repeat": 1
+  },
+  {
+    "arm": "SDK leased",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 55.17804199189413,
+    "repeat": 1
+  },
+  {
+    "arm": "candidate",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2109.469708011602,
+    "repeat": 1
+  },
+  {
+    "arm": "0.7",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2094.473334000213,
+    "repeat": 1
+  },
+  {
+    "arm": "SDK leased",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 1988.9205830113497,
+    "repeat": 1
+  },
+  {
+    "arm": "candidate",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 54.03341699275188,
+    "repeat": 2
+  },
+  {
+    "arm": "0.7",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 52.24900000030175,
+    "repeat": 2
+  },
+  {
+    "arm": "SDK leased",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 54.29958298918791,
+    "repeat": 2
+  },
+  {
+    "arm": "candidate",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2040.1670830033254,
+    "repeat": 2
+  },
+  {
+    "arm": "0.7",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2078.098250000039,
+    "repeat": 2
+  },
+  {
+    "arm": "SDK leased",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2025.7676249893848,
+    "repeat": 2
+  }
+]
