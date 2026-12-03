@@ -25,7 +25,7 @@ In the registered local experiment, two gateway processes on a Mac shared the sa
 | Correct time returned to the requester | 0/24 | 24/24 |
 | Exact replay returned the correct current task after progress | 24/24 | 24/24 |
 
-The procedure verified receiver inbox entries, terminal artifacts, unchanged earlier message retries and a two-writer race using distinct message IDs. It also checked that unknown or malformed guards could not silently enqueue an answer. These outcomes establish behavior in this controlled interleaving. The 24 repetitions use one workload and one machine. [Plan](question-binding-plan.md) · [Assignment records](question-binding-local.json.gz) · [Runner and assertions](../../tests/a2a_question_binding.py)
+The procedure verified receiver inbox entries, terminal artifacts, unchanged earlier message retries and a two-writer race using distinct message IDs. It also checked that unknown or malformed guards could not silently enqueue an answer. These outcomes establish behavior in this controlled interleaving. The 24 repetitions use one workload and one machine. After a compatibility change for clients sending explicit JSON null defaults, a fresh 24-pair run on the physical test's Mac binary returned the same counts. [Replication with the final build](question-binding-local-repeat.json.gz) [Plan](question-binding-plan.md) · [Assignment records](question-binding-local.json.gz) · [Runner and assertions](../../tests/a2a_question_binding.py)
 
 ## Reproduce the Handoff measurements
 
