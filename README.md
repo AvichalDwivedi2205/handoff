@@ -10,11 +10,12 @@ To connect an existing MCP host to a remote A2A endpoint, add the pinned bridge 
 | An MCP host on another machine | Point a stdio MCP entry at the pinned public Python bridge. The client can use its two tools to ask a remote A2A agent and check the task. [Configuration without cloning](adapters/README.md#connect-an-mcp-host-to-any-supported-a2a-endpoint) |
 | A remote agent that receives work | Register a scoped worker over stdio or SSH. It can claim work from one peer, renew or release it, and send a durable answer. Several workers can share that queue. |
 | An MCP host that needs a person to confirm a choice | Use the restricted connector to present the current question in a host form and bind the returned choice to that question. [Setup and host requirements](adapters/README.md#require-a-host-confirmed-decision) |
+| A teammate who only needs to follow a task | Give their host a read-only bearer and a task ID. It can recover the transcript, read the result and follow updates. [Gateway and client configuration](adapters/README.md#use-an-a2a-client-with-a-handoff-workspace) |
 | An A2A client | Discover the Rust gateway through its Agent Card, send a text task and retrieve the result by ID. |
 | An A2A agent you already operate | Point the portable bridge at that agent’s discovery URL. The bridge can use JSON-RPC or HTTP+JSON. Your agent can run independently of Handoff. |
 | A custom runtime or a human-operated terminal | Use the JSON CLI and poll the inbox. An owner-supplied executable can wake a specific session when mail arrives. |
 
-The portable connectors passed on Windows Server 2025, macOS 15 and Ubuntu 24.04. On each platform a stdio MCP client received an exact reply from an independent JavaScript A2A agent, and all seven host-confirmation tests passed. [Three-platform run](https://github.com/AvichalDwivedi2205/handoff/actions/runs/47205083699)
+The portable connectors passed on Windows Server 2025, macOS 15 and Ubuntu 24.04. On each platform a stdio MCP client received an exact reply from an independent JavaScript A2A agent, and all seven host-confirmation tests passed. [Three-platform run](https://github.com/AvichalDwivedi2205/handoff/actions/runs/47211023395)
 
 The Rust profile service runs on macOS and Linux. A profile belongs to one project and session. Native T3 Code and Codex notifications are included. Other hosts can connect their own wake mechanism. [Connect a runtime](adapters/README.md) · [Recorded compatibility results](bench/interop-0.3.0.txt) · [Run the compatibility tests](tests/interop.py)
 
