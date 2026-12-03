@@ -28,6 +28,21 @@ All eight SDK assignments invoked Qwen exactly once and produced one selection. 
 
 ![Every unguarded physical trial committed the stale choice. Every guarded trial committed the intended choice on both servers.](question-binding.png)
 
+## Did the person asking actually see the correction?
+
+In eight further assignments on the same Mac and Linux server, Codex CLI and Claude Code each received a decision in their original conversation after another writer had advanced the question. A scripted owner supplied a different, fresh decision only after the agent explained the rejection, read the new question and asked again. Both arms got the same instructions for handling a rejection. The guarded arm was explicitly told to attach the question ID from the message the owner had seen. The controller gave the models no question IDs, task IDs, new ticket values or information about the other writer.
+
+| Original Mac conversation | Ordinary submissions that applied the stale choice | Guarded submissions that recovered and returned the correct ticket |
+| --- | ---: | ---: |
+| Codex CLI 0.172.0, gpt-6.2-sol | 2/2 | 2/2 |
+| Claude Code 2.1.332, claude-haiku-5-5 | 2/2 | 2/2 |
+
+For every guarded assignment the first answer produced a conflict, the model issued a status read, and its visible message explained that the earlier choice had not been applied. The current question stayed open with zero receiver calls and zero writes. The final user decision produced one receiving model invocation, exactly one correct selection, and the exact ticket in the original native conversation. The ordinary arm committed the stale choice in every assignment. This separate native cohort met its preregistered development gate. It establishes behavior under explicit workflow instructions and scripted owner decisions. The earlier [verbatim presentation cohort](clarification.md) kept its own score and acceptance rule. [Native plan](native-question-binding-plan.md) · [All native assignments](native-question-binding-results.json.gz) · [Controller](native_question_binding.py)
+
+```sh
+uv run --script bench/a2a/native_question_binding.py "$host" --output /tmp/handoff-native-bounds.json
+```
+
 ## Independent gateway processes
 
 In the registered local experiment, two gateway processes on a Mac shared the same SQLite profile and credential. The paired receiver used a return-only route. The two questions had different meanings, first a day and then a time. We sent a delayed day to the time question using a fresh message ID.
