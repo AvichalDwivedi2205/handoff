@@ -131,7 +131,7 @@ def run_cli(command, project, env):
     return [json.loads(line) for line in raw.splitlines() if line.strip()]
 
 
-def native(harness, model, bridge, project, env, thread, prompt):
+def native(harness, model, bridge, project, env, thread, prompt, *, call_observer=None):
     server = {"command": sys.executable, "args": [str(bridge)]}
     if harness == "claude":
         cmd = claude_turn.resume_command(thread, model, server, project, env, prompt)
@@ -160,6 +160,8 @@ def native(harness, model, bridge, project, env, thread, prompt):
         ]
         decode = codex_turn
     calls, finals, same, usage = decode(run_cli(cmd, project, env), thread)
+    if call_observer is not None:
+        call_observer(calls)
     tasks = []
     for call in calls:
         ret = call.get("result") or {}
