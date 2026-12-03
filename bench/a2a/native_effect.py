@@ -34,6 +34,66 @@ def next_line(stream, timeout):
     return line.strip()
 
 
+SSH = [
+    "ssh",
+    "-T",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=8",
+]
+
+
+@contextmanager
+def sdk_host(host, directory, token, control_opts):
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", host):
+        raise ValueError("invalid SSH alias")
+    with ExitStack() as stack:
+        sdk = sp.Popen(
+            [
+                *SSH,
+                *control_opts,
+                host,
+                shlex.join(
+                    [
+                        "python3",
+                        "-u",
+                        str(directory / "sdk_ticket.py"),
+                        str(directory),
+                    ]
+                ),
+            ],
+            stdin=sp.PIPE,
+            stdout=sp.PIPE,
+            text=True,
+        )
+
+        def shutdown():
+            sdk.stdin.close()
+            try:
+                sdk.wait(timeout=5)
+            except sp.TimeoutExpired:
+                stop(sdk)
+
+        stack.callback(shutdown)
+
+        def command(data):
+            sdk.stdin.write(json.dumps(data) + "\n")
+            sdk.stdin.flush()
+
+        command({"token": token})
+        info = json.loads(next_line(sdk.stdout, 25))
+        port = int(info.pop("port"))
+
+        def sdk_run(goal):
+            command({"goal": goal})
+            return json.loads(next_line(sdk.stdout, 50))
+
+        yield port, info, sdk_run
+
+
 @contextmanager
 def routes(opts, thread, project, token):
     origin = {"host": opts.harness, "thread": thread, "project": str(project)}
@@ -62,59 +122,15 @@ def routes(opts, thread, project, token):
         if not match:
             raise RuntimeError("Handoff gateway did not start")
         h_url = "http://" + match[1]
-        ssh = [
-            "ssh",
-            "-T",
-            "-o",
-            "BatchMode=yes",
-            "-o",
-            "StrictHostKeyChecking=yes",
-            "-o",
-            "ConnectTimeout=8",
-        ]
-        # The same authenticated management connection carries the SDK HTTP forward and the synthetic control stream.
         management = str(local / "management")
-        sdk = sp.Popen(
-            [
-                *ssh,
-                "-S",
-                management,
-                opts.host,
-                shlex.join(
-                    [
-                        "python3",
-                        "-u",
-                        str(opts.sdk_dir / "sdk_ticket.py"),
-                        str(opts.sdk_dir),
-                    ]
-                ),
-            ],
-            stdin=sp.PIPE,
-            stdout=sp.PIPE,
-            text=True,
+        port, info, sdk_run = stack.enter_context(
+            sdk_host(opts.host, opts.sdk_dir, token, ["-S", management])
         )
-
-        def shutdown():
-            sdk.stdin.close()
-            try:
-                sdk.wait(timeout=5)
-            except sp.TimeoutExpired:
-                stop(sdk)
-
-        stack.callback(shutdown)
-
-        def command(data):
-            sdk.stdin.write(json.dumps(data) + "\n")
-            sdk.stdin.flush()
-
-        command({"token": token})
-        info = json.loads(next_line(sdk.stdout, 25))
-        port = int(info.pop("port"))
         forward = ["-L", f"127.0.0.1:{port}:127.0.0.1:{port}"]
 
         def control(op):
             sp.run(
-                [*ssh, "-S", management, "-O", op, *forward, opts.host],
+                [*SSH, "-S", management, "-O", op, *forward, opts.host],
                 check=True,
                 stdout=sp.DEVNULL,
             )
@@ -134,10 +150,6 @@ def routes(opts, thread, project, token):
                 "first": [[tid, a] for a in before],
                 "final": [[tid, a] for a in after],
             }
-
-        def sdk_run(goal):
-            command({"goal": goal})
-            return json.loads(next_line(sdk.stdout, 50))
 
         yield (
             {
