@@ -70,6 +70,15 @@ def assign(send, receive, direction, arm, block, interrupt=None):
                     stop(source)
             receipt = json.loads(worker.communicate(timeout=12)[0])
             row.update(receipt)
+            if interrupt:
+                row["retry_observations"] = {
+                    side: json.loads(
+                        sp.check_output(
+                            command("counts", arm, rid), text=True, timeout=8
+                        )
+                    )
+                    for side, command in (("source", send), ("receiver", receive))
+                }
             row["one_correct_tool_result"] = sender["calls"] == 1 and sender[
                 "tool_digests"
             ] == [manifest["expected"]]
@@ -100,6 +109,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("host")
     p.add_argument("--config", type=Path)
+    p.add_argument(
+        "--remote-binary",
+        help="absolute path to an isolated receiver binary on the remote host",
+    )
     p.add_argument(
         "--binary", type=Path, default=HELPER.parents[1] / "target/release/handoff"
     )
@@ -136,7 +149,9 @@ def main():
             raise RuntimeError("unexpected remote scratch directory")
         cleanup.callback(remote, shlex.join(["rm", "-rf", "--", remote_dir]))
         there = Path(remote_dir)
-        remote_binary = remote('printf %s "$HOME/.local/bin/handoff"')
+        remote_binary = args.remote_binary or remote(
+            'printf %s "$HOME/.local/bin/handoff"'
+        )
         binary = str(args.binary.resolve())
         cp = {
             "bin": binary,
@@ -342,6 +357,15 @@ def main():
         def away(op, *tail):
             cmd = ["python3", str(there / HELPER.name), op, str(there), *tail]
             return [*ssh, args.host, shlex.join(cmd)]
+
+        if args.disconnect_seconds:
+            for helper in (here, away):
+                sp.run(
+                    helper("setup-counts", "handoff", "setup"),
+                    check=True,
+                    timeout=10,
+                    stdin=sp.DEVNULL,
+                )
 
         report = {
             "deadline_seconds": 120,

@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import socket
+import sqlite3
 import subprocess
 import sys
 import time
@@ -73,6 +74,8 @@ class Peer:
                     ),
                 )
             )
+            if self.config.get("disconnect_seconds"):
+                self.count_retry(result["attempts"] - 1)
             return result["value"]
         path = self.root / name
         if value is not None:
@@ -87,6 +90,36 @@ class Peer:
             except FileNotFoundError:
                 time.sleep(0.1)
         raise TimeoutError("mailbox item did not arrive")
+
+    def count_retry(self, number=1):
+        with (self.root / (self.rid + ".retries")).open("a") as log:
+            log.write(str(number) + "\n")
+
+    def setup_counts(self):
+        with sqlite3.connect(self.root / "profile/state.db") as db:
+            db.executescript("""
+                CREATE TABLE bench_retry(id TEXT PRIMARY KEY, n INTEGER);
+                CREATE TRIGGER bench_count AFTER UPDATE OF next_attempt ON outgoing
+                WHEN NEW.state='queued' AND NEW.next_attempt>0 BEGIN
+                    INSERT INTO bench_retry VALUES(NEW.id,1)
+                    ON CONFLICT(id) DO UPDATE SET n=n+1;
+                END;
+            """)
+
+    def counts(self):
+        if self.arm == "handoff":
+            with sqlite3.connect(self.root / "profile/state.db") as db:
+                count = db.execute(
+                    """
+                    SELECT coalesce(sum(n),0) FROM bench_retry JOIN outgoing USING(id)
+                    WHERE id=? OR json_extract(body,'$.request')=?
+                """,
+                    (self.rid, self.rid),
+                ).fetchone()[0]
+        else:
+            log = self.root / (self.rid + ".retries")
+            count = sum(map(int, log.read_text().splitlines())) if log.exists() else 0
+        emit(count)
 
     def lookup(self, key):
         if self.arm == "handoff":
@@ -128,6 +161,7 @@ class Peer:
                     or time.monotonic() >= deadline
                 ):
                     raise
+                self.count_retry()
                 time.sleep(0.1)
 
     def mcp(self, expected_key):
@@ -384,4 +418,10 @@ class Peer:
 if __name__ == "__main__":
     op, root, arm, rid, *params = sys.argv[1:]
     peer = Peer(root, arm, rid)
-    {"receive": peer.receive, "send": peer.send, "mcp": peer.mcp}[op](*params)
+    {
+        "receive": peer.receive,
+        "send": peer.send,
+        "mcp": peer.mcp,
+        "setup-counts": peer.setup_counts,
+        "counts": peer.counts,
+    }[op](*params)
