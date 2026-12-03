@@ -327,6 +327,49 @@ async def run(binary, size, workers, folder, offline_return, compat=None):
                 flush=True,
             )
 
+        if "state" in complete.input_schema["properties"]:
+            question = ask("source", "owner needs a detail")
+            cli(
+                "receiver",
+                "reply",
+                "source",
+                question,
+                "Which one?",
+                "--state",
+                "input-required",
+            )
+            status = cli("source", "status", question, "--wait-seconds", "3")
+            assert status["wait_outcome"] == "input_required"
+            assert status["result_at_origin_connector"]["text"] == "Which one?"
+            request = ask("source", "cancel this specific notice")
+            prefix = ("worker", "--peer", "source", "--name", "typed-notice")
+            config = cli(
+                "receiver", *prefix, "--for-notice", request, "--print-config"
+            )["mcpServers"]["handoff_receiver"]
+            async with session(config["command"], config["args"], notice=True) as bound:
+                assert not (await bound.call_tool("handoff_open_notice", {})).is_error
+                args = {"state": "canceled", "answer": "Declined."}
+                assert (
+                    await bound.call_tool(
+                        "handoff_answer_notice", dict(args, id=question)
+                    )
+                ).is_error
+                first = await bound.call_tool("handoff_answer_notice", args)
+                repeated = await bound.call_tool("handoff_answer_notice", args)
+                assert not first.is_error and first.content == repeated.content
+                assert (
+                    await bound.call_tool(
+                        "handoff_answer_notice", {"answer": "Declined."}
+                    )
+                ).is_error
+            status = cli("source", "status", request, "--wait-seconds", "3")
+            assert status["wait_outcome"] == "canceled"
+            assert status["result_at_origin_connector"]["text"] == "Declined."
+            print(
+                "PASS owner question and scoped notice cancellation, same-state replay and changed-state fencing",
+                flush=True,
+            )
+
         # Drop the entire response stream, then kill the worker as soon as the
         # independent inbox reports a durable reply. The new client knows only its claim ID.
         req = ask("source", "discard both acknowledgements")
