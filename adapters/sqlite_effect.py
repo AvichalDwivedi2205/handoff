@@ -61,10 +61,10 @@ def apply_sqlite_once(database, assignment, operation, apply):
                 )
             return saved[1]
         db.set_authorizer(_transaction_owned)
-        try:
-            answer = apply(db, message)
-        finally:
-            db.set_authorizer(None)
+        answer = apply(db, message)
+        # Python 3.10 cannot clear a registered SQLite authorizer with None.
+        # This private connection closes if the callback raises.
+        db.set_authorizer(lambda *_: sqlite3.SQLITE_OK)
         if (
             not isinstance(answer, str)
             or not answer.strip()
