@@ -10,6 +10,7 @@ import os
 from collections.abc import Callable
 from contextlib import aclosing, asynccontextmanager
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import Annotated
 from urllib.parse import urlsplit
 
@@ -30,7 +31,7 @@ from a2a.utils.errors import (
     TaskNotFoundError,
     UnsupportedOperationError,
 )
-from google.protobuf.json_format import MessageToDict
+from google.protobuf.json_format import MessageToDict, ParseError
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
@@ -59,6 +60,7 @@ class AgentOperations:
     send_message: Callable
     get_task: Callable
     subscribe: Callable | None
+    stream_send: Callable | None = None
 
 
 def origin(url):
@@ -85,7 +87,7 @@ def origin(url):
 
 
 @asynccontextmanager
-async def remote(_server):
+async def remote(_server, *, allow_stream_send=False):
     base = os.environ["HANDOFF_AGENT_URL"]
     trusted = origin(base)
     token = os.environ.get("HANDOFF_A2A_TOKEN")
@@ -135,16 +137,19 @@ async def remote(_server):
                 if client is None:
                     card = await A2ACardResolver(http, base).get_agent_card()
                     unary = ClientFactory(config).create(card)
-                    # In the SDK, enabling streaming also changes the *send* operation.
-                    # Only the subscription client may use that mode.
+                    # The SDK changes the send operation when streaming is enabled.
+                    # Keep ordinary sends separate from explicitly opted-in ones.
                     subscribe = None
+                    stream_send = None
                     if card.capabilities.streaming:
                         stream = ClientFactory(replace(config, streaming=True)).create(
                             card
                         )
                         subscribe = stream.subscribe
+                        if allow_stream_send:
+                            stream_send = stream.send_message
                     client = AgentOperations(
-                        unary.send_message, unary.get_task, subscribe
+                        unary.send_message, unary.get_task, subscribe, stream_send
                     )
                     supported = {ext.uri for ext in card.capabilities.extensions}
                 if require_binding and QUESTION_BINDING not in supported:
@@ -156,7 +161,11 @@ async def remote(_server):
         yield discover
 
 
-server = MCPServer("Handoff remote", lifespan=remote, log_level="WARNING")
+server = MCPServer(
+    "Handoff remote",
+    lifespan=partial(remote, allow_stream_send=True),
+    log_level="WARNING",
+)
 
 
 def check_route(returned_id, returned_context, task_id, context_id):
@@ -176,15 +185,11 @@ async def tolerate_interruption():
             raise
 
 
-async def observe_subscription(client, task, deadline):
-    """Follow one stream. Only an early loss of delivery is eligible for resubscription."""
+async def observe_task_events(stream, task, deadline):
+    """Read anchored task updates. The caller owns the stream and closes it."""
     task_id, context_id = task.id, task.context_id
     try:
-        async with (
-            asyncio.timeout_at(deadline),
-            tolerate_interruption(),
-            aclosing(client.subscribe(SubscribeToTaskRequest(id=task_id))) as stream,
-        ):
+        async with asyncio.timeout_at(deadline), tolerate_interruption():
             async for event in stream:
                 kind = event.WhichOneof("payload")
                 if kind == "task":
@@ -204,9 +209,17 @@ async def observe_subscription(client, task, deadline):
                     raise ValueError("Unexpected event on the task subscription")
     except TimeoutError:
         return task, "deadline"
+    return task, "interrupted"
+
+
+async def observe_subscription(client, task, deadline):
+    try:
+        async with aclosing(
+            client.subscribe(SubscribeToTaskRequest(id=task.id))
+        ) as stream:
+            return await observe_task_events(stream, task, deadline)
     except (UnsupportedOperationError, MethodNotFoundError):
         return task, "unsupported"
-    return task, "interrupted"
 
 
 async def read_current(client, task):
@@ -281,6 +294,78 @@ def user_message(text, message_id, task_id=None, context_id=None):
     return msg
 
 
+def check_send_route(event, msg):
+    if event.HasField("task"):
+        returned_id, returned_context = event.task.id, event.task.context_id
+    elif event.HasField("message"):
+        returned_id, returned_context = event.message.task_id, event.message.context_id
+    else:
+        raise RuntimeError("Agent returned no task or message")
+    if (msg.task_id and returned_id != msg.task_id) or (
+        msg.context_id and returned_context != msg.context_id
+    ):
+        raise ValueError("Agent returned a different task or context for this message")
+
+
+async def submit_streaming(client, msg, seconds):
+    clock = asyncio.get_running_loop()
+    deadline = clock.time() + seconds
+    stream_deadline = deadline - min(0.25, seconds / 10)
+    ambiguous = (
+        f"The agent may have accepted message ID {msg.message_id!r}. No confirmed task was received. "
+        "Check the destination or the original task before retrying the identical message with that ID."
+    )
+    task = None
+    try:
+        async with asyncio.timeout_at(deadline):
+            async with aclosing(
+                client.stream_send(SendMessageRequest(message=msg))
+            ) as stream:
+                first = None
+                try:
+                    async with (
+                        asyncio.timeout_at(stream_deadline),
+                        tolerate_interruption(),
+                    ):
+                        first = await anext(stream, None)
+                except (A2AClientError, KeyError, ParseError) as exc:
+                    cause = exc.__cause__
+                    if (
+                        isinstance(cause, httpx.HTTPStatusError)
+                        and 400 <= cause.response.status_code < 500
+                    ):
+                        raise
+                    raise ToolError(ambiguous) from exc
+                if first is None or first.WhichOneof("payload") not in (
+                    "task",
+                    "message",
+                ):
+                    raise ToolError(ambiguous)
+                check_send_route(first, msg)
+                if first.HasField("message"):
+                    return MessageToDict(first)
+                if not first.task.id or not first.task.context_id:
+                    raise ToolError(ambiguous)
+                task = first.task
+                if task.status.state not in PENDING:
+                    return MessageToDict(first)
+                task, reason = await observe_task_events(stream, task, stream_deadline)
+            if reason != "full_snapshot":
+                current = await read_current(client, task)
+                if current is not None:
+                    task = current
+                # Only an early loss can resume observation. A terminal delta may
+                # already have been overtaken by a different person's next turn.
+                if reason == "interrupted" and task.status.state in PENDING:
+                    remaining = deadline - clock.time()
+                    if remaining > 0:
+                        task = await wait_for_task(client, task, remaining)
+    except TimeoutError:
+        if task is None:
+            raise ToolError(ambiguous) from None
+    return {"task": MessageToDict(task)}
+
+
 async def submit_message(client, msg, wait_seconds, *, binding=None):
     if binding is None:
         events = client.send_message(SendMessageRequest(message=msg))
@@ -293,21 +378,7 @@ async def submit_message(client, msg, wait_seconds, *, binding=None):
         events = client.send_message(SendMessageRequest(message=msg), context=call)
     try:
         async for event in events:
-            if event.HasField("task"):
-                returned_id, returned_context = event.task.id, event.task.context_id
-            elif event.HasField("message"):
-                returned_id, returned_context = (
-                    event.message.task_id,
-                    event.message.context_id,
-                )
-            else:
-                raise RuntimeError("Agent returned no task or message")
-            if (msg.task_id and returned_id != msg.task_id) or (
-                msg.context_id and returned_context != msg.context_id
-            ):
-                raise ValueError(
-                    "Agent returned a different task or context for this message"
-                )
+            check_send_route(event, msg)
             if wait_seconds and event.HasField("task"):
                 task = await wait_for_task(client, event.task, wait_seconds)
                 return {"task": MessageToDict(task)}
@@ -338,7 +409,14 @@ async def a2a_ask(
     msg = user_message(text, message_id, task_id, context_id)
     discover = ctx.request_context.lifespan_context
     if expected_question_id is None:
-        return await submit_message(await discover(), msg, wait_seconds)
+        client = await discover()
+        if (
+            wait_seconds
+            and os.environ.get("HANDOFF_A2A_STREAM_SEND") == "1"
+            and client.stream_send is not None
+        ):
+            return await submit_streaming(client, msg, wait_seconds)
+        return await submit_message(client, msg, wait_seconds)
     if not task_id or not expected_question_id.strip():
         raise ValueError(
             "A guarded answer needs the existing task ID and question message ID"
