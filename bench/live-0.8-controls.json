@@ -1,0 +1,261 @@
+{
+  "design": "six counterbalanced blocks, a fresh origin and destination per assignment",
+  "deadline_s": 120,
+  "same_turn_wait_s": 45,
+  "jobs": 2,
+  "model": "gpt-6.2-sol",
+  "codex": "codex-cli 0.172.0",
+  "t3": "t3 v0.1.14-nightly.20261127.5332",
+  "binary_sha256": "7b29946ddad41e7c5e312a5f878cb456103a467b078b3d0d1d31a0872a2e3c59",
+  "rows": [
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 67.87,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 9.263,
+        "recipient_stored": 9.263,
+        "notification_dispatch_pending": 9.574,
+        "notification_submitted_visibility_unobserved": 9.884
+      },
+      "trace_error": null,
+      "block": 2,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 71.832,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 11.892,
+        "recipient_stored": 11.892,
+        "notification_dispatch_pending": 12.102,
+        "notification_submitted_visibility_unobserved": 12.412
+      },
+      "trace_error": null,
+      "block": 1,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 120.018,
+      "trace_s": {
+        "origin_accepted": 8.952,
+        "recipient_stored": 8.953,
+        "notification_dispatch_pending": 9.058,
+        "notification_submitted_visibility_unobserved": 9.368
+      },
+      "trace_error": null,
+      "error_type": "TimeoutError",
+      "block": 3,
+      "arm": "previous"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 120.028,
+      "trace_s": {
+        "origin_accepted": 8.043,
+        "recipient_stored": 8.043,
+        "notification_dispatch_pending": 8.148,
+        "notification_submitted_visibility_unobserved": 8.355
+      },
+      "trace_error": null,
+      "error_type": "TimeoutError",
+      "block": 4,
+      "arm": "previous"
+    },
+    {
+      "origin_turns": 1,
+      "exact": true,
+      "seconds": 12.585,
+      "tool_result_correct": true,
+      "origin_output_correct": true,
+      "destination_confirmed": true,
+      "block": 5,
+      "arm": "native"
+    },
+    {
+      "origin_turns": 1,
+      "exact": true,
+      "seconds": 12.955,
+      "tool_result_correct": true,
+      "origin_output_correct": true,
+      "destination_confirmed": true,
+      "block": 6,
+      "arm": "native"
+    },
+    {
+      "origin_turns": 1,
+      "exact": true,
+      "seconds": 12.328,
+      "tool_result_correct": true,
+      "origin_output_correct": true,
+      "destination_confirmed": true,
+      "block": 2,
+      "arm": "native"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 62.151,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 8.519,
+        "recipient_stored": 8.519,
+        "notification_dispatch_pending": 8.624,
+        "notification_submitted_visibility_unobserved": 8.831
+      },
+      "trace_error": null,
+      "block": 3,
+      "arm": "same_turn"
+    },
+    {
+      "exact": false,
+      "failed_phase": "recipient_setup_or_driver",
+      "error_type": "CalledProcessError",
+      "block": 4,
+      "arm": "native"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 120.065,
+      "trace_s": {
+        "origin_accepted": 8.632,
+        "recipient_stored": 8.632,
+        "notification_dispatch_pending": 9.148,
+        "notification_submitted_visibility_unobserved": 9.358
+      },
+      "trace_error": null,
+      "error_type": "TimeoutError",
+      "block": 1,
+      "arm": "previous"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 63.441,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 8.786,
+        "recipient_stored": 8.786,
+        "notification_dispatch_pending": 9.093,
+        "notification_submitted_visibility_unobserved": 9.405
+      },
+      "trace_error": null,
+      "block": 5,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 120.076,
+      "trace_s": {
+        "origin_accepted": 9.132,
+        "recipient_stored": 9.132,
+        "notification_dispatch_pending": 9.547,
+        "notification_submitted_visibility_unobserved": 9.857
+      },
+      "trace_error": null,
+      "error_type": "TimeoutError",
+      "block": 6,
+      "arm": "previous"
+    },
+    {
+      "origin_turns": 1,
+      "exact": true,
+      "seconds": 12.317,
+      "tool_result_correct": true,
+      "origin_output_correct": true,
+      "destination_confirmed": true,
+      "block": 1,
+      "arm": "native"
+    },
+    {
+      "origin_turns": 1,
+      "exact": true,
+      "seconds": 11.275,
+      "tool_result_correct": true,
+      "origin_output_correct": true,
+      "destination_confirmed": true,
+      "block": 3,
+      "arm": "native"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 57.441,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 9.533,
+        "recipient_stored": 9.533,
+        "notification_dispatch_pending": 9.643,
+        "notification_submitted_visibility_unobserved": 10.61
+      },
+      "trace_error": null,
+      "block": 4,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 120.094,
+      "trace_s": {
+        "origin_accepted": 8.75,
+        "recipient_stored": 8.75,
+        "notification_dispatch_pending": 9.062,
+        "notification_submitted_visibility_unobserved": 9.375
+      },
+      "trace_error": null,
+      "error_type": "TimeoutError",
+      "block": 2,
+      "arm": "previous"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 62.769,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 8.47,
+        "recipient_stored": 8.47,
+        "notification_dispatch_pending": 8.68,
+        "notification_submitted_visibility_unobserved": 8.99
+      },
+      "trace_error": null,
+      "block": 6,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 120.096,
+      "trace_s": {
+        "origin_accepted": 7.825,
+        "recipient_stored": 7.825,
+        "notification_dispatch_pending": 8.134,
+        "notification_submitted_visibility_unobserved": 8.447
+      },
+      "trace_error": null,
+      "error_type": "TimeoutError",
+      "block": 5,
+      "arm": "previous"
+    }
+  ]
+}

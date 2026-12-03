@@ -2,9 +2,13 @@
 
 Use the Rust service on the computer that owns the project, keys and durable mailbox. Install from this checkout with `cargo install --locked --path .`. An operator who uses SSH deliveries should also install the binary in the SSH route’s expected location. [Pairing and SSH setup](../README.md#connect-existing-sessions)
 
-## Use an A2A client with a Handoff workspace
+## Open a native notice
 
 A native handoff notice carries a message ID. In a local profile, call `handoff_inbox` with `{"id":"<message ID>"}` or run `handoff --home "$PROFILE" inbox --id "$MESSAGE_ID"`. This returns sender and status metadata from enabled peers even after 100 newer entries arrive. Open the selected message with its peer and ID. Inspecting the notice leaves the message unopened.
+
+Configure the recipient session's local MCP server or give the operator access to the bound profile's CLI. If the host asks the operator to approve opening a request, the task remains pending until they act. A successful wake means the launcher accepted the notice. It cannot tell the sender that the agent opened the task. [Live session measurements](../bench/LIVE-0.8.md)
+
+## Use an A2A client with a Handoff workspace
 
 Pair a source profile with one destination. Start `handoff --home "$PROFILE" serve` in one terminal. In a second terminal on that machine, start the A2A gateway. Retain the generated bearer token in the owner’s secret store and reuse it across restarts.
 

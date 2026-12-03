@@ -1,0 +1,114 @@
+{
+  "design": "six fresh same-turn lookups",
+  "deadline_s": 120,
+  "same_turn_wait_s": 45,
+  "jobs": 2,
+  "model": "gpt-6.2-sol",
+  "codex": "codex-cli 0.172.0",
+  "t3": "t3 v0.1.14-nightly.20261127.5332",
+  "binary_sha256": "0c1b8f7f63f496bc2d46e30b081582f817f6187c93311d3f9e84a0d10a8dc41e",
+  "rows": [
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 69.115,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 7.833,
+        "recipient_stored": 7.833,
+        "notification_dispatch_pending": 8.143,
+        "notification_submitted_visibility_unobserved": 8.451
+      },
+      "trace_error": null,
+      "block": 2,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 77.669,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 8.698,
+        "recipient_stored": 8.698,
+        "notification_dispatch_pending": 9.113,
+        "notification_submitted_visibility_unobserved": 9.321
+      },
+      "trace_error": null,
+      "block": 1,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 75.857,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 9.039,
+        "recipient_stored": 9.039,
+        "notification_dispatch_pending": 9.144,
+        "notification_submitted_visibility_unobserved": 9.453
+      },
+      "trace_error": null,
+      "block": 3,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 105.028,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 8.428,
+        "recipient_stored": 8.428,
+        "notification_dispatch_pending": 8.638,
+        "notification_submitted_visibility_unobserved": 8.845
+      },
+      "trace_error": null,
+      "block": 4,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 106.484,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 8.833,
+        "recipient_stored": 8.833,
+        "notification_dispatch_pending": 9.143,
+        "notification_submitted_visibility_unobserved": 9.353
+      },
+      "trace_error": null,
+      "block": 5,
+      "arm": "same_turn"
+    },
+    {
+      "origin_turns": 1,
+      "exact": false,
+      "seconds": 106.655,
+      "tool_result_correct": false,
+      "origin_output_correct": false,
+      "destination_confirmed": false,
+      "trace_s": {
+        "origin_accepted": 8.25,
+        "recipient_stored": 8.25,
+        "notification_dispatch_pending": 8.562,
+        "notification_submitted_visibility_unobserved": 8.866
+      },
+      "trace_error": null,
+      "block": 6,
+      "arm": "same_turn"
+    }
+  ]
+}

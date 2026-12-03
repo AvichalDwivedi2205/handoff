@@ -1,0 +1,122 @@
+{
+  "diagnostic_mixed_models": {
+    "design": "single traced lookup",
+    "deadline_s": 120,
+    "origin": "codex-cli 0.172.0",
+    "destination": "t3 v0.1.14-nightly.20261127.5332",
+    "previous_sha256": "530eee197a790ac57ed315920adf38a76da213e68471f1062d277abba39d8a0b",
+    "candidate_sha256": "530eee197a790ac57ed315920adf38a76da213e68471f1062d277abba39d8a0b",
+    "rows": [
+      {
+        "block": 1,
+        "arm": "same_turn",
+        "origin_turns": 1,
+        "exact": true,
+        "seconds": 34.317,
+        "tool_result_correct": true,
+        "origin_output_correct": true,
+        "destination_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.887,
+          "recipient_stored": 8.887,
+          "notification_dispatch_pending": 9.097,
+          "notification_submitted_visibility_unobserved": 9.403,
+          "recipient_opened": 25.406,
+          "recipient_committed_reply": 31.558,
+          "origin_stored_reply": 31.558
+        },
+        "trace_error": null
+      }
+    ]
+  },
+  "interrupted_three_jobs": {
+    "design": "six counterbalanced blocks, a fresh origin and destination per assignment",
+    "deadline_s": 120,
+    "same_turn_wait_s": 45,
+    "jobs": 3,
+    "model": "gpt-6.2-astra",
+    "codex": "codex-cli 0.172.0",
+    "t3": "t3 v0.1.14-nightly.20261127.5332",
+    "binary_sha256": "2c271c53e356b4d21a94b7c87c8cca81c6c6abcb8b4bc05d3eee64801fe6a4c1",
+    "rows": [
+      {
+        "exact": false,
+        "failed_phase": "origin_setup",
+        "error_type": "TimeoutExpired",
+        "block": 2,
+        "arm": "same_turn"
+      },
+      {
+        "exact": false,
+        "failed_phase": "lookup",
+        "error_type": "CalledProcessError",
+        "block": 1,
+        "arm": "same_turn"
+      },
+      {
+        "exact": false,
+        "failed_phase": "lookup",
+        "error_type": "CalledProcessError",
+        "block": 3,
+        "arm": "previous"
+      },
+      {
+        "exact": false,
+        "failed_phase": "lookup",
+        "error_type": "CalledProcessError",
+        "block": 6,
+        "arm": "native"
+      },
+      {
+        "origin_turns": 1,
+        "exact": false,
+        "seconds": 120.012,
+        "trace_s": {},
+        "trace_error": null,
+        "error_type": "TimeoutExpired",
+        "block": 4,
+        "arm": "previous"
+      },
+      {
+        "origin_turns": 1,
+        "exact": false,
+        "seconds": 120.009,
+        "error_type": "TimeoutExpired",
+        "block": 5,
+        "arm": "native"
+      }
+    ]
+  },
+  "interrupted_two_jobs": {
+    "design": "six counterbalanced blocks, a fresh origin and destination per assignment",
+    "deadline_s": 120,
+    "same_turn_wait_s": 45,
+    "jobs": 2,
+    "model": "gpt-6.2-astra",
+    "codex": "codex-cli 0.172.0",
+    "t3": "t3 v0.1.14-nightly.20261127.5332",
+    "binary_sha256": "7b29946ddad41e7c5e312a5f878cb456103a467b078b3d0d1d31a0872a2e3c59",
+    "rows": [
+      {
+        "origin_turns": 1,
+        "exact": false,
+        "seconds": 120.014,
+        "trace_s": {},
+        "trace_error": null,
+        "error_type": "TimeoutExpired",
+        "block": 2,
+        "arm": "same_turn"
+      },
+      {
+        "origin_turns": 1,
+        "exact": false,
+        "seconds": 120.013,
+        "trace_s": {},
+        "trace_error": null,
+        "error_type": "TimeoutExpired",
+        "block": 1,
+        "arm": "same_turn"
+      }
+    ]
+  }
+}

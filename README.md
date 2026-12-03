@@ -1,6 +1,6 @@
 # Handoff
 
-Development is staying at 0.8.0 while we test whether correct answers reach the intended session during real, interrupted work. [Current milestones](ROADMAP.md)
+Development is staying at 0.8.0 while we test whether correct answers reach the intended session during real, interrupted work. In the latest live session test, all 18 Handoff notices reached the recipient and zero produced a verified answer. The direct native control completed five of six assignments. [Live results and reproduction](bench/LIVE-0.8.md) · [Current milestones](ROADMAP.md)
 
 Handoff delivers a question to a paired workspace and returns the recipient’s answer to the sender. A person can use the CLI, a tool-enabled agent can use MCP and a remote service can use A2A. The receiving workspace can stay offline until it is ready. A durable task ID lets the sender reconnect and retrieve the result.
 
