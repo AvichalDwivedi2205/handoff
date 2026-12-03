@@ -1,0 +1,333 @@
+{
+  "plan_sha256": "8c0eb5d423cf123e2d8cd9c83b733f9b01f53b5bd040f284aee6f25286a3fa3d",
+  "driver_sha256": "952fbea50f144bd890339c04eabb02cf00bb5d46e51a7e9e675328491b6f9af9",
+  "gateway_sha256": "27f81ca519fde58a1e3860b5903050f0155bd63498895d9e694c929c168350c7",
+  "bridge_sha256": "0abbb88488a5f3ff2b60bdff7086a174a6a255b61d1eebac35b024e291572c0f",
+  "linux_app_sha256": "03accfa5553d532c13c915d64acef5fc0b43239a5e995c1cb417385925f4b43c",
+  "packages": {
+    "a2a-sdk": "1.4.0",
+    "mcp": "2.3.0",
+    "httpx": "0.29.0"
+  },
+  "rows": [
+    {
+      "block": 1,
+      "choice": "amber",
+      "arm": "blocking",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 123.32,
+        "methods": [
+          "card",
+          "SendMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 4481.52,
+        "methods": [
+          "SendMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    },
+    {
+      "block": 1,
+      "choice": "amber",
+      "arm": "streaming",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 84.12,
+        "methods": [
+          "card",
+          "SendStreamingMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 662.47,
+        "methods": [
+          "SendStreamingMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    },
+    {
+      "block": 1,
+      "choice": "amber",
+      "arm": "bridge",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 107.69,
+        "methods": [
+          "card",
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 670.64,
+        "methods": [
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "arm": "streaming",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 84.12,
+        "methods": [
+          "card",
+          "SendStreamingMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 680.71,
+        "methods": [
+          "SendStreamingMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "arm": "bridge",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 87.42,
+        "methods": [
+          "card",
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 673.87,
+        "methods": [
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    },
+    {
+      "block": 2,
+      "choice": "teal",
+      "arm": "blocking",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 77.49,
+        "methods": [
+          "card",
+          "SendMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 700.86,
+        "methods": [
+          "SendMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    },
+    {
+      "block": 3,
+      "choice": "amber",
+      "arm": "bridge",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 106.92,
+        "methods": [
+          "card",
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 657.33,
+        "methods": [
+          "SendMessage",
+          "SubscribeToTask",
+          "GetTask"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    },
+    {
+      "block": 3,
+      "choice": "amber",
+      "arm": "blocking",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 79.53,
+        "methods": [
+          "card",
+          "SendMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 706.07,
+        "methods": [
+          "SendMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    },
+    {
+      "block": 3,
+      "choice": "amber",
+      "arm": "streaming",
+      "passed": true,
+      "question": {
+        "elapsed_ms": 84.33,
+        "methods": [
+          "card",
+          "SendStreamingMessage"
+        ]
+      },
+      "question_exact": true,
+      "answer": {
+        "elapsed_ms": 715.69,
+        "methods": [
+          "SendStreamingMessage"
+        ]
+      },
+      "completed_on_original": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "value_matches": true,
+      "model_calls": 1,
+      "durable_effects": 1
+    }
+  ],
+  "linux_binary_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+  "summary": {
+    "blocking": {
+      "passed": 3,
+      "assigned": 3,
+      "question": {
+        "observed": 3,
+        "methods": {
+          "card": 3,
+          "SendMessage": 3
+        },
+        "median_ms": 79.53
+      },
+      "answer": {
+        "observed": 3,
+        "methods": {
+          "SendMessage": 3
+        },
+        "median_ms": 706.07
+      }
+    },
+    "streaming": {
+      "passed": 3,
+      "assigned": 3,
+      "question": {
+        "observed": 3,
+        "methods": {
+          "card": 3,
+          "SendStreamingMessage": 3
+        },
+        "median_ms": 84.12
+      },
+      "answer": {
+        "observed": 3,
+        "methods": {
+          "SendStreamingMessage": 3
+        },
+        "median_ms": 680.71
+      }
+    },
+    "bridge": {
+      "passed": 3,
+      "assigned": 3,
+      "question": {
+        "observed": 3,
+        "methods": {
+          "card": 3,
+          "SendMessage": 3,
+          "SubscribeToTask": 3,
+          "GetTask": 3
+        },
+        "median_ms": 106.92
+      },
+      "answer": {
+        "observed": 3,
+        "methods": {
+          "SendMessage": 3,
+          "SubscribeToTask": 3,
+          "GetTask": 3
+        },
+        "median_ms": 670.64
+      }
+    }
+  }
+}
