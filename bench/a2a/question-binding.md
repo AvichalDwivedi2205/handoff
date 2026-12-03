@@ -80,6 +80,8 @@ All **5/5 preregistered assignments** passed on the Mac and Linux pair using an 
 
 A second run on the published revision with 2025 host support also passed all five modern-protocol assignments. [Replication](confirmed-choice-device-repeat.json.gz)
 
+![Application ledger counts after stale, refused, unsupported and accepted form responses on the Mac and Linux pair](confirmed-choice.png)
+
 The two competing-writer assignments restarted the Mac gateway and the Linux worker and preserved the exact same question wording across revisions. Three valid host confirmations produced three correct tickets, three model calls and three selections. The ordinary-language native cohort measured model behavior with a different connector. An actual person’s interaction with a native approval UI remains a separate measurement. [Plan](confirmed-choice-device-plan.md) · [All five assignments and binary digests](confirmed-choice-device-results.json.gz) · [Physical runner](confirmed_choice_device.py) · [Ambiguous acknowledgement and race regressions](../../tests/confirmed_choices.py)
 
 ```sh
