@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import secrets
 import shlex
 import shutil
@@ -25,7 +26,12 @@ from mcp import Client, StdioServerParameters
 ROOT = Path(__file__).resolve().parents[2]
 COMMIT = "c3eee7bc65eb60d677cb1e23933808dae35fa261"
 SOURCE = "adapters/remote_mcp.py"
-URL = f"https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/{COMMIT}/{SOURCE}"
+
+def script_url(commit):
+    return f"https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/{commit}/{SOURCE}"
+
+
+URL = script_url(COMMIT)
 
 
 def command(*args):
@@ -68,7 +74,7 @@ def live_source_matches(private_dir, digest):
     return False
 
 
-async def launch(row, scratch, uv, python, digest):
+async def launch(row, scratch, uv, python, digest, url):
     cwd = scratch / row["launch"]
     cwd.mkdir()
     cache = scratch / "cache"
@@ -90,7 +96,7 @@ async def launch(row, scratch, uv, python, digest):
             raise RuntimeError("independent fixture unavailable")
         server = StdioServerParameters(
             command=uv,
-            args=["run", "--script", URL],
+            args=["run", "--script", url],
             cwd=cwd,
             env={
                 "HANDOFF_AGENT_URL": endpoint,
@@ -151,16 +157,20 @@ def main():
         help="Absolute path to preinstalled system Python 3.11+",
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--commit", default=COMMIT, help="Full public Git commit ID")
     opts = parser.parse_args()
     if opts.output.exists() or not opts.python.is_absolute():
         parser.error("use a fresh output path and an absolute Python executable")
+    if not re.fullmatch(r"[0-9a-f]{40}", opts.commit):
+        parser.error("--commit requires a full lowercase Git commit ID")
+    url = script_url(opts.commit)
     rows = [
         {"launch": arm, "uv_launch_attempted": False, "passed": False}
         for arm in ("cold", "warm")
     ]
     report = {
-        "url": URL,
-        "commit": COMMIT,
+        "url": url,
+        "commit": opts.commit,
         "assignments": rows,
         "platform": f"{platform.system()} {platform.release()} {platform.machine()}",
     }
@@ -186,12 +196,12 @@ def main():
             ],
         )
         original = subprocess.check_output(
-            ["git", "-C", ROOT, "show", f"{COMMIT}:{SOURCE}"], timeout=10
+            ["git", "-C", ROOT, "show", f"{opts.commit}:{SOURCE}"], timeout=10
         )
         digest = hashlib.sha256(original).hexdigest()
-        with urlopen(URL, timeout=20) as response:
+        with urlopen(url, timeout=20) as response:
             if (
-                response.geturl() != URL
+                response.geturl() != url
                 or hashlib.sha256(response.read()).hexdigest() != digest
             ):
                 raise RuntimeError("pinned public script digest mismatch")
@@ -207,7 +217,9 @@ def main():
             for row in rows:
                 try:
                     asyncio.run(
-                        asyncio.wait_for(launch(row, scratch, uv, python, digest), 150)
+                        asyncio.wait_for(
+                            launch(row, scratch, uv, python, digest, url), 150
+                        )
                     )
                 except Exception as exc:
                     row["error"] = type(exc).__name__
