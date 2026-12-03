@@ -1,0 +1,757 @@
+{
+  "registration": "4dae10d4e18d7b077bd526e92236503bceead7aa",
+  "release": "1.19.6",
+  "adapter_commit": "0c8425436611d191869ce25d1d2b37eeed1a4b8d",
+  "model": "qwen2.5:14b-instruct",
+  "rows": [
+    {
+      "assignment": 1,
+      "block": 1,
+      "arm": "A",
+      "rpc": [],
+      "provider": [
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "message_id": {
+                    "title": "Message Id",
+                    "type": "string"
+                  },
+                  "wait_seconds": {
+                    "default": 0,
+                    "maximum": 45,
+                    "minimum": 0,
+                    "title": "Wait Seconds",
+                    "type": "integer"
+                  },
+                  "task_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Task Id"
+                  },
+                  "context_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Context Id"
+                  },
+                  "expected_question_id": {
+                    "anyOf": [
+                      {
+                        "description": "The status.message.messageId the user answered. Requires an endpoint advertising question binding. A stale answer is rejected.",
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Expected Question Id"
+                  }
+                },
+                "required": [
+                  "text",
+                  "message_id"
+                ],
+                "title": "a2a_askArguments",
+                "additionalProperties": false
+              }
+            }
+          },
+          "other_tools": 0
+        }
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "mcp_status": "connected",
+      "host_tools": [],
+      "host_tokens": [
+        {
+          "total": 2364,
+          "input": 2257,
+          "output": 107,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "matching_ticket": false,
+      "native_error": null,
+      "completed": false,
+      "seconds": 2.996,
+      "mcp": [
+        {
+          "event": "tool_list",
+          "tools": [
+            "a2a_ask",
+            "a2a_status"
+          ],
+          "source_skill": true
+        }
+      ]
+    },
+    {
+      "assignment": 2,
+      "block": 1,
+      "arm": "B",
+      "rpc": [
+        {
+          "method": "SendMessage",
+          "arguments": {
+            "text": "exact",
+            "message_id": "present",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "outcome": "accepted"
+        }
+      ],
+      "provider": [
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_lookup_record": {
+              "guide": true,
+              "required": [
+                "record_reference"
+              ],
+              "schema_sha256": "aa66d06f0ff74ff52d32a41c6d05c89afb5b567d3e0e7a149af4604a114a796d",
+              "description_sha256": "3c99ed35ebfc71b7c71b0df763571e40bed8a07addbf536abb78f09f81117a85",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "record_reference": {
+                    "type": "string",
+                    "description": "The bare application record reference."
+                  }
+                },
+                "required": [
+                  "record_reference"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_lookup_record": {
+              "guide": true,
+              "required": [
+                "record_reference"
+              ],
+              "schema_sha256": "aa66d06f0ff74ff52d32a41c6d05c89afb5b567d3e0e7a149af4604a114a796d",
+              "description_sha256": "3c99ed35ebfc71b7c71b0df763571e40bed8a07addbf536abb78f09f81117a85",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "record_reference": {
+                    "type": "string",
+                    "description": "The bare application record reference."
+                  }
+                },
+                "required": [
+                  "record_reference"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "other_tools": 0
+        }
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "mcp_status": "connected",
+      "host_tools": [
+        {
+          "tool": "records_lookup_record",
+          "status": "completed"
+        }
+      ],
+      "host_tokens": [
+        {
+          "total": 2210,
+          "input": 2104,
+          "output": 106,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        {
+          "total": 2323,
+          "input": 2285,
+          "output": 38,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "matching_ticket": true,
+      "native_error": null,
+      "completed": true,
+      "seconds": 3.854,
+      "mcp": [
+        {
+          "event": "tool_list",
+          "tools": [
+            "lookup_record"
+          ],
+          "source_skill": true
+        },
+        {
+          "event": "host_call",
+          "tool": "lookup_record",
+          "args": {
+            "fields": [
+              "record_reference"
+            ],
+            "extra_fields": 0,
+            "reference": "exact",
+            "text": "missing",
+            "message_id": "missing",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "bridge_call",
+          "tool": "a2a_ask",
+          "text_unchanged": true,
+          "generated_message_id": true,
+          "args": {
+            "fields": [
+              "message_id",
+              "text"
+            ],
+            "extra_fields": 0,
+            "reference": "missing",
+            "text": "exact",
+            "message_id": "present",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "tool_result",
+          "tool": "lookup_record",
+          "error": null
+        }
+      ]
+    },
+    {
+      "assignment": 3,
+      "block": 2,
+      "arm": "B",
+      "rpc": [],
+      "provider": [
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_lookup_record": {
+              "guide": true,
+              "required": [
+                "record_reference"
+              ],
+              "schema_sha256": "aa66d06f0ff74ff52d32a41c6d05c89afb5b567d3e0e7a149af4604a114a796d",
+              "description_sha256": "3c99ed35ebfc71b7c71b0df763571e40bed8a07addbf536abb78f09f81117a85",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "record_reference": {
+                    "type": "string",
+                    "description": "The bare application record reference."
+                  }
+                },
+                "required": [
+                  "record_reference"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "other_tools": 0
+        }
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "mcp_status": "connected",
+      "host_tools": [],
+      "host_tokens": [
+        {
+          "total": 2270,
+          "input": 2104,
+          "output": 166,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "matching_ticket": false,
+      "native_error": null,
+      "completed": false,
+      "seconds": 4.065,
+      "mcp": [
+        {
+          "event": "tool_list",
+          "tools": [
+            "lookup_record"
+          ],
+          "source_skill": true
+        }
+      ]
+    },
+    {
+      "assignment": 4,
+      "block": 2,
+      "arm": "A",
+      "rpc": [
+        {
+          "method": "SendMessage",
+          "arguments": {
+            "text": "wrong",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          },
+          "outcome": "invalid_parameters"
+        }
+      ],
+      "provider": [
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "message_id": {
+                    "title": "Message Id",
+                    "type": "string"
+                  },
+                  "wait_seconds": {
+                    "default": 0,
+                    "maximum": 45,
+                    "minimum": 0,
+                    "title": "Wait Seconds",
+                    "type": "integer"
+                  },
+                  "task_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Task Id"
+                  },
+                  "context_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Context Id"
+                  },
+                  "expected_question_id": {
+                    "anyOf": [
+                      {
+                        "description": "The status.message.messageId the user answered. Requires an endpoint advertising question binding. A stale answer is rejected.",
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Expected Question Id"
+                  }
+                },
+                "required": [
+                  "text",
+                  "message_id"
+                ],
+                "title": "a2a_askArguments",
+                "additionalProperties": false
+              }
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "message_id": {
+                    "title": "Message Id",
+                    "type": "string"
+                  },
+                  "wait_seconds": {
+                    "default": 0,
+                    "maximum": 45,
+                    "minimum": 0,
+                    "title": "Wait Seconds",
+                    "type": "integer"
+                  },
+                  "task_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Task Id"
+                  },
+                  "context_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Context Id"
+                  },
+                  "expected_question_id": {
+                    "anyOf": [
+                      {
+                        "description": "The status.message.messageId the user answered. Requires an endpoint advertising question binding. A stale answer is rejected.",
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Expected Question Id"
+                  }
+                },
+                "required": [
+                  "text",
+                  "message_id"
+                ],
+                "title": "a2a_askArguments",
+                "additionalProperties": false
+              }
+            }
+          },
+          "other_tools": 0
+        },
+        {
+          "contains_owner_request": true,
+          "tools": {
+            "records_a2a_ask": {
+              "guide": true,
+              "required": [
+                "text",
+                "message_id"
+              ],
+              "schema_sha256": "fef8577b78ef929ea28af307f2f19ca0ffc1bfade2eb8f84511ab4a2c1b28b7b",
+              "description_sha256": "779c41af948dfe5746a079443700c1a9ee17505a4930e0026772c445009e21c1",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "message_id": {
+                    "title": "Message Id",
+                    "type": "string"
+                  },
+                  "wait_seconds": {
+                    "default": 0,
+                    "maximum": 45,
+                    "minimum": 0,
+                    "title": "Wait Seconds",
+                    "type": "integer"
+                  },
+                  "task_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Task Id"
+                  },
+                  "context_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Context Id"
+                  },
+                  "expected_question_id": {
+                    "anyOf": [
+                      {
+                        "description": "The status.message.messageId the user answered. Requires an endpoint advertising question binding. A stale answer is rejected.",
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Expected Question Id"
+                  }
+                },
+                "required": [
+                  "text",
+                  "message_id"
+                ],
+                "title": "a2a_askArguments",
+                "additionalProperties": false
+              }
+            }
+          },
+          "other_tools": 0
+        }
+      ],
+      "health": {
+        "healthy": true,
+        "version": "1.19.6"
+      },
+      "mcp_status": "connected",
+      "host_tools": [
+        {
+          "tool": "records_a2a_ask",
+          "status": "error"
+        },
+        {
+          "tool": "records_a2a_ask",
+          "status": "error"
+        }
+      ],
+      "host_tokens": [
+        {
+          "total": 2296,
+          "input": 2255,
+          "output": 41,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        {
+          "total": 2423,
+          "input": 2384,
+          "output": 39,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        {
+          "total": 2475,
+          "input": 2446,
+          "output": 29,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "matching_ticket": false,
+      "native_error": null,
+      "completed": false,
+      "seconds": 3.866,
+      "mcp": [
+        {
+          "event": "tool_list",
+          "tools": [
+            "a2a_ask",
+            "a2a_status"
+          ],
+          "source_skill": true
+        },
+        {
+          "event": "host_call",
+          "tool": "a2a_ask",
+          "args": {
+            "fields": [
+              "context_id",
+              "message_id",
+              "task_id"
+            ],
+            "extra_fields": 0,
+            "reference": "missing",
+            "text": "missing",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "bridge_call",
+          "tool": "a2a_ask",
+          "generated_message_id": false,
+          "args": {
+            "fields": [
+              "context_id",
+              "message_id",
+              "task_id"
+            ],
+            "extra_fields": 0,
+            "reference": "missing",
+            "text": "missing",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "tool_result",
+          "tool": "a2a_ask",
+          "error": "required_field"
+        },
+        {
+          "event": "host_call",
+          "tool": "a2a_ask",
+          "args": {
+            "fields": [
+              "message_id",
+              "text"
+            ],
+            "extra_fields": 0,
+            "reference": "missing",
+            "text": "wrong",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "bridge_call",
+          "tool": "a2a_ask",
+          "generated_message_id": false,
+          "args": {
+            "fields": [
+              "message_id",
+              "text"
+            ],
+            "extra_fields": 0,
+            "reference": "missing",
+            "text": "wrong",
+            "message_id": "record_key",
+            "task_id": "missing",
+            "context_id": "missing",
+            "unexpected_fields": 0
+          }
+        },
+        {
+          "event": "tool_result",
+          "tool": "a2a_ask",
+          "error": "tool_error"
+        }
+      ]
+    }
+  ]
+}
