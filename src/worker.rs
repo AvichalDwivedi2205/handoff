@@ -209,7 +209,7 @@ impl Worker {
                 request.is_none_or(|rid| rid == prior.request),
                 "claim already bound to a different request"
             );
-            Some(self.assignment(st, id, &prior)?)
+            Some(self.assignment(st, &pk, id, &prior)?)
         } else {
             self.take_available(st, &tx, &pk, id, now, request)?
         };
@@ -344,13 +344,23 @@ impl Worker {
             reply: None,
             answer_hash: None,
         };
-        Ok(Some(self.assignment(st, id, &claim)?))
+        Ok(Some(self.assignment(st, pk, id, &claim)?))
     }
 
-    fn assignment(&self, st: &Store, id: &str, claim: &Claim) -> Result<Value> {
+    fn assignment(&self, st: &Store, sender: &str, id: &str, claim: &Claim) -> Result<Value> {
         let mut result = claim.result(id);
         if claim.state == "held" {
             let read = st.read(&self.peer, &claim.request)?;
+            // These authenticated public keys have fixed-width hex encodings.
+            // Keep the exact request spelling used by the receiver's inbox.
+            result["idempotency_key"] = wire::hash(
+                format!(
+                    "handoff-effect-v1/{}/{}/{}",
+                    st.identity.public, sender, claim.request
+                )
+                .as_bytes(),
+            )
+            .into();
             result["peer"] = json!(self.peer);
             result["message"] = read["message"].clone();
         }
@@ -439,7 +449,7 @@ impl Worker {
             let claim = self
                 .lookup(tx, pk, &id, now)?
                 .context("missing successor claim")?;
-            return self.assignment(st, &id, &claim);
+            return self.assignment(st, pk, &id, &claim);
         }
         let id = uuid::Uuid::new_v4().to_string();
         let next = self.take_available(st, tx, pk, &id, now, None)?;
@@ -523,7 +533,7 @@ impl Worker {
                 let claim = self
                     .lookup(&tx, &pk, &id, now)?
                     .context("missing exchange successor")?;
-                next.push(self.assignment(st, &id, &claim)?);
+                next.push(self.assignment(st, &pk, &id, &claim)?);
             }
         } else {
             let mut ids = Vec::new();
@@ -584,6 +594,55 @@ mod tests {
         wire::{Body, Message},
     };
     use uuid::Uuid;
+
+    #[test]
+    fn effect_keys_bind_both_profiles_and_survive_worker_takeover() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let origins = [
+            wire::Identity::load(&wire::new_secret())?,
+            wire::Identity::load(&wire::new_secret())?,
+        ];
+        let mut all_keys = std::collections::HashSet::new();
+        let rid = Uuid::new_v4().to_string();
+        for receiver in ["first", "second"] {
+            let profile = root.path().join(receiver);
+            store::init(&profile, "manual", "thread", root.path(), None)?;
+            let st = Store::load(&profile)?;
+            for (index, origin) in origins.iter().enumerate() {
+                let alias = format!("source-{index}");
+                st.pair(&alias, &origin.public, "return-only")?;
+                st.receive(
+                    &wire::seal(
+                        origin,
+                        &st.identity.public,
+                        &Message {
+                            id: rid.clone(),
+                            issued: wire::now(),
+                            body: Body::Ask {
+                                goal: "create ticket".into(),
+                                revision: None,
+                                artifact: None,
+                                request_check: false,
+                            },
+                        },
+                    )?,
+                    false,
+                )?;
+                let old = Worker::open(&st, alias.clone(), "first".into(), 10)?;
+                let cid = Uuid::new_v4().to_string();
+                let result = old.claim_once(&st, &cid, Some(&rid))?.unwrap();
+                let key = result["idempotency_key"].as_str().unwrap().to_owned();
+                assert!(all_keys.insert(key.clone()));
+                old.update(&st, &cid, false)?;
+                let new = Worker::open(&st, alias, "replacement".into(), 10)?;
+                let again = new
+                    .claim_once(&st, &Uuid::new_v4().to_string(), Some(&rid))?
+                    .unwrap();
+                assert_eq!(again["idempotency_key"], key);
+            }
+        }
+        Ok(())
+    }
 
     #[test]
     fn failed_claim_commit_rolls_back_the_outgoing_reply() -> Result<()> {
