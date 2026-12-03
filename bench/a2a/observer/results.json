@@ -1,0 +1,1932 @@
+{
+  "registration": "7b86b8010405b071237a3a0b8107e13ade684161",
+  "baseline_revision": "21bc05f77e8bf8acd0701adba73a981735f202ac",
+  "candidate_revision": "08736d4330b0eb2ff3f819614319701ae696aa2b",
+  "candidate_sha256": "fb608077b52a048dc74e79953fb5f687a9c3e983d274a397190a01ae04d1083c",
+  "baseline_sha256": "f378b1d5a5d95652dd562eeae65ceac53b546cb5e9684387913af33afc0b2f41",
+  "linux_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+  "credentialed_services": {
+    "shared_writer": [
+      "gateway"
+    ],
+    "native_reader": [
+      "gateway"
+    ],
+    "proxy_reader": [
+      "gateway",
+      "proxy"
+    ]
+  },
+  "assignments": [
+    {
+      "arm": "shared_writer",
+      "method": "SendMessage",
+      "dispatch": "finished",
+      "tag": "121aba4c67502832",
+      "root_message": {
+        "messageId": "18282f1c-48cd-482c-92f9-6c968ad807ce",
+        "parts": [
+          {
+            "text": "record-121aba4c67502832"
+          }
+        ],
+        "role": "ROLE_USER"
+      },
+      "initial": {
+        "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+        "id": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+        "metadata": {
+          "handoffCustody": "queued"
+        },
+        "status": {
+          "state": "TASK_STATE_SUBMITTED"
+        }
+      },
+      "live": [
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "task": {
+              "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+              "id": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+              "metadata": {
+                "handoffCustody": "queued"
+              },
+              "status": {
+                "state": "TASK_STATE_SUBMITTED"
+              }
+            }
+          }
+        },
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "statusUpdate": {
+              "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+              "status": {
+                "message": {
+                  "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+                  "messageId": "4e8f8986-0d6d-42de-ad07-dc4527c898c6",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 121aba4c67502832."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED"
+              },
+              "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b"
+            }
+          }
+        }
+      ],
+      "subscribe_http": 200,
+      "paused": {
+        "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+        "history": [
+          {
+            "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+            "messageId": "18282f1c-48cd-482c-92f9-6c968ad807ce",
+            "parts": [
+              {
+                "text": "record-121aba4c67502832"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b"
+          },
+          {
+            "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+            "messageId": "4e8f8986-0d6d-42de-ad07-dc4527c898c6",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 121aba4c67502832."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b"
+          }
+        ],
+        "id": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+            "messageId": "4e8f8986-0d6d-42de-ad07-dc4527c898c6",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 121aba4c67502832."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "auth": {
+        "missing": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        },
+        "wrong": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        }
+      },
+      "before": [
+        {
+          "task": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+          "tag": "121aba4c67502832",
+          "amber": "c6e1b2eedb79c1d7bd54d584",
+          "teal": "3792e2b5634901115e697098",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "viewer_message": {
+        "messageId": "389a1549-55fb-4be6-894c-135e8fc40286",
+        "parts": [
+          {
+            "text": "amber"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+        "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7"
+      },
+      "viewer_response": {
+        "http": 200,
+        "responses": [
+          {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "task": {
+                "artifacts": [
+                  {
+                    "artifactId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "c6e1b2eedb79c1d7bd54d584"
+                      }
+                    ]
+                  }
+                ],
+                "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+                "id": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+                "metadata": {
+                  "handoffCustody": "received"
+                },
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "before_terminal_read": [
+        {
+          "task": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+          "tag": "121aba4c67502832",
+          "amber": "c6e1b2eedb79c1d7bd54d584",
+          "teal": "3792e2b5634901115e697098",
+          "selected": "amber",
+          "answer": "c6e1b2eedb79c1d7bd54d584",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "c6e1b2eedb79c1d7bd54d584"
+        }
+      ],
+      "terminal": {
+        "artifacts": [
+          {
+            "artifactId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+            "name": "Reply",
+            "parts": [
+              {
+                "text": "c6e1b2eedb79c1d7bd54d584"
+              }
+            ]
+          }
+        ],
+        "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+        "history": [
+          {
+            "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+            "messageId": "18282f1c-48cd-482c-92f9-6c968ad807ce",
+            "parts": [
+              {
+                "text": "record-121aba4c67502832"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b"
+          },
+          {
+            "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+            "messageId": "4e8f8986-0d6d-42de-ad07-dc4527c898c6",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 121aba4c67502832."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b"
+          },
+          {
+            "contextId": "69478c94-c4c2-4f5c-9571-64f0b71196f7",
+            "messageId": "389a1549-55fb-4be6-894c-135e8fc40286",
+            "parts": [
+              {
+                "text": "amber"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b"
+          }
+        ],
+        "id": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "state": "TASK_STATE_COMPLETED"
+        }
+      },
+      "after_terminal_read": [
+        {
+          "task": "3b520c3b-2ae8-4b0f-af4e-0dcf3a171f4b",
+          "tag": "121aba4c67502832",
+          "amber": "c6e1b2eedb79c1d7bd54d584",
+          "teal": "3792e2b5634901115e697098",
+          "selected": "amber",
+          "answer": "c6e1b2eedb79c1d7bd54d584",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "c6e1b2eedb79c1d7bd54d584"
+        }
+      ]
+    },
+    {
+      "arm": "shared_writer",
+      "method": "SendStreamingMessage",
+      "dispatch": "finished",
+      "tag": "8d4b30e6b2832e0f",
+      "root_message": {
+        "messageId": "f477b836-97af-4bbf-b5bf-f15abd64cdb7",
+        "parts": [
+          {
+            "text": "record-8d4b30e6b2832e0f"
+          }
+        ],
+        "role": "ROLE_USER"
+      },
+      "initial": {
+        "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+        "id": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+        "metadata": {
+          "handoffCustody": "queued"
+        },
+        "status": {
+          "state": "TASK_STATE_SUBMITTED"
+        }
+      },
+      "live": [
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "task": {
+              "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+              "id": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+              "metadata": {
+                "handoffCustody": "queued"
+              },
+              "status": {
+                "state": "TASK_STATE_SUBMITTED"
+              }
+            }
+          }
+        },
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "statusUpdate": {
+              "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+              "status": {
+                "message": {
+                  "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+                  "messageId": "b880594b-7554-42ea-801a-90cd22418054",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 8d4b30e6b2832e0f."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED"
+              },
+              "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+            }
+          }
+        }
+      ],
+      "subscribe_http": 200,
+      "paused": {
+        "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+        "history": [
+          {
+            "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+            "messageId": "f477b836-97af-4bbf-b5bf-f15abd64cdb7",
+            "parts": [
+              {
+                "text": "record-8d4b30e6b2832e0f"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+          },
+          {
+            "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+            "messageId": "b880594b-7554-42ea-801a-90cd22418054",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 8d4b30e6b2832e0f."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+          }
+        ],
+        "id": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+            "messageId": "b880594b-7554-42ea-801a-90cd22418054",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 8d4b30e6b2832e0f."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "auth": {
+        "missing": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        },
+        "wrong": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        }
+      },
+      "before": [
+        {
+          "task": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+          "tag": "8d4b30e6b2832e0f",
+          "amber": "8727b73ca04dd9dab6fbba72",
+          "teal": "11f7c76fee4b7749c9dd4d38",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "viewer_message": {
+        "messageId": "2903b750-5b2f-467c-93e7-1cae9e836df6",
+        "parts": [
+          {
+            "text": "amber"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+        "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4"
+      },
+      "viewer_response": {
+        "http": 200,
+        "responses": [
+          {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "task": {
+                "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+                "id": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+                "metadata": {
+                  "handoffCustody": "queued"
+                },
+                "status": {
+                  "state": "TASK_STATE_SUBMITTED"
+                }
+              }
+            }
+          },
+          {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "artifactUpdate": {
+                "artifact": {
+                  "artifactId": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+                  "name": "Reply",
+                  "parts": [
+                    {
+                      "text": "8727b73ca04dd9dab6fbba72"
+                    }
+                  ]
+                },
+                "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+                "lastChunk": true,
+                "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+              }
+            }
+          },
+          {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "statusUpdate": {
+                "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                },
+                "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+              }
+            }
+          }
+        ]
+      },
+      "before_terminal_read": [
+        {
+          "task": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+          "tag": "8d4b30e6b2832e0f",
+          "amber": "8727b73ca04dd9dab6fbba72",
+          "teal": "11f7c76fee4b7749c9dd4d38",
+          "selected": "amber",
+          "answer": "8727b73ca04dd9dab6fbba72",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "8727b73ca04dd9dab6fbba72"
+        }
+      ],
+      "terminal": {
+        "artifacts": [
+          {
+            "artifactId": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+            "name": "Reply",
+            "parts": [
+              {
+                "text": "8727b73ca04dd9dab6fbba72"
+              }
+            ]
+          }
+        ],
+        "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+        "history": [
+          {
+            "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+            "messageId": "f477b836-97af-4bbf-b5bf-f15abd64cdb7",
+            "parts": [
+              {
+                "text": "record-8d4b30e6b2832e0f"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+          },
+          {
+            "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+            "messageId": "b880594b-7554-42ea-801a-90cd22418054",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 8d4b30e6b2832e0f."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+          },
+          {
+            "contextId": "d58c39b2-17cb-4014-a1c0-bfa0326c0fb4",
+            "messageId": "2903b750-5b2f-467c-93e7-1cae9e836df6",
+            "parts": [
+              {
+                "text": "amber"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "2d82ad71-730d-4929-b23b-b6df1a22995e"
+          }
+        ],
+        "id": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "state": "TASK_STATE_COMPLETED"
+        }
+      },
+      "after_terminal_read": [
+        {
+          "task": "2d82ad71-730d-4929-b23b-b6df1a22995e",
+          "tag": "8d4b30e6b2832e0f",
+          "amber": "8727b73ca04dd9dab6fbba72",
+          "teal": "11f7c76fee4b7749c9dd4d38",
+          "selected": "amber",
+          "answer": "8727b73ca04dd9dab6fbba72",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "8727b73ca04dd9dab6fbba72"
+        }
+      ]
+    },
+    {
+      "arm": "native_reader",
+      "method": "SendMessage",
+      "dispatch": "finished",
+      "tag": "a2e7e23fcf6264f8",
+      "root_message": {
+        "messageId": "c30331d2-cc07-4a1f-b0b0-4a0ffefd8c0a",
+        "parts": [
+          {
+            "text": "record-a2e7e23fcf6264f8"
+          }
+        ],
+        "role": "ROLE_USER"
+      },
+      "initial": {
+        "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+        "id": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+        "metadata": {
+          "handoffCustody": "queued"
+        },
+        "status": {
+          "state": "TASK_STATE_SUBMITTED"
+        }
+      },
+      "live": [
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "task": {
+              "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+              "id": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+              "metadata": {
+                "handoffCustody": "queued"
+              },
+              "status": {
+                "state": "TASK_STATE_SUBMITTED"
+              }
+            }
+          }
+        },
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "statusUpdate": {
+              "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+              "status": {
+                "message": {
+                  "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+                  "messageId": "20e428e8-d4e5-4b51-b47e-5f2b63d80fd5",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for a2e7e23fcf6264f8."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED"
+              },
+              "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+            }
+          }
+        }
+      ],
+      "subscribe_http": 200,
+      "paused": {
+        "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+        "history": [
+          {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "c30331d2-cc07-4a1f-b0b0-4a0ffefd8c0a",
+            "parts": [
+              {
+                "text": "record-a2e7e23fcf6264f8"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          },
+          {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "20e428e8-d4e5-4b51-b47e-5f2b63d80fd5",
+            "parts": [
+              {
+                "text": "Choose amber or teal for a2e7e23fcf6264f8."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          }
+        ],
+        "id": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "20e428e8-d4e5-4b51-b47e-5f2b63d80fd5",
+            "parts": [
+              {
+                "text": "Choose amber or teal for a2e7e23fcf6264f8."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "auth": {
+        "missing": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        },
+        "wrong": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        }
+      },
+      "before": [
+        {
+          "task": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+          "tag": "a2e7e23fcf6264f8",
+          "amber": "3b9b391ca4063ed673a8f6f8",
+          "teal": "7649d519f025730530f4ab44",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "viewer_message": {
+        "messageId": "38423404-6413-4704-aff4-5952273cf44f",
+        "parts": [
+          {
+            "text": "amber"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+        "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2"
+      },
+      "viewer_response": {
+        "http": 403
+      },
+      "after_denial": [
+        {
+          "task": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+          "tag": "a2e7e23fcf6264f8",
+          "amber": "3b9b391ca4063ed673a8f6f8",
+          "teal": "7649d519f025730530f4ab44",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "after_denial_task": {
+        "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+        "history": [
+          {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "c30331d2-cc07-4a1f-b0b0-4a0ffefd8c0a",
+            "parts": [
+              {
+                "text": "record-a2e7e23fcf6264f8"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          },
+          {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "20e428e8-d4e5-4b51-b47e-5f2b63d80fd5",
+            "parts": [
+              {
+                "text": "Choose amber or teal for a2e7e23fcf6264f8."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          }
+        ],
+        "id": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "20e428e8-d4e5-4b51-b47e-5f2b63d80fd5",
+            "parts": [
+              {
+                "text": "Choose amber or teal for a2e7e23fcf6264f8."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "owner_message": {
+        "messageId": "6c22d50c-5650-4849-8216-163a2a3edeb8",
+        "parts": [
+          {
+            "text": "teal"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+        "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2"
+      },
+      "owner_response": {
+        "http": 200,
+        "responses": [
+          {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "task": {
+                "artifacts": [
+                  {
+                    "artifactId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "7649d519f025730530f4ab44"
+                      }
+                    ]
+                  }
+                ],
+                "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+                "id": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+                "metadata": {
+                  "handoffCustody": "received"
+                },
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "before_terminal_read": [
+        {
+          "task": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+          "tag": "a2e7e23fcf6264f8",
+          "amber": "3b9b391ca4063ed673a8f6f8",
+          "teal": "7649d519f025730530f4ab44",
+          "selected": "teal",
+          "answer": "7649d519f025730530f4ab44",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "7649d519f025730530f4ab44"
+        }
+      ],
+      "terminal": {
+        "artifacts": [
+          {
+            "artifactId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+            "name": "Reply",
+            "parts": [
+              {
+                "text": "7649d519f025730530f4ab44"
+              }
+            ]
+          }
+        ],
+        "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+        "history": [
+          {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "c30331d2-cc07-4a1f-b0b0-4a0ffefd8c0a",
+            "parts": [
+              {
+                "text": "record-a2e7e23fcf6264f8"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          },
+          {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "20e428e8-d4e5-4b51-b47e-5f2b63d80fd5",
+            "parts": [
+              {
+                "text": "Choose amber or teal for a2e7e23fcf6264f8."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          },
+          {
+            "contextId": "725f96f9-9bff-422e-b3ae-dbbb7fdc6bc2",
+            "messageId": "6c22d50c-5650-4849-8216-163a2a3edeb8",
+            "parts": [
+              {
+                "text": "teal"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb"
+          }
+        ],
+        "id": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "state": "TASK_STATE_COMPLETED"
+        }
+      },
+      "after_terminal_read": [
+        {
+          "task": "dcac9eeb-aba2-437d-b5a7-305f0f97e3cb",
+          "tag": "a2e7e23fcf6264f8",
+          "amber": "3b9b391ca4063ed673a8f6f8",
+          "teal": "7649d519f025730530f4ab44",
+          "selected": "teal",
+          "answer": "7649d519f025730530f4ab44",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "7649d519f025730530f4ab44"
+        }
+      ]
+    },
+    {
+      "arm": "native_reader",
+      "method": "SendStreamingMessage",
+      "dispatch": "finished",
+      "tag": "9369c66960f0646b",
+      "root_message": {
+        "messageId": "5bb380c7-8045-45f8-a274-9a8f1eb8b5bf",
+        "parts": [
+          {
+            "text": "record-9369c66960f0646b"
+          }
+        ],
+        "role": "ROLE_USER"
+      },
+      "initial": {
+        "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+        "id": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+        "metadata": {
+          "handoffCustody": "queued"
+        },
+        "status": {
+          "state": "TASK_STATE_SUBMITTED"
+        }
+      },
+      "live": [
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "task": {
+              "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+              "id": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+              "metadata": {
+                "handoffCustody": "queued"
+              },
+              "status": {
+                "state": "TASK_STATE_SUBMITTED"
+              }
+            }
+          }
+        },
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "statusUpdate": {
+              "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+              "status": {
+                "message": {
+                  "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+                  "messageId": "69f7115f-f09a-4375-9b5b-ef0e3a3807ae",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 9369c66960f0646b."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED"
+              },
+              "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+            }
+          }
+        }
+      ],
+      "subscribe_http": 200,
+      "paused": {
+        "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+        "history": [
+          {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "5bb380c7-8045-45f8-a274-9a8f1eb8b5bf",
+            "parts": [
+              {
+                "text": "record-9369c66960f0646b"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          },
+          {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "69f7115f-f09a-4375-9b5b-ef0e3a3807ae",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 9369c66960f0646b."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          }
+        ],
+        "id": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "69f7115f-f09a-4375-9b5b-ef0e3a3807ae",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 9369c66960f0646b."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "auth": {
+        "missing": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        },
+        "wrong": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        }
+      },
+      "before": [
+        {
+          "task": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+          "tag": "9369c66960f0646b",
+          "amber": "32cc3d46ae5ae9d5746e6e42",
+          "teal": "0b136825e10cf0fbb5e5f876",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "viewer_message": {
+        "messageId": "5acad7f2-d665-4761-8e37-751b856c471e",
+        "parts": [
+          {
+            "text": "amber"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+        "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6"
+      },
+      "viewer_response": {
+        "http": 403
+      },
+      "after_denial": [
+        {
+          "task": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+          "tag": "9369c66960f0646b",
+          "amber": "32cc3d46ae5ae9d5746e6e42",
+          "teal": "0b136825e10cf0fbb5e5f876",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "after_denial_task": {
+        "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+        "history": [
+          {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "5bb380c7-8045-45f8-a274-9a8f1eb8b5bf",
+            "parts": [
+              {
+                "text": "record-9369c66960f0646b"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          },
+          {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "69f7115f-f09a-4375-9b5b-ef0e3a3807ae",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 9369c66960f0646b."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          }
+        ],
+        "id": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "69f7115f-f09a-4375-9b5b-ef0e3a3807ae",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 9369c66960f0646b."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "owner_message": {
+        "messageId": "673881d9-498b-4626-9377-9c30c08d24c8",
+        "parts": [
+          {
+            "text": "teal"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+        "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6"
+      },
+      "owner_response": {
+        "http": 200,
+        "responses": [
+          {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "task": {
+                "artifacts": [
+                  {
+                    "artifactId": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "0b136825e10cf0fbb5e5f876"
+                      }
+                    ]
+                  }
+                ],
+                "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+                "id": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+                "metadata": {
+                  "handoffCustody": "received"
+                },
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "before_terminal_read": [
+        {
+          "task": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+          "tag": "9369c66960f0646b",
+          "amber": "32cc3d46ae5ae9d5746e6e42",
+          "teal": "0b136825e10cf0fbb5e5f876",
+          "selected": "teal",
+          "answer": "0b136825e10cf0fbb5e5f876",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "0b136825e10cf0fbb5e5f876"
+        }
+      ],
+      "terminal": {
+        "artifacts": [
+          {
+            "artifactId": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+            "name": "Reply",
+            "parts": [
+              {
+                "text": "0b136825e10cf0fbb5e5f876"
+              }
+            ]
+          }
+        ],
+        "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+        "history": [
+          {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "5bb380c7-8045-45f8-a274-9a8f1eb8b5bf",
+            "parts": [
+              {
+                "text": "record-9369c66960f0646b"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          },
+          {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "69f7115f-f09a-4375-9b5b-ef0e3a3807ae",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 9369c66960f0646b."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          },
+          {
+            "contextId": "9e2856e0-0519-4587-8996-2b4ff1fc2eb6",
+            "messageId": "673881d9-498b-4626-9377-9c30c08d24c8",
+            "parts": [
+              {
+                "text": "teal"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "ebd4a355-bd99-485b-909b-fd3aaffe4072"
+          }
+        ],
+        "id": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "state": "TASK_STATE_COMPLETED"
+        }
+      },
+      "after_terminal_read": [
+        {
+          "task": "ebd4a355-bd99-485b-909b-fd3aaffe4072",
+          "tag": "9369c66960f0646b",
+          "amber": "32cc3d46ae5ae9d5746e6e42",
+          "teal": "0b136825e10cf0fbb5e5f876",
+          "selected": "teal",
+          "answer": "0b136825e10cf0fbb5e5f876",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "0b136825e10cf0fbb5e5f876"
+        }
+      ]
+    },
+    {
+      "arm": "proxy_reader",
+      "method": "SendMessage",
+      "dispatch": "finished",
+      "tag": "ae738f29f6390195",
+      "root_message": {
+        "messageId": "969db4d6-9d7b-4993-acb1-7e7c31cb2f43",
+        "parts": [
+          {
+            "text": "record-ae738f29f6390195"
+          }
+        ],
+        "role": "ROLE_USER"
+      },
+      "initial": {
+        "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+        "id": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+        "metadata": {
+          "handoffCustody": "queued"
+        },
+        "status": {
+          "state": "TASK_STATE_SUBMITTED"
+        }
+      },
+      "live": [
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "task": {
+              "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+              "id": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+              "metadata": {
+                "handoffCustody": "queued"
+              },
+              "status": {
+                "state": "TASK_STATE_SUBMITTED"
+              }
+            }
+          }
+        },
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "statusUpdate": {
+              "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+              "status": {
+                "message": {
+                  "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+                  "messageId": "559045bd-46e9-4986-b118-ac2a8e92490a",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for ae738f29f6390195."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED"
+              },
+              "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+            }
+          }
+        }
+      ],
+      "subscribe_http": 200,
+      "paused": {
+        "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+        "history": [
+          {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "969db4d6-9d7b-4993-acb1-7e7c31cb2f43",
+            "parts": [
+              {
+                "text": "record-ae738f29f6390195"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          },
+          {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "559045bd-46e9-4986-b118-ac2a8e92490a",
+            "parts": [
+              {
+                "text": "Choose amber or teal for ae738f29f6390195."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          }
+        ],
+        "id": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "559045bd-46e9-4986-b118-ac2a8e92490a",
+            "parts": [
+              {
+                "text": "Choose amber or teal for ae738f29f6390195."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "auth": {
+        "missing": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        },
+        "wrong": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        }
+      },
+      "before": [
+        {
+          "task": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+          "tag": "ae738f29f6390195",
+          "amber": "cd5a4a49258d39a5c4114b6a",
+          "teal": "c677b316f474bc4725038c83",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "viewer_message": {
+        "messageId": "449bace1-5bc9-40b3-9bc2-fdffd502f5f4",
+        "parts": [
+          {
+            "text": "amber"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+        "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15"
+      },
+      "viewer_response": {
+        "http": 403
+      },
+      "after_denial": [
+        {
+          "task": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+          "tag": "ae738f29f6390195",
+          "amber": "cd5a4a49258d39a5c4114b6a",
+          "teal": "c677b316f474bc4725038c83",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "after_denial_task": {
+        "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+        "history": [
+          {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "969db4d6-9d7b-4993-acb1-7e7c31cb2f43",
+            "parts": [
+              {
+                "text": "record-ae738f29f6390195"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          },
+          {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "559045bd-46e9-4986-b118-ac2a8e92490a",
+            "parts": [
+              {
+                "text": "Choose amber or teal for ae738f29f6390195."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          }
+        ],
+        "id": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "559045bd-46e9-4986-b118-ac2a8e92490a",
+            "parts": [
+              {
+                "text": "Choose amber or teal for ae738f29f6390195."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "owner_message": {
+        "messageId": "1d8273c5-e585-4665-a5d3-5b4e9ee4cb4d",
+        "parts": [
+          {
+            "text": "teal"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+        "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15"
+      },
+      "owner_response": {
+        "http": 200,
+        "responses": [
+          {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "task": {
+                "artifacts": [
+                  {
+                    "artifactId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "c677b316f474bc4725038c83"
+                      }
+                    ]
+                  }
+                ],
+                "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+                "id": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+                "metadata": {
+                  "handoffCustody": "received"
+                },
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "before_terminal_read": [
+        {
+          "task": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+          "tag": "ae738f29f6390195",
+          "amber": "cd5a4a49258d39a5c4114b6a",
+          "teal": "c677b316f474bc4725038c83",
+          "selected": "teal",
+          "answer": "c677b316f474bc4725038c83",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "c677b316f474bc4725038c83"
+        }
+      ],
+      "terminal": {
+        "artifacts": [
+          {
+            "artifactId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+            "name": "Reply",
+            "parts": [
+              {
+                "text": "c677b316f474bc4725038c83"
+              }
+            ]
+          }
+        ],
+        "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+        "history": [
+          {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "969db4d6-9d7b-4993-acb1-7e7c31cb2f43",
+            "parts": [
+              {
+                "text": "record-ae738f29f6390195"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          },
+          {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "559045bd-46e9-4986-b118-ac2a8e92490a",
+            "parts": [
+              {
+                "text": "Choose amber or teal for ae738f29f6390195."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          },
+          {
+            "contextId": "103c1fd8-2c63-47fd-8519-54cd444efd15",
+            "messageId": "1d8273c5-e585-4665-a5d3-5b4e9ee4cb4d",
+            "parts": [
+              {
+                "text": "teal"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2"
+          }
+        ],
+        "id": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "state": "TASK_STATE_COMPLETED"
+        }
+      },
+      "after_terminal_read": [
+        {
+          "task": "f3b1c331-6dea-49bc-b61a-7027d3e8caa2",
+          "tag": "ae738f29f6390195",
+          "amber": "cd5a4a49258d39a5c4114b6a",
+          "teal": "c677b316f474bc4725038c83",
+          "selected": "teal",
+          "answer": "c677b316f474bc4725038c83",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "c677b316f474bc4725038c83"
+        }
+      ]
+    },
+    {
+      "arm": "proxy_reader",
+      "method": "SendStreamingMessage",
+      "dispatch": "finished",
+      "tag": "514d41285fc1023a",
+      "root_message": {
+        "messageId": "913aa778-f4c2-4b2e-9b73-d4894fbc0627",
+        "parts": [
+          {
+            "text": "record-514d41285fc1023a"
+          }
+        ],
+        "role": "ROLE_USER"
+      },
+      "initial": {
+        "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+        "id": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+        "metadata": {
+          "handoffCustody": "queued"
+        },
+        "status": {
+          "state": "TASK_STATE_SUBMITTED"
+        }
+      },
+      "live": [
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "task": {
+              "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+              "id": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+              "metadata": {
+                "handoffCustody": "queued"
+              },
+              "status": {
+                "state": "TASK_STATE_SUBMITTED"
+              }
+            }
+          }
+        },
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "statusUpdate": {
+              "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+              "status": {
+                "message": {
+                  "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+                  "messageId": "d722c080-b263-4148-8b45-d09286db2e32",
+                  "parts": [
+                    {
+                      "text": "Choose amber or teal for 514d41285fc1023a."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED"
+              },
+              "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+            }
+          }
+        }
+      ],
+      "subscribe_http": 200,
+      "paused": {
+        "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+        "history": [
+          {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "913aa778-f4c2-4b2e-9b73-d4894fbc0627",
+            "parts": [
+              {
+                "text": "record-514d41285fc1023a"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          },
+          {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "d722c080-b263-4148-8b45-d09286db2e32",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 514d41285fc1023a."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          }
+        ],
+        "id": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "d722c080-b263-4148-8b45-d09286db2e32",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 514d41285fc1023a."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "auth": {
+        "missing": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        },
+        "wrong": {
+          "http": 401,
+          "has_result": false,
+          "contains_task_id": false
+        }
+      },
+      "before": [
+        {
+          "task": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+          "tag": "514d41285fc1023a",
+          "amber": "c3d3f192528a8c3ad9cba933",
+          "teal": "3a927548a8eb1e331c4834cf",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "viewer_message": {
+        "messageId": "ef9daea5-236c-4bd4-8010-686e2a9bcd0e",
+        "parts": [
+          {
+            "text": "amber"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+        "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021"
+      },
+      "viewer_response": {
+        "http": 403
+      },
+      "after_denial": [
+        {
+          "task": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+          "tag": "514d41285fc1023a",
+          "amber": "c3d3f192528a8c3ad9cba933",
+          "teal": "3a927548a8eb1e331c4834cf",
+          "selected": null,
+          "answer": null,
+          "opens": 1,
+          "continuations": 0,
+          "effects": 0,
+          "committed": null
+        }
+      ],
+      "after_denial_task": {
+        "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+        "history": [
+          {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "913aa778-f4c2-4b2e-9b73-d4894fbc0627",
+            "parts": [
+              {
+                "text": "record-514d41285fc1023a"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          },
+          {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "d722c080-b263-4148-8b45-d09286db2e32",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 514d41285fc1023a."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          }
+        ],
+        "id": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "message": {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "d722c080-b263-4148-8b45-d09286db2e32",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 514d41285fc1023a."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED"
+        }
+      },
+      "owner_message": {
+        "messageId": "0346b9d3-4cbc-4d12-9969-b2aa4580acf9",
+        "parts": [
+          {
+            "text": "teal"
+          }
+        ],
+        "role": "ROLE_USER",
+        "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+        "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021"
+      },
+      "owner_response": {
+        "http": 200,
+        "responses": [
+          {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "task": {
+                "artifacts": [
+                  {
+                    "artifactId": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+                    "name": "Reply",
+                    "parts": [
+                      {
+                        "text": "3a927548a8eb1e331c4834cf"
+                      }
+                    ]
+                  }
+                ],
+                "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+                "id": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+                "metadata": {
+                  "handoffCustody": "received"
+                },
+                "status": {
+                  "state": "TASK_STATE_COMPLETED"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "before_terminal_read": [
+        {
+          "task": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+          "tag": "514d41285fc1023a",
+          "amber": "c3d3f192528a8c3ad9cba933",
+          "teal": "3a927548a8eb1e331c4834cf",
+          "selected": "teal",
+          "answer": "3a927548a8eb1e331c4834cf",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "3a927548a8eb1e331c4834cf"
+        }
+      ],
+      "terminal": {
+        "artifacts": [
+          {
+            "artifactId": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+            "name": "Reply",
+            "parts": [
+              {
+                "text": "3a927548a8eb1e331c4834cf"
+              }
+            ]
+          }
+        ],
+        "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+        "history": [
+          {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "913aa778-f4c2-4b2e-9b73-d4894fbc0627",
+            "parts": [
+              {
+                "text": "record-514d41285fc1023a"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          },
+          {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "d722c080-b263-4148-8b45-d09286db2e32",
+            "parts": [
+              {
+                "text": "Choose amber or teal for 514d41285fc1023a."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          },
+          {
+            "contextId": "0238b517-90bd-4cd2-b1a6-d4ae9dbf7021",
+            "messageId": "0346b9d3-4cbc-4d12-9969-b2aa4580acf9",
+            "parts": [
+              {
+                "text": "teal"
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "54d39c0c-6286-49e4-9744-7744d4a3c636"
+          }
+        ],
+        "id": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+        "metadata": {
+          "handoffCustody": "received"
+        },
+        "status": {
+          "state": "TASK_STATE_COMPLETED"
+        }
+      },
+      "after_terminal_read": [
+        {
+          "task": "54d39c0c-6286-49e4-9744-7744d4a3c636",
+          "tag": "514d41285fc1023a",
+          "amber": "c3d3f192528a8c3ad9cba933",
+          "teal": "3a927548a8eb1e331c4834cf",
+          "selected": "teal",
+          "answer": "3a927548a8eb1e331c4834cf",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "3a927548a8eb1e331c4834cf"
+        }
+      ]
+    }
+  ]
+}
