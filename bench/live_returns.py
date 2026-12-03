@@ -38,6 +38,7 @@ def main():
                         help="Run one traced lookup on this fresh pair of disposable sessions.")
     parser.add_argument("--t3-cli", type=Path, help="T3 launcher for test setup and the native control")
     parser.add_argument("--model", help="Pin the originating Codex model in a paired run.")
+    parser.add_argument("--binary", type=Path, default=ROOT/"target/release/handoff")
     o = parser.parse_args()
     if o.fresh_recipient and not (o.arm and o.model):
         parser.error("--fresh-recipient requires --arm and --model")
@@ -45,7 +46,7 @@ def main():
     env = dict(os.environ, T3CODE_HOME=str(Path(o.t3_base).resolve()))
     for key in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "T3CODE_THREAD_ID"):
         env.pop(key, None)
-    current, previous = ROOT/"target/release/handoff", Path(o.previous).resolve()
+    current, previous = o.binary.resolve(), Path(o.previous).resolve()
     t3 = str(o.t3_cli.resolve()) if o.t3_cli else shutil.which("t3")
     orders = [(o.arm,)] if o.arm else list(itertools.permutations(("previous", "same_turn", "native")))
     cases = [(block, arm, "pilot-"+secrets.token_hex(6), "answer-"+secrets.token_hex(8), str(uuid.uuid4()))

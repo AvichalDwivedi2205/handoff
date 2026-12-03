@@ -71,6 +71,8 @@ def episode(args, block, arm):
                     args.project,
                     "--previous",
                     args.binary,
+                    "--binary",
+                    args.binary,
                     "--t3-cli",
                     args.t3_cli,
                     "--output",
@@ -122,14 +124,26 @@ if __name__ == "__main__":
     for name in ("project", "t3-base", "t3-cli", "output"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--model", required=True)
+    p.add_argument("--binary", type=Path, default=ROOT / "target/release/handoff")
+    p.add_argument(
+        "--same-turn-only",
+        action="store_true",
+        help="Retest six fresh same-turn lookups.",
+    )
     p.add_argument("--jobs", type=int, choices=range(1, 7), default=1)
     options = p.parse_args()
     for key in ("project", "t3_base", "t3_cli", "output"):
         setattr(options, key, getattr(options, key).resolve())
-    options.binary = ROOT / "target/release/handoff"
-    orders = list(itertools.permutations(ARMS))
+    options.binary = options.binary.resolve()
+    orders = (
+        [("same_turn",)] * 6
+        if options.same_turn_only
+        else list(itertools.permutations(ARMS))
+    )
     report = {
-        "design": "six counterbalanced blocks, a fresh origin and destination per assignment",
+        "design": "six fresh same-turn lookups"
+        if options.same_turn_only
+        else "six counterbalanced blocks, a fresh origin and destination per assignment",
         "deadline_s": 120,
         "same_turn_wait_s": 45,
         "jobs": options.jobs,
@@ -142,7 +156,7 @@ if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
         # Each block runs one arm at a time. Complete each position across blocks
         # before advancing so concurrent blocks cannot share session queues.
-        for position in range(len(ARMS)):
+        for position in range(len(orders[0])):
             pending = [
                 pool.submit(episode, options, i, order[position])
                 for i, order in enumerate(orders, 1)
@@ -152,3 +166,7 @@ if __name__ == "__main__":
                 tmp = options.output.with_suffix(".tmp")
                 tmp.write_text(json.dumps(report, indent=2) + "\n")
                 tmp.replace(options.output)
+    same_turn = [r for r in report["rows"] if r["arm"] == "same_turn"]
+    verified = sum(r["exact"] for r in same_turn)
+    print(f"Verified {verified} of {len(same_turn)} same-turn assignments.")
+    raise SystemExit(0 if len(same_turn) == 6 and verified >= 5 else 1)
