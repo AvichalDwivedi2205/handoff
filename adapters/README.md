@@ -153,11 +153,39 @@ async def receive(session):
 
 Here `harness.answer` is your runtime’s own task handler. `work_once` waits for the initial task, then sends finished answers and requests replacements as slots open. It returns a count when the assignments run out. Call it again with a fresh claim ID to wait for more work. Use an actual slot budget your harness can run concurrently. Blocking code needs its own execution context. A lone slow first claim still occupies the worker until the first exchange.
 
-If the initial claim loses its response, reuse its claim ID. If an exchange fails, `ExchangeFailed.arguments` contains the exact ordered answers and capacity. Inspect the cause, then replay an uncertain exchange on a new session under the same worker identity. Pass the returned `next` array to `drain_ready(assignments, handle, exchange, slots=...)` to resume its live assignments. The `exchange` callback accepts the completions and capacity and returns the decoded tool result. A worker that must survive process death can persist the manifest **before** sending it in this callback. The convenience helper keeps its manifest in memory. On failure it cancels local handlers and the server can reassign their work after lease expiry. Use the request ID to deduplicate external effects, and renew leases for handlers that can outlive them. [Measured scheduling tradeoffs](../bench/a2a/ready-evaluation.md)
+If the initial claim loses its response, reuse its claim ID. If an exchange fails, `ExchangeFailed.arguments` contains the exact ordered answers and capacity. Inspect the cause, then replay an uncertain exchange on a new session under the same worker identity. Pass the returned `next` array to `drain_ready(assignments, handle, exchange, slots=...)` to resume its live assignments. The `exchange` callback accepts the completions and capacity and returns the decoded tool result. A worker that must survive process death can persist the manifest **before** sending it in this callback. The convenience helper keeps its manifest in memory. On failure it cancels local handlers and the server can reassign their work after lease expiry. Use the held assignment’s `idempotency_key` at an application that supports idempotent writes, and renew leases for handlers that can outlive them. [Measured scheduling tradeoffs](../bench/a2a/ready-evaluation.md)
 
 A claim that returned `empty` can be retried with the same ID for new work. A claim ID that has held a request always refers to that request for the same peer and worker. The queue includes requests older than the 100 entries visible in the ordinary inbox. Attachments and private fixture checks stay with the profile’s existing tools. Trusted operators can still answer requests locally.
 
-The receiver’s ordinary delivery service sends committed replies. With a return-only pairing, the origin can call `collect` or run `serve --collect-from PEER`. Workers can lose a connection, reconnect elsewhere under the same credential and recover their assignment. Lease expiry can cause two workers to perform external work. Use the stable request ID as the idempotency key for external side effects.
+The receiver’s ordinary delivery service sends committed replies. With a return-only pairing, the origin can call `collect` or run `serve --collect-from PEER`. Workers can lose a connection, reconnect elsewhere under the same credential and recover their assignment. Lease expiry can cause two workers to perform external work. Pass the held assignment’s `idempotency_key` to a destination that can atomically store an effect and its receipt.
+
+## Write to an application SQLite database once
+
+A held assignment includes an `idempotency_key` shared by every worker that handles the same request, including a replacement after lease expiry. The Rust receiver derives it from the two authenticated profile public keys and the exact request ID. Workers reached through the CLI or MCP receive the same field. Use a fresh request ID for a genuinely new action. A worker claim ID identifies one attempt and can change during recovery.
+
+A Python worker can import [the standard-library adapter](sqlite_effect.py) from this checkout. Suppose the application already has a `tickets(id INTEGER PRIMARY KEY, title TEXT NOT NULL)` table. The worker can use its existing insert and return the new ticket ID.
+
+```python
+import asyncio
+from adapters.sqlite_effect import apply_sqlite_once
+
+
+def create_ticket(db, message):
+    row = db.execute("INSERT INTO tickets(title) VALUES(?)", (message["goal"],))
+    return str(row.lastrowid)
+
+
+async def handle(assignment):
+    return await asyncio.to_thread(
+        apply_sqlite_once, "tickets.db", assignment, "create-ticket", create_ticket
+    )
+```
+
+Supply `handle` to `work_once`, or pass the synchronous helper's returned text to `worker complete` in a CLI integration. Keep the database path and operation name stable across worker replacements. The helper creates a receipt table in that database. If a worker dies after committing the ticket, the next attempt reads its original answer. A changed operation or message under the same key raises an error. Older receivers that omit the key also raise an error before the callback runs.
+
+Put every application write on the supplied SQLite connection and let the helper commit it. Keep the receipt for as long as the same request can replay. Effects in a separate service need that service's own idempotency support. The key names an operation. The receiver's normal lease and authorization checks still apply. [Cross-device crash tests](../bench/EFFECTS.md)
+
+## Revoke worker access
 
 Disable a specific worker to release its active claims and invalidate its live sessions. Other workers can take over immediately. Re-enabling the name permits a fresh connection. Remove a retired worker’s SSH key before reusing the name with a different credential.
 
