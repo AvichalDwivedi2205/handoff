@@ -17,10 +17,13 @@ use axum::{
     routing::{get, post},
 };
 use rusqlite::{OptionalExtension, TransactionBehavior, params};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
+    collections::HashSet,
     net::SocketAddr,
+    path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -135,8 +138,61 @@ struct AgentCard {
     etag: HeaderValue,
 }
 
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct AgentSkill {
+    id: String,
+    name: String,
+    description: String,
+    tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    examples: Vec<String>,
+}
+
+fn load_skills(path: Option<&Path>) -> Result<Value> {
+    let Some(path) = path else {
+        return Ok(
+            json!([{"id":"text-handoff","name":"Text handoff","description":"Submit one text part and read the paired recipient's reply.","tags":["handoff"]}]),
+        );
+    };
+    ensure!(path.is_file(), "skills file must be a local regular file");
+    let contents = crate::store::read_bounded(path, 64 * 1024)
+        .context("cannot read skills file (64 KiB maximum)")?;
+    let skills: Vec<AgentSkill> =
+        serde_json::from_slice(&contents).context("invalid skills JSON")?;
+    ensure!((1..=32).contains(&skills.len()), "expected 1–32 skills");
+    let text = |s: &str, max: usize| !s.trim().is_empty() && s.len() <= max;
+    let mut ids = HashSet::new();
+    for (index, skill) in skills.iter().enumerate() {
+        let pos = index + 1;
+        ensure!(
+            text(&skill.id, 128),
+            "skill {pos} requires an id of 1–128 bytes"
+        );
+        ensure!(ids.insert(&skill.id), "skill {pos} has a duplicate id");
+        ensure!(
+            text(&skill.name, 256),
+            "skill {pos} requires a name of 1–256 bytes"
+        );
+        ensure!(
+            text(&skill.description, 4096),
+            "skill {pos} requires a description of 1–4096 bytes"
+        );
+        for (field, entries, max) in [
+            ("tags", &skill.tags, 128),
+            ("examples", &skill.examples, 4096),
+        ] {
+            ensure!(
+                entries.len() <= 16 && entries.iter().all(|s| text(s, max)),
+                "skill {pos} {field} must contain at most 16 nonblank strings of at most {max} bytes"
+            );
+        }
+    }
+    Ok(serde_json::to_value(skills)?)
+}
+
 impl AgentCard {
-    fn new(endpoint: &str) -> Self {
+    fn new(endpoint: &str, skills: Value) -> Self {
         let card = json!({
             "name":"Handoff", "description":"Send a text task to the paired workspace, answer requests for input, and retrieve its result.",
             "version":env!("CARGO_PKG_VERSION"),
@@ -147,7 +203,7 @@ impl AgentCard {
             }]},
             "securitySchemes":{"access":{"httpAuthSecurityScheme":{"scheme":"Bearer"}}},
             "securityRequirements":[{"schemes":{"access":{"list":[]}}}],
-            "skills":[{"id":"text-handoff","name":"Text handoff","description":"Submit one text part and read the paired recipient's reply.","tags":["handoff"]}]
+            "skills":skills
         });
         let body = Bytes::from(card.to_string());
         let etag = format!("\"{}\"", wire::hash(&body))
@@ -723,6 +779,7 @@ pub async fn serve(
     peer: String,
     listen: SocketAddr,
     public_url: Option<String>,
+    skills_file: Option<PathBuf>,
 ) -> Result<()> {
     ensure!(
         listen.ip().is_loopback(),
@@ -735,6 +792,7 @@ pub async fn serve(
         "invalid bearer token length or characters"
     );
     let credential: [u8; 32] = Sha256::digest(token.as_bytes()).into();
+    let skills = load_skills(skills_file.as_deref())?;
     let scope = wire::hash(format!("{}:{}", hex::encode(credential), st.pk(&peer)?).as_bytes());
     st.db.execute_batch(TASK_SCHEMA)?;
     let listener = tokio::net::TcpListener::bind(listen).await?;
@@ -766,7 +824,7 @@ pub async fn serve(
             peer,
             scope,
             credential,
-            discovery: AgentCard::new(&endpoint),
+            discovery: AgentCard::new(&endpoint, skills),
             requests: Semaphore::new(64),
             waits: Semaphore::new(32),
             streams: Arc::new(Semaphore::new(32)),
@@ -795,7 +853,7 @@ mod tests {
             peer: "dest".into(),
             scope: "scope".into(),
             credential: [0; 32],
-            discovery: AgentCard::new("http://127.0.0.1/a2a"),
+            discovery: AgentCard::new("http://127.0.0.1/a2a", load_skills(None)?),
             requests: Semaphore::new(1),
             waits: Semaphore::new(1),
             streams: Arc::new(Semaphore::new(1)),

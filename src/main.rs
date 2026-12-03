@@ -52,6 +52,12 @@ enum Cmd {
         /// Absolute endpoint for discovery through an HTTPS reverse proxy.
         #[arg(long)]
         public_url: Option<String>,
+        /// Publish skills from a local JSON file instead of the default text handoff skill.
+        ///
+        /// Supply an array of 1–32 AgentSkill objects with id, name, description, tags
+        /// and optional examples. The gateway reads up to 64 KiB at startup.
+        #[arg(long, value_name = "FILE")]
+        skills_file: Option<PathBuf>,
     },
     /// Accept one authenticated packet on stdin and return a durable receipt (SSH transport).
     Receive,
@@ -367,7 +373,8 @@ fn run() -> Result<()> {
             peer,
             listen,
             public_url,
-        } => return a2a::serve(st, peer, listen, public_url),
+            skills_file,
+        } => return a2a::serve(st, peer, listen, public_url, skills_file),
         Cmd::Receive => transport::accept_frame(&st, std::io::stdin().lock())?,
         Cmd::Pair { name, key, via } => {
             st.pair(&name, &key, &via)?;
