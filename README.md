@@ -20,6 +20,8 @@ The Rust profile service runs on macOS and Linux. A profile belongs to one proje
 
 ## Measured results
 
+The comparison table covers verified completion, caller tool use and latency against scoped SSH, Agent Bridge, Toli, the official A2A SDK and Concord. It also records the Cloudflare Code Mode restart benchmark. [Compare by workflow](bench/COMPARISONS.md)
+
 What happens if the connection drops after a remote test finishes but before the result comes back? In four deliberately interrupted Mac-to-Linux tasks, Handoff and a scoped SSH tool with durable lookup each returned both original results to Claude Code. Each test ran once. Median time from starting Claude to its final answer was 10.63 s for Handoff and 9.80 s for SSH in those interrupted cases. [Experiment and reproducible Git fixtures](bench/revision-review/lost-return/README.md) · [Recovery timeline](bench/revision-review/lost-return/recovery-timeline.png)
 
 Claude Code on a Mac asked a Linux checkout to run a named test at a specific Git commit. Handoff and a scoped SSH tool each reported the passing test and the real assertion failure, and skipped the test after the checkout moved. All six answers reached their original sessions with the correct commit and verification code. Median wall time was 6.22 s for Handoff and 5.44 s for SSH across three cases each. The public fixtures can be checked offline with Git and Python. [Native developer workflow, timings and reproduction](bench/revision-review/README.md)
