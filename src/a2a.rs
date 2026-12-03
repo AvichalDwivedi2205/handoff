@@ -610,25 +610,28 @@ async fn call(g: &Arc<Gateway>, method: &str, p: &Value, id: &Value, binding: bo
                 g,
                 Operation::Send {
                     params: p.clone(),
-                    pin_new_turn: false,
+                    pin_new_turn: wait,
                 },
             )
             .await;
             let deadline = tokio::time::Instant::now() + Duration::from_secs(45);
             let mut poll = Duration::from_millis(50);
-            while wait
-                && state
-                    .as_ref()
-                    .is_ok_and(|t| t.view["status"]["state"] == "TASK_STATE_SUBMITTED")
-            {
-                let lookup = json!({"id":state.as_ref().expect("submitted task").view["id"]});
+            while let Ok(pending) = &state {
+                if !wait || pending.view["status"]["state"] != "TASK_STATE_SUBMITTED" {
+                    break;
+                }
+                let root = pending.view["id"].as_str().expect("server task ID");
                 if tokio::time::Instant::now() >= deadline {
                     return (StatusCode::GATEWAY_TIMEOUT,Json(json!({"jsonrpc":"2.0","id":id,
-                        "error":{"code":-32000,"message":"Wait timed out. Retrieve the durable task with GetTask.","data":{"taskId":lookup["id"]}}}))).into_response();
+                        "error":{"code":-32000,"message":"Wait timed out. Retrieve the durable task with GetTask.","data":{"taskId":root}}}))).into_response();
                 }
+                let lookup = Operation::Read {
+                    id: root.to_owned(),
+                    turn: Some(pending.current.clone()),
+                };
                 wait_for_reply(&mut replies, poll).await;
                 poll = (poll * 2).min(Duration::from_millis(500));
-                state = read(g, &lookup).await;
+                state = database(g, lookup).await;
             }
             state.map(|t| json!({"task":t.view}))
         }

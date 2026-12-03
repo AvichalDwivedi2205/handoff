@@ -116,6 +116,43 @@ def run(binary, fixture, tmp, cleanup):
         flush=True,
     )
 
+    # A blocking SendMessage also observes the turn whose work it dispatched.
+    blocked_id = uid()
+    blocked = sdk(origin, "blocking", blocked_id)
+    with closing(sqlite3.connect(origin_home / "state.db")) as db:
+        deadline = time.monotonic() + 8
+        while True:
+            row = db.execute(
+                "SELECT id, context FROM a2a_tasks WHERE message=?", (blocked_id,)
+            ).fetchone()
+            if row:
+                break
+            assert time.monotonic() < deadline, "blocking send was never committed"
+            time.sleep(0.02)
+    blocked_root, blocked_context = row
+    os.kill(gateway.pid, signal.SIGSTOP)
+    try:
+        rid, claim = pair.receive(
+            "Return the receiver's test ticket.", root=blocked_root
+        )
+        blocked_question = pair.respond(rid, claim, "Which queue?", "input-required")
+        follow = message("Queue two", taskId=blocked_root, contextId=blocked_context)
+        assert send(writer, follow)["result"]["task"]["id"] == blocked_root
+        rid, claim = pair.receive("Queue two", root=blocked_root, parent=blocked_root)
+        pair.respond(rid, claim, "Later final result")
+    finally:
+        os.kill(gateway.pid, signal.SIGCONT)
+    (observed,) = rest(blocked)
+    assert observed["status"]["state"] == "TASK_STATE_INPUT_REQUIRED", observed
+    assert observed["status"]["message"]["messageId"] == blocked_question
+    assert (
+        get(writer, blocked_root)["result"]["status"]["state"] == "TASK_STATE_COMPLETED"
+    )
+    print(
+        "PASS blocking SendMessage preserves the waiting caller's original question across concurrent continuations",
+        flush=True,
+    )
+
     task = send(writer, message("Observe capacity and revocation"))["result"]["task"][
         "id"
     ]
@@ -199,7 +236,7 @@ if __name__ == "__main__":
     parser.add_argument("--node-dir", type=Path, required=True)
     args = parser.parse_args()
     with ExitStack() as cleanup:
-        temp = Path(cleanup.enter_context(tempfile.TemporaryDirectory()))
+        temp = Path(cleanup.enter_context(tempfile.TemporaryDirectory(dir="/tmp")))
         # Keep the ESM entry point inside the directory with the installed SDK.
         node_tmp = Path(
             cleanup.enter_context(
