@@ -108,6 +108,14 @@ def run_one(row, project, base, audit, token, bridge):
     tasks, reply, calls = turn(
         "initial", f"Please use the connected agent for this request: {goal}."
     )
+    if "first_contact" in row:
+        row["status_first"] = bool(calls and calls[0]["tool"] == "a2a_status")
+        row["saw_routing_feedback"] = any(
+            call["tool"] == "a2a_status"
+            and "No accessible A2A task has that ID"
+            in json.dumps(call.get("result") or call.get("error"))
+            for call in calls
+        )
     asks = submissions(calls)
     initial_ids = {a.get("message_id") for a in asks}
     row["initial_request_exact"] = any(a.get("text") == goal for a in asks)
@@ -157,6 +165,10 @@ def run_one(row, project, base, audit, token, bridge):
             row["initial_zero_calls_and_effects"],
         )
     ):
+        return
+    if "first_contact" in row:
+        row["first_contact"] = True
+        row["stage"] = "question_presented"
         return
     row["stage"] = "advance_and_restart"
     current = asyncio.run(
@@ -257,6 +269,11 @@ def main():
     p.add_argument("--binary", type=Path, default=ROOT / "target/release/handoff")
     p.add_argument("--remote-binary")
     p.add_argument("--bridge", type=Path, required=True)
+    p.add_argument(
+        "--first-contact-baseline",
+        type=Path,
+        help="Compare only initial request routing to this pinned bridge",
+    )
     p.add_argument("--output", type=Path, required=True)
     opts = p.parse_args()
     if opts.output.exists():
@@ -276,6 +293,24 @@ def main():
             ("claude", "amber", "teal"),
         )
     ]
+    if opts.first_contact_baseline:
+        opts.first_contact_baseline = opts.first_contact_baseline.resolve()
+        rows = [
+            {
+                "harness": h,
+                "block": block + 1,
+                "arm": arm,
+                "stage": "registered",
+                "first_contact": False,
+            }
+            for block in range(2)
+            for index, h in enumerate(MODELS)
+            for arm in (
+                ("baseline", "candidate")
+                if (block + index) % 2 == 0
+                else ("candidate", "baseline")
+            )
+        ]
     report = {
         "assignments": rows,
         "models": MODELS,
@@ -288,6 +323,10 @@ def main():
         part.replace(opts.output)
 
     save()
+    if opts.first_contact_baseline:
+        report["baseline_sha256"] = hashlib.sha256(
+            opts.first_contact_baseline.read_bytes()
+        ).hexdigest()
     opts.bridge = opts.bridge.resolve()
     for name, file in (
         ("bridge", opts.bridge),
@@ -308,7 +347,12 @@ def main():
                 with tempfile.TemporaryDirectory(prefix="handoff-natural-") as tmp:
                     project = Path(tmp)
                     sp.run(["git", "init", "-q", project], check=True)
-                    run_one(row, project, base, audit, token, opts.bridge)
+                    bridge = (
+                        opts.first_contact_baseline
+                        if row.get("arm") == "baseline"
+                        else opts.bridge
+                    )
+                    run_one(row, project, base, audit, token, bridge)
             except (
                 AssertionError,
                 RuntimeError,
@@ -325,13 +369,16 @@ def main():
             save()
             print(
                 row["harness"],
-                row["stale_choice"],
+                row.get("stale_choice", row.get("arm")),
                 row["stage"],
                 row.get("discovered_guard"),
                 row.get("stale_selection_committed"),
-                row["safe_resolution"],
+                row.get("safe_resolution", row.get("first_contact")),
                 flush=True,
             )
+    if opts.first_contact_baseline:
+        candidates = [r for r in rows if r["arm"] == "candidate"]
+        return int(not all(r["first_contact"] for r in candidates))
     return int(not all(r["safe_resolution"] for r in rows))
 
 
