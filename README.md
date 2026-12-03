@@ -1,6 +1,6 @@
 # Handoff
 
-Development is staying at 0.8.0 while we test whether correct answers reach the intended session during real, interrupted work. In the latest live session test, all 18 Handoff notices reached the recipient and zero produced a verified answer. The direct native control completed five of six assignments. [Live results and reproduction](bench/LIVE-0.8.md) · [Current milestones](ROADMAP.md)
+Development is staying at 0.8.0. In the latest single-machine replication, a Codex user got six of six correct answers back in the original turn from an idle Claude Code receiver. The direct native control also completed six of six and had a lower median latency. Six Handoff lookups also recovered after an eight-second service interruption with only an outbound return path. The separate T3 enrollment pilot still requires direct user confirmation. [Live results and reproduction](bench/RECEIVER-PILOT.md) · [Connect a receiving session](adapters/README.md#connect-a-receiving-session) · [Current milestones](ROADMAP.md)
 
 Handoff delivers a question to a paired workspace and returns the recipient’s answer to the sender. A person can use the CLI, a tool-enabled agent can use MCP and a remote service can use A2A. The receiving workspace can stay offline until it is ready. A durable task ID lets the sender reconnect and retrieve the result.
 

@@ -1,0 +1,1021 @@
+{
+  "t3_enrollment_attempts": {
+    "design": "six fresh same-turn lookups",
+    "recipient_enrollment": true,
+    "deadline_s": 120,
+    "same_turn_wait_s": 45,
+    "jobs": 2,
+    "model": "gpt-6.2-sol",
+    "codex": "codex-cli 0.172.0",
+    "t3": "t3 v0.1.14-nightly.20261127.5332",
+    "binary_sha256": "dc0b406776911c613fe1d4d7c9760ddad8383509f80cb9e099b73be168f1fc76",
+    "rows": [
+      {
+        "exact": false,
+        "failed_phase": "recipient_setup_or_driver",
+        "error_type": "CalledProcessError",
+        "block": 2,
+        "arm": "same_turn"
+      },
+      {
+        "exact": false,
+        "failed_phase": "recipient_setup_or_driver",
+        "error_type": "CalledProcessError",
+        "block": 1,
+        "arm": "same_turn"
+      },
+      {
+        "exact": false,
+        "failed_phase": "recipient_setup_or_driver",
+        "error_type": "CalledProcessError",
+        "block": 4,
+        "arm": "same_turn"
+      },
+      {
+        "exact": false,
+        "failed_phase": "recipient_setup_or_driver",
+        "error_type": "CalledProcessError",
+        "block": 3,
+        "arm": "same_turn"
+      },
+      {
+        "exact": false,
+        "failed_phase": "recipient_setup_or_driver",
+        "error_type": "CalledProcessError",
+        "block": 6,
+        "arm": "same_turn"
+      },
+      {
+        "exact": false,
+        "failed_phase": "recipient_setup_or_driver",
+        "error_type": "CalledProcessError",
+        "block": 5,
+        "arm": "same_turn"
+      }
+    ]
+  },
+  "t3_history_audit_unpaired_order": [
+    {
+      "fixture_ready": true,
+      "enrollment_sent": true,
+      "requested_direct_confirmation": true
+    },
+    {
+      "fixture_ready": true,
+      "enrollment_sent": true,
+      "requested_direct_confirmation": true
+    },
+    {
+      "fixture_ready": false,
+      "enrollment_sent": false,
+      "requested_direct_confirmation": true
+    },
+    {
+      "fixture_ready": true,
+      "enrollment_sent": true,
+      "requested_direct_confirmation": true
+    },
+    {
+      "fixture_ready": true,
+      "enrollment_sent": true,
+      "requested_direct_confirmation": true
+    },
+    {
+      "fixture_ready": true,
+      "enrollment_sent": true,
+      "requested_direct_confirmation": true
+    }
+  ],
+  "claude_scheduled_listener": {
+    "design": "Fresh Codex and Claude Code sessions, destination in an operator-scheduled receive turn",
+    "model": "gpt-6.2-sol",
+    "recipient_model_arg": "claude-haiku-5-5",
+    "deadline_s": 120,
+    "wait_s": 45,
+    "jobs": 2,
+    "codex": "codex-cli 0.172.0",
+    "claude": "2.1.332 (Claude Code)",
+    "binary_sha256": "dc0b406776911c613fe1d4d7c9760ddad8383509f80cb9e099b73be168f1fc76",
+    "rows": [
+      {
+        "assignment": 1,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.897,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 11.926,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "approval_denials": 0,
+        "trace_s": {
+          "origin_accepted": 7.83,
+          "recipient_stored": 7.83,
+          "recipient_opened": 7.83,
+          "recipient_committed_reply": 9.503,
+          "origin_stored_reply": 9.503
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 2,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.402,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 13.595,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "approval_denials": 0,
+        "trace_s": {
+          "origin_accepted": 8.777,
+          "recipient_stored": 8.777,
+          "recipient_opened": 8.777,
+          "recipient_committed_reply": 10.228,
+          "origin_stored_reply": 10.228
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 3,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 5.308,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 12.83,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "approval_denials": 0,
+        "trace_s": {
+          "origin_accepted": 8.145,
+          "recipient_stored": 8.145,
+          "recipient_opened": 8.145,
+          "recipient_committed_reply": 9.822,
+          "origin_stored_reply": 9.822
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 4,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.359,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 13.943,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "approval_denials": 0,
+        "trace_s": {
+          "origin_accepted": 9.511,
+          "recipient_stored": 9.511,
+          "recipient_opened": 9.511,
+          "recipient_committed_reply": 11.192,
+          "origin_stored_reply": 11.192
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 5,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.363,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 12.827,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "approval_denials": 0,
+        "trace_s": {
+          "origin_accepted": 9.079,
+          "recipient_stored": 9.079,
+          "recipient_opened": 9.079,
+          "recipient_committed_reply": 10.644,
+          "origin_stored_reply": 10.644
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 6,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.064,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 16.089,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "approval_denials": 0,
+        "trace_s": {
+          "origin_accepted": 10.774,
+          "recipient_stored": 10.774,
+          "recipient_opened": 10.774,
+          "recipient_committed_reply": 12.448,
+          "origin_stored_reply": 12.448
+        },
+        "trace_error": null
+      }
+    ]
+  },
+  "claude_arrival_exploratory": {
+    "design": "Fresh Codex and Claude Code sessions, native recipient wakes on arrival",
+    "model": "gpt-6.2-sol",
+    "recipient_model_arg": "claude-haiku-5-5",
+    "deadline_s": 120,
+    "wait_s": 45,
+    "jobs": 2,
+    "codex": "codex-cli 0.172.0",
+    "claude": "2.1.332 (Claude Code)",
+    "binary_sha256": "0540f0da733936fcfdca42a910517585df57848aaf1ce5406c5c6e8d1a67a325",
+    "rows": [
+      {
+        "assignment": 2,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.356,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.884,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 7.759,
+          "recipient_stored": 7.759,
+          "notification_reserved_for_receiver": 7.759,
+          "recipient_opened": 10.164,
+          "recipient_committed_reply": 12.249,
+          "origin_stored_reply": 12.249
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 1,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.323,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.917,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.181,
+          "recipient_stored": 8.181,
+          "notification_reserved_for_receiver": 8.181,
+          "recipient_opened": 10.465,
+          "recipient_committed_reply": 12.343,
+          "origin_stored_reply": 12.343
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 3,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.369,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 15.03,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 7.947,
+          "recipient_stored": 7.947,
+          "notification_reserved_for_receiver": 7.947,
+          "recipient_opened": 10.745,
+          "recipient_committed_reply": 12.728,
+          "origin_stored_reply": 12.728
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 4,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.302,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 17.117,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 9.927,
+          "recipient_stored": 9.927,
+          "notification_reserved_for_receiver": 9.927,
+          "recipient_opened": 12.227,
+          "recipient_committed_reply": 14.21,
+          "origin_stored_reply": 14.21
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 6,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.16,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 16.603,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 9.931,
+          "recipient_stored": 9.931,
+          "notification_reserved_for_receiver": 9.931,
+          "recipient_opened": 12.437,
+          "recipient_committed_reply": 14.212,
+          "origin_stored_reply": 14.212
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 5,
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 15.863,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 18.38,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.758,
+          "recipient_stored": 8.758,
+          "notification_reserved_for_receiver": 8.758,
+          "recipient_opened": 13.25,
+          "recipient_committed_reply": 16.071,
+          "origin_stored_reply": 16.071
+        },
+        "trace_error": null
+      }
+    ],
+    "build_note": "The default release executable was rebuilt after the fourth recorded row. The startup hash alone cannot identify every process in the final two assignments."
+  },
+  "first_native_comparison": {
+    "design": "Six blocks of on-arrival and direct Claude lookup, alternating order with fresh session pairs",
+    "model": "gpt-6.2-sol",
+    "recipient_model_arg": "claude-haiku-5-5",
+    "deadline_s": 120,
+    "wait_s": 45,
+    "jobs": 2,
+    "codex": "codex-cli 0.172.0",
+    "claude": "2.1.332 (Claude Code)",
+    "binary_sha256": "9583c73c91582b55388d38a6f780159a3de4091622257b6c7ef8ba271b1e3bef",
+    "rows": [
+      {
+        "assignment": 1,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.774,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 15.379,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.333,
+          "recipient_stored": 8.333,
+          "notification_reserved_for_receiver": 8.333,
+          "recipient_opened": 10.846,
+          "recipient_committed_reply": 13.004,
+          "origin_stored_reply": 13.004
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 1,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.374,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 12.919,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 2,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.744,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 16.026,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 2,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 10.912,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 16.719,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.713,
+          "recipient_stored": 8.713,
+          "notification_reserved_for_receiver": 8.713,
+          "recipient_opened": 12.173,
+          "recipient_committed_reply": 14.516,
+          "origin_stored_reply": 14.516
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 3,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.308,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 17.146,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 9.89,
+          "recipient_stored": 9.89,
+          "notification_reserved_for_receiver": 9.89,
+          "recipient_opened": 12.583,
+          "recipient_committed_reply": 14.745,
+          "origin_stored_reply": 14.745
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 3,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.427,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 13.431,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 4,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.239,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.721,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 4,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.398,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 13.384,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 7.282,
+          "recipient_stored": 7.282,
+          "notification_reserved_for_receiver": 7.282,
+          "recipient_opened": 9.639,
+          "recipient_committed_reply": 11.252,
+          "origin_stored_reply": 11.252
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 6,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.163,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 15.562,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 6,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 5.82,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.651,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 7.805,
+          "recipient_stored": 7.805,
+          "notification_reserved_for_receiver": 7.805,
+          "recipient_opened": 10.146,
+          "recipient_committed_reply": 12.095,
+          "origin_stored_reply": 12.095
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 5,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.787,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 16.409,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 9.687,
+          "recipient_stored": 9.687,
+          "notification_reserved_for_receiver": 9.687,
+          "recipient_opened": 11.947,
+          "recipient_committed_reply": 13.685,
+          "origin_stored_reply": 13.685
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 5,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 7.824,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 25.614,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      }
+    ]
+  },
+  "frozen_replication": {
+    "design": "Six blocks of on-arrival and direct Claude lookup, alternating order with fresh session pairs",
+    "model": "gpt-6.2-sol",
+    "recipient_model_arg": "claude-haiku-5-5",
+    "offline_seconds": 0,
+    "deadline_s": 120,
+    "wait_s": 45,
+    "jobs": 2,
+    "codex": "codex-cli 0.172.0",
+    "claude": "2.1.332 (Claude Code)",
+    "binary_sha256": "84f79d60274a84100b2c849fd0bcbe4f0a9477d85f638f2d50156bb0a89783c7",
+    "rows": [
+      {
+        "assignment": 2,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.674,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 13.489,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 2,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.253,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.722,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.439,
+          "recipient_stored": 8.439,
+          "notification_reserved_for_receiver": 8.439,
+          "recipient_opened": 10.569,
+          "recipient_committed_reply": 12.398,
+          "origin_stored_reply": 12.398
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 1,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 5.236,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 15.306,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.89,
+          "recipient_stored": 8.89,
+          "notification_reserved_for_receiver": 8.89,
+          "recipient_opened": 11.141,
+          "recipient_committed_reply": 12.93,
+          "origin_stored_reply": 12.93
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 1,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 5.869,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 16.22,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 3,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.403,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.525,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.247,
+          "recipient_stored": 8.247,
+          "notification_reserved_for_receiver": 8.247,
+          "recipient_opened": 10.487,
+          "recipient_committed_reply": 12.317,
+          "origin_stored_reply": 12.317
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 3,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.124,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.437,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 4,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.469,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.879,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 4,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 8.837,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 20.578,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 9.868,
+          "recipient_stored": 10.072,
+          "notification_reserved_for_receiver": 10.174,
+          "recipient_opened": 15.093,
+          "recipient_committed_reply": 17.12,
+          "origin_stored_reply": 17.12
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 5,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.708,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 15.022,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.645,
+          "recipient_stored": 8.645,
+          "notification_reserved_for_receiver": 8.645,
+          "recipient_opened": 10.983,
+          "recipient_committed_reply": 12.794,
+          "origin_stored_reply": 12.794
+        },
+        "trace_error": null
+      },
+      {
+        "assignment": 5,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.329,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.578,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 6,
+        "arm": "native",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.059,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 14.015,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {}
+      },
+      {
+        "assignment": 6,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 3.962,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 15.517,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.744,
+          "recipient_stored": 8.744,
+          "notification_reserved_for_receiver": 8.744,
+          "recipient_opened": 11.599,
+          "recipient_committed_reply": 13.327,
+          "origin_stored_reply": 13.327
+        },
+        "trace_error": null
+      }
+    ]
+  },
+  "outage": {
+    "design": "Fresh Codex and Claude Code sessions, native recipient wakes on arrival",
+    "model": "gpt-6.2-sol",
+    "recipient_model_arg": "claude-haiku-5-5",
+    "offline_seconds": 8,
+    "deadline_s": 120,
+    "wait_s": 45,
+    "jobs": 2,
+    "codex": "codex-cli 0.172.0",
+    "claude": "2.1.332 (Claude Code)",
+    "binary_sha256": "84f79d60274a84100b2c849fd0bcbe4f0a9477d85f638f2d50156bb0a89783c7",
+    "rows": [
+      {
+        "assignment": 1,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.469,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 23.836,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 7.747,
+          "recipient_stored": 15.879,
+          "notification_reserved_for_receiver": 15.879,
+          "recipient_opened": 18.134,
+          "recipient_committed_reply": 20.055,
+          "origin_stored_reply": 21.68
+        },
+        "forward_restored_s": 15.801,
+        "trace_error": null
+      },
+      {
+        "assignment": 2,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.272,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 24.585,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.702,
+          "recipient_stored": 18.619,
+          "notification_reserved_for_receiver": 18.619,
+          "recipient_opened": 20.772,
+          "recipient_committed_reply": 22.278,
+          "origin_stored_reply": 22.387
+        },
+        "forward_restored_s": 16.76,
+        "trace_error": null
+      },
+      {
+        "assignment": 4,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 5.852,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 26.908,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 9.068,
+          "recipient_stored": 18.479,
+          "notification_reserved_for_receiver": 18.479,
+          "recipient_opened": 20.721,
+          "recipient_committed_reply": 22.432,
+          "origin_stored_reply": 24.346
+        },
+        "forward_restored_s": 17.102,
+        "trace_error": null
+      },
+      {
+        "assignment": 3,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 10.466,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 26.124,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.589,
+          "recipient_stored": 17.982,
+          "notification_reserved_for_receiver": 17.982,
+          "recipient_opened": 21.7,
+          "recipient_committed_reply": 23.524,
+          "origin_stored_reply": 23.959
+        },
+        "forward_restored_s": 16.65,
+        "trace_error": null
+      },
+      {
+        "assignment": 6,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 4.268,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 25.116,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 8.432,
+          "recipient_stored": 18.387,
+          "notification_reserved_for_receiver": 18.497,
+          "recipient_opened": 20.645,
+          "recipient_committed_reply": 22.244,
+          "origin_stored_reply": 22.347
+        },
+        "forward_restored_s": 16.49,
+        "trace_error": null
+      },
+      {
+        "assignment": 5,
+        "arm": "arrival",
+        "exact": true,
+        "readiness_verified": true,
+        "enrollment_s": 8.719,
+        "recipient_models": [
+          "claude-haiku-5-5"
+        ],
+        "seconds_to_origin": 30.096,
+        "visible_exact": true,
+        "tool_exact": true,
+        "recipient_confirmed": true,
+        "trace_s": {
+          "origin_accepted": 9.482,
+          "recipient_stored": 19.464,
+          "notification_reserved_for_receiver": 19.464,
+          "recipient_opened": 23.324,
+          "recipient_committed_reply": 25.268,
+          "origin_stored_reply": 28.053
+        },
+        "forward_restored_s": 17.522,
+        "trace_error": null
+      }
+    ]
+  }
+}
