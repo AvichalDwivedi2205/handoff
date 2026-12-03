@@ -6,6 +6,7 @@
 
 import argparse
 import asyncio
+import json
 import os
 import sqlite3
 import sys
@@ -16,6 +17,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from a2a_turns import get, local_pair, message, send, uid
+from mcp import Client, StdioServerParameters
 from mcp.server.mcpserver.exceptions import ToolError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,10 +160,60 @@ async def case(binary, path, cleanup, operation, later, guarded):
                 ]
 
 
+async def check_id_reuse(binary, path, cleanup):
+    pair = local_pair(binary, None, path, cleanup)
+    _, (url, token) = pair.gateway(binary)
+    for stream in ("0", "1"):
+        config = StdioServerParameters(
+            command=sys.executable,
+            args=[str(ROOT / "adapters/remote_mcp.py")],
+            env={
+                "HANDOFF_AGENT_URL": url.removesuffix("/a2a"),
+                "HANDOFF_A2A_TOKEN": token,
+                "HANDOFF_A2A_STREAM_SEND": stream,
+            },
+        )
+        async with Client(config) as host:
+            args = {"text": "check this record", "message_id": uid()}
+            first = await host.call_tool("a2a_ask", args)
+            assert not first.is_error
+            root = json.loads(first.content[0].text)["task"]["id"]
+            rid, claim = pair.receive(args["text"], root=root)
+            pair.respond(rid, claim, "original result")
+            args["wait_seconds"] = 1
+            replay = await host.call_tool("a2a_ask", args)
+            assert not replay.is_error
+            task = json.loads(replay.content[0].text)["task"]
+            assert task["id"] == root and task["artifacts"][0]["parts"] == [
+                {"text": "original result"}
+            ]
+            changed = await host.call_tool(
+                "a2a_ask", {**args, "text": "a different record"}
+            )
+            assert (
+                changed.is_error
+                and "message_id already belongs to a different message"
+                in changed.content[0].text
+            )
+        pair.cli(path / "origin", "sync")
+        incoming = {
+            r["id"] for r in pair.cli(path / "dest", "inbox") if r["kind"] == "ask"
+        }
+        assert incoming == pair.seen
+    print(
+        "PASS exact retries and actionable ID conflicts on unary and streaming submits"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", type=Path, default=ROOT / "target/release/handoff")
     binary = parser.parse_args().binary.resolve()
+    with (
+        tempfile.TemporaryDirectory(dir="/tmp", prefix="id-reuse-") as tmp,
+        ExitStack() as cleanup,
+    ):
+        asyncio.run(check_id_reuse(binary, Path(tmp), cleanup))
     cases = [
         (operation, later, True)
         for operation in ("ask", "status")

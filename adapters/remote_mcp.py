@@ -33,6 +33,7 @@ from a2a.types import (
     TaskState,
 )
 from a2a.utils.errors import (
+    InvalidParamsError,
     MethodNotFoundError,
     TaskNotFoundError,
     UnsupportedOperationError,
@@ -474,6 +475,27 @@ def check_send_route(event, msg):
         raise ValueError("Agent returned a different task or context for this message")
 
 
+async def first_submission_event(events):
+    """Expose definite send rejections to the host without forwarding arbitrary peer text."""
+    try:
+        return await anext(events, None)
+    except InvalidParamsError as exc:
+        if exc.message == "Message ID already has different content":
+            raise ToolError(
+                "This message_id already belongs to a different message. For an exact retry, "
+                "reuse the original text and task identifiers. Use a fresh unique message_id "
+                "only when you intend to send a different message."
+            ) from exc
+        raise
+    except UnsupportedOperationError as exc:
+        if exc.message in {
+            "The observed question is no longer open; retrieve the task",
+            "This task is not waiting for input",
+        }:
+            raise ToolError(exc.message) from exc
+        raise
+
+
 async def submit_streaming(client, msg, seconds):
     clock = asyncio.get_running_loop()
     deadline = clock.time() + seconds
@@ -494,7 +516,7 @@ async def submit_streaming(client, msg, seconds):
                         asyncio.timeout_at(stream_deadline),
                         tolerate_interruption(),
                     ):
-                        first = await anext(stream, None)
+                        first = await first_submission_event(stream)
                 except (A2AClientError, KeyError, ParseError) as exc:
                     cause = exc.__cause__
                     if (
@@ -543,23 +565,15 @@ async def submit_message(client, msg, wait_seconds, *, binding=None):
         )
         msg.extensions.append(QUESTION_BINDING)
         events = client.send_message(SendMessageRequest(message=msg), context=call)
-    try:
-        async for event in events:
-            check_send_route(event, msg)
-            if wait_seconds and event.HasField("task"):
-                task = await wait_for_task(client, event.task, wait_seconds)
-                return {"task": MessageToDict(task)}
-            return MessageToDict(event)
-    except UnsupportedOperationError as exc:
-        # Expose these two actionable protocol outcomes to the calling harness.
-        # Other upstream error text remains outside the MCP tool response.
-        if exc.message in {
-            "The observed question is no longer open; retrieve the task",
-            "This task is not waiting for input",
-        }:
-            raise ToolError(exc.message) from exc
-        raise
-    raise RuntimeError("Agent returned no task or message")
+    async with aclosing(events):
+        event = await first_submission_event(events)
+        if event is None:
+            raise RuntimeError("Agent returned no task or message")
+        check_send_route(event, msg)
+        if wait_seconds and event.HasField("task"):
+            task = await wait_for_task(client, event.task, wait_seconds)
+            return {"task": MessageToDict(task)}
+        return MessageToDict(event)
 
 
 @server.tool()
