@@ -13,7 +13,9 @@ The two completed launches ran the same three Python modules as the pinned commi
 
 The earlier public command pinned `a718f84` with the additional MCP form revisions. With the same setup, both new launches returned the correct ticket after one confirmed write. The cold measurement was 7.345 seconds and the offline warm measurement was 0.357 seconds. Both sets of installed source digests matched the pinned commit. [Earlier pin and measured assignments](confirmed-install-repeat.json)
 
-The current command pins `1660767`. A fresh cold install returned the correct ticket in 7.589 seconds. A second launch from another empty working directory with the warmed cache and uv offline took 0.341 seconds. Each recorded one confirmed effect and matched the pinned source digests. [Current install observations](stream-install-confirmed.json)
+The streaming connector command pinned `1660767`. A fresh cold install returned the correct ticket in 7.589 seconds. A second launch from another empty working directory with the warmed cache and uv offline took 0.341 seconds. Each recorded one confirmed effect and matched the pinned source digests. [Streaming connector install observations](stream-install-confirmed.json)
+
+The public command now pins `16c6147`, which adds optional input-format discovery to the ordinary MCP bridge. Both confirmed-choice launches again returned the receiver ticket with one correct write and verified the source digests. [Pinned install results](skill-install-confirmed.json)
 
 ## Reproduce
 

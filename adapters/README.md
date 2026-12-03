@@ -69,7 +69,7 @@ Register this command in an MCP host that can launch a stdio process. Point `HAN
   "mcpServers": {
     "handoff": {
       "command": "uv",
-      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/1660767f75bb198ce3a8cab3c7978e174061240c/adapters/remote_mcp.py"],
+      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/16c61472c2e42814cdc5761bf556b34a1179c9e1/adapters/remote_mcp.py"],
       "env": {
         "HANDOFF_AGENT_URL": "http://127.0.0.1:8731",
         "HANDOFF_A2A_TOKEN": "<gateway credential>"
@@ -79,7 +79,7 @@ Register this command in an MCP host that can launch a stdio process. Point `HAN
 }
 ~~~
 
-The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. The bridge connects to a compatible third-party JSON-RPC or HTTP+JSON service and restricts discovery and optional bearer credentials to the configured HTTPS origin or HTTP loopback tunnel. Every new bridge process discovers the agent on its first call. On one Apple Silicon Mac with uv and Python already installed, the pinned command returned an independent local JavaScript agent’s exact reply in 5.37 seconds from launching uv with an empty cache and 0.53 seconds with a warm cache. [Startup observations and source digest](../bench/a2a/stream-install-bridge.json) · [Reproduction](../bench/a2a/portable_start.py)
+The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. The bridge connects to a compatible third-party JSON-RPC or HTTP+JSON service and restricts discovery and optional bearer credentials to the configured HTTPS origin or HTTP loopback tunnel. Every new bridge process discovers the agent on its first call. On one Apple Silicon Mac with uv and Python already installed, the pinned command returned an independent local JavaScript agent’s exact reply in 7.20 seconds from launching uv with an empty cache and 0.72 seconds with a warm cache. [Startup observations and source digest](../bench/a2a/skill-install-bridge.json) · [Reproduction](../bench/a2a/portable_start.py)
 
 Call `a2a_ask(text, message_id)` to send a new request or `a2a_status(task_id)` to read an existing task. By default both return the first observation. Store the message ID before sending and keep any returned task ID. Retry semantics for third-party agents depend on that service.
 
@@ -92,6 +92,24 @@ For an answer in the current conversation, add `"wait_seconds": 30` to either to
 On a streaming endpoint the bridge subscribes after acceptance. Following a terminal status update, it reads the complete task so the caller receives the full artifact or current question. After a broken stream it checks the task and can subscribe once more. A silent stream gets a final read shortly before the deadline. Endpoints without streaming use bounded polling. [Device results for delayed answers and dropped streams](../bench/a2a/stream-observation.md)
 
 **To reduce requests on a streaming endpoint**, set `"HANDOFF_A2A_STREAM_SEND": "1"` in the ordinary bridge’s MCP `env` and supply a positive `wait_seconds` to `a2a_ask`. The call starts its wait budget with the streaming submission. It sends once and can recover using task reads after receiving a task ID. If the first response is lost, the tool reports uncertainty with the original message ID. Check the destination before retrying. Guarded decisions, the confirmed-choice server, immediate sends and non-streaming endpoints use ordinary submission. [Matched two-device comparison](../bench/a2a/stream-submit-device.md)
+
+### Show the receiving application’s input format
+
+When your receiver expects a particular identifier or message format, publish that contract as an A2A skill. For a Handoff gateway, save a standard JSON array such as the following to `skills.json`. These descriptions and examples are public through the Agent Card.
+
+```json
+[{
+  "id": "record-lookup",
+  "name": "Record lookup",
+  "description": "For a lookup, send the bare record reference. Answer the question on the returned task with the plain choice.",
+  "tags": ["records"],
+  "examples": ["record-0123456789abcdef", "teal"]
+}]
+```
+
+Start the gateway with `handoff --home "$PROFILE" a2a --peer teammate --skills-file skills.json`. It reads the file at startup. Each skill requires a unique ID, name, description and tags. Examples are optional. This text gateway accepts up to 32 skills in a file of up to 64 KiB. Existing third-party A2A endpoints can use their own standard Agent Card.
+
+In the ordinary MCP bridge’s `env`, set `"HANDOFF_A2A_SKILL_ID": "record-lookup"` to select a skill from the configured endpoint. The next bridge process includes that skill’s description and up to four examples when the host lists `a2a_ask`. It reuses the same discovered card for subsequent sends. A missing or ambiguous ID, a guide larger than 4 KiB of rendered JSON, or unavailable discovery leaves the ordinary tools available. Use the ID of an application whose public documentation you trust. The published format describes the application input. The receiver enforces its own validation and permissions. Restart the bridge and reload the host’s tool list after changing the card. [A2A AgentSkill fields](https://a2a-protocol.org/v1.0.1/specification/#445-agentskill)
 
 ### Show the question in the host
 
@@ -108,7 +126,7 @@ For a role that needs fresh owner input on every paused task, register this conn
       "command": "uv",
       "args": [
         "tool", "run", "--from",
-        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@1660767f75bb198ce3a8cab3c7978e174061240c#subdirectory=adapters",
+        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@16c61472c2e42814cdc5761bf556b34a1179c9e1#subdirectory=adapters",
         "handoff-confirmed-choices"
       ],
       "env": {
@@ -133,7 +151,7 @@ In a trusted Codex project, save the following in `.codex/config.toml`. Start Co
 command = "uv"
 args = [
   "tool", "run", "--from",
-  "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@1660767f75bb198ce3a8cab3c7978e174061240c#subdirectory=adapters",
+  "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@16c61472c2e42814cdc5761bf556b34a1179c9e1#subdirectory=adapters",
   "handoff-confirmed-choices",
 ]
 env_vars = ["HANDOFF_AGENT_URL", "HANDOFF_CHOICES_JSON", "HANDOFF_A2A_TOKEN"]
