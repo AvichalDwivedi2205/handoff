@@ -1,0 +1,9 @@
+[
+  {
+    "id": "revision-test",
+    "name": "Test a specific checkout revision",
+    "description": "Run the named test in the named paired Linux project at a full requested Git commit. For a text request send exactly four space-separated fields: test, project handle, full commit, test name. The available test is subtotal. A stale checkout is skipped and returns its actual commit. The result contains a verdict, actual full commit, exit status if executed and a verification code.",
+    "tags": ["repository", "test"],
+    "examples": ["test ledger-0123456789ab 1234567890abcdef1234567890abcdef12345678 subtotal"]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "data": "results.json",
+  "checkouts": "results.checkouts.tar.gz",
+  "assigned": 6,
+  "completed_native_attempts_with_persisted_audit": 3,
+  "started_and_interrupted_without_final_audit": 1,
+  "undispatched": 2,
+  "assignment_states": ["timed_out", "finished_visible_class_unverified", "finished_visible_class_unverified", "interrupted_and_terminated", "undispatched", "undispatched"],
+  "scope": "Original hardware attempt only. The last two rows did not incur a native attempt or count as observed failures.",
+  "observed_fixture_failure": "Isolated receiver log showed worker call failed; the staged receiver supplied a non-UUID claim ID and the Rust claim entry point requires a UUID.",
+  "cleanup": "The benchmark controller exited, its paired profiles and services were cleaned up, and the fourth private Claude process group was terminated. Its PID no longer existed on recheck."
+}

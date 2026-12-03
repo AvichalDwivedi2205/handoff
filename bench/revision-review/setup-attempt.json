@@ -1,0 +1,7 @@
+{
+  "stage": "importing the benchmark driver on the Mac",
+  "result": "ModuleNotFoundError importing the existing effect_crash fixture helper",
+  "remote_services_started": false,
+  "native_assignments_started": 0,
+  "correction": "Include the repository bench directory on the helper import path."
+}

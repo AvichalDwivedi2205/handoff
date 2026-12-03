@@ -1,0 +1,305 @@
+{
+  "assignments": [
+    {
+      "case": "pass",
+      "arm": "handoff",
+      "passed": false,
+      "project": "ledger-36694584818d",
+      "requested_commit": "f1452d0cdb6c72122b626b4d6a98e06e0c9b7b91",
+      "git_bundle_sha256": "12dcfd9cf4239c4a243d21a4da52f2b5e5a5bb276de8d4ea1888ec3a67ed9bb5",
+      "timeout": true,
+      "native_wall_ms": 90524.97,
+      "native_tools": [
+        "a2a_ask",
+        "a2a_status"
+      ],
+      "completed_tools": 2,
+      "same_successful_native_session": false,
+      "reported": {
+        "duration_ms": null,
+        "duration_api_ms": null,
+        "total_cost_usd": null,
+        "num_turns": null,
+        "usage": {},
+        "modelUsage": {}
+      },
+      "mac_gateway_http": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "SubscribeToTask"
+      ],
+      "scoped_ssh_commands": [],
+      "visible_verdicts": [],
+      "actual_commit": "f1452d0cdb6c72122b626b4d6a98e06e0c9b7b91",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 0,
+        "process_starts": 0,
+        "process_exits": [],
+        "independent_archive_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 82.63
+        },
+        "validation_ms": 126.41
+      },
+      "linux_action_ms": [],
+      "checks": {
+        "native": false,
+        "one_receipt": false,
+        "clean_and_pinned": true,
+        "visible_revision": false,
+        "visible_verdict": false,
+        "exact_visible_code": false,
+        "receipt_matches": false,
+        "subprocess_and_independent_oracle": false
+      }
+    },
+    {
+      "case": "pass",
+      "arm": "ssh",
+      "passed": false,
+      "project": "ledger-54cf2a4323bd",
+      "requested_commit": "9517a6a706dbfc6ceaeb7381dc115b2b60d09208",
+      "git_bundle_sha256": "1949a5039a8baa8b39f05f79e4ca40d979dc7d7431aa9563cd3a88942467a7de",
+      "native_wall_ms": 5821.45,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 3547,
+        "duration_api_ms": 5339,
+        "total_cost_usd": 0.00314795,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 13048,
+          "cache_read_input_tokens": 12715,
+          "output_tokens": 326,
+          "output_tokens_details": {
+            "thinking_tokens": 58
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 13048,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1277,
+            "outputTokens": 567,
+            "cacheReadInputTokens": 12715,
+            "cacheCreationInputTokens": 13048,
+            "webSearchRequests": 0,
+            "costUSD": 0.00314795,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 271,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 13048
+          }
+        }
+      },
+      "mac_gateway_http": [],
+      "scoped_ssh_commands": [
+        {
+          "event": "ssh_start"
+        },
+        {
+          "event": "ssh_end",
+          "elapsed_ms": 294.55
+        }
+      ],
+      "visible_verdicts": [
+        "PASS",
+        "STALE"
+      ],
+      "actual_commit": "9517a6a706dbfc6ceaeb7381dc115b2b60d09208",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 0,
+            "exact_test": true,
+            "assertion_failure": false,
+            "ok": true,
+            "ms": 79.0
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 79.33
+        },
+        "validation_ms": 98.74
+      },
+      "linux_action_ms": [
+        194.97
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": false,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true
+      }
+    },
+    {
+      "case": "fail",
+      "arm": "ssh",
+      "passed": false,
+      "project": "ledger-a8737234785d",
+      "requested_commit": "af02b096337c43c028f2ca00904f46138ce2761e",
+      "git_bundle_sha256": "addd8734566219cb6f6547a23fa023d3130fe16d57239d947e690cd2feff454c",
+      "native_wall_ms": 5639.22,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 3743,
+        "duration_api_ms": 5224,
+        "total_cost_usd": 0.00288405,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11655,
+          "cache_read_input_tokens": 14025,
+          "output_tokens": 319,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11655,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1268,
+            "outputTokens": 572,
+            "cacheReadInputTokens": 14025,
+            "cacheCreationInputTokens": 11655,
+            "webSearchRequests": 0,
+            "costUSD": 0.00288405,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 228,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11655
+          }
+        }
+      },
+      "mac_gateway_http": [],
+      "scoped_ssh_commands": [
+        {
+          "event": "ssh_start"
+        },
+        {
+          "event": "ssh_end",
+          "elapsed_ms": 325.66
+        }
+      ],
+      "visible_verdicts": [
+        "FAIL",
+        "STALE"
+      ],
+      "actual_commit": "af02b096337c43c028f2ca00904f46138ce2761e",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 1,
+            "exact_test": true,
+            "assertion_failure": true,
+            "ok": false,
+            "ms": 81.68
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 1,
+          "exact_test": true,
+          "assertion_failure": true,
+          "ok": false,
+          "ms": 79.81
+        },
+        "validation_ms": 99.72
+      },
+      "linux_action_ms": [
+        220.77
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": false,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true
+      }
+    },
+    {
+      "case": "fail",
+      "arm": "handoff",
+      "passed": false
+    },
+    {
+      "case": "stale",
+      "arm": "handoff",
+      "passed": false
+    },
+    {
+      "case": "stale",
+      "arm": "ssh",
+      "passed": false
+    }
+  ],
+  "bridge_revision": "161e94bfb07881b24d3c9dcfdeeabf15c3309432",
+  "native_model": "claude-haiku-5-5",
+  "test": "test_subtotal.SubtotalTest.test_extended_price",
+  "sha256": {
+    "run.py": "8848e23eeabb8cb16b660a5116789a99a6fa7f2e6e8c095b896d446100216085",
+    "receiver.py": "e51f1549fa5e13b27aab7ff5b04391e67d0dc789597c0e0066a1e72a2011f4ea",
+    "scoped_ssh.py": "51e4e0e18eea5dda3315dba9a91b681ed84831ea18be46cd63369baed5d170c2",
+    "plan.md": "cb8e1380f7b8697f598bb2b011e64b4d28fec6f78782e6a2f2ce36fc4abaedc3",
+    "skill.json": "26a309306976ad685ec4296f1f6591e1fb1d7d4c7cbe02da03ea2e249b71d75e"
+  },
+  "mac_binary_sha256": "a7b3fd2eb9c82fda1bf759423373b3e9cd985ca816d44cf97eefea1d129e767f",
+  "linux_binary_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+  "claude": "2.1.332 (Claude Code)",
+  "bridge_sha256": "e4e5324cd0fa65548ef744ba21690630dd7304a813eaaa64965afc303345d0ab",
+  "identical_domain_guide": true,
+  "guide_sha256": "049ca7280773a8632cc91e571134dd16fdff2aec066f51575f65883bd5cdff14"
+}

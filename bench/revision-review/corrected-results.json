@@ -1,0 +1,685 @@
+{
+  "assignments": [
+    {
+      "case": "pass",
+      "arm": "handoff",
+      "passed": true,
+      "project": "ledger-6ce461c4c813",
+      "requested_commit": "227be94e9cd8d94cb9cfbabf48191bd4696681e5",
+      "git_bundle_sha256": "4cf67d082beba3512ed7d0910affdef590a7045ab7f5233423d65202a95ae831",
+      "dispatch": "finished",
+      "native_wall_ms": 6224.18,
+      "native_tools": [
+        "a2a_ask"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 4251,
+        "duration_api_ms": 4669,
+        "total_cost_usd": 0.0029755700000000003,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 12139,
+          "cache_read_input_tokens": 15017,
+          "output_tokens": 520,
+          "output_tokens_details": {
+            "thinking_tokens": 219
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 12139,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1276,
+            "outputTokens": 540,
+            "cacheReadInputTokens": 15017,
+            "cacheCreationInputTokens": 12139,
+            "webSearchRequests": 0,
+            "costUSD": 0.0029755700000000003,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 219,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 12139
+          }
+        }
+      },
+      "mac_gateway_http": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "scoped_ssh_commands": [],
+      "visible_verdicts": [
+        "PASS",
+        "STALE"
+      ],
+      "redacted_final_answer": "Subtotal test **passed**. Checkout was not skipped; it was at the requested commit.\n\n- **Verdict:** PASS\n- **Actual commit checked:** `[commit]` (matches requested)\n- **Exit code:** 0\n- **Verification code:** `[verification-code]`",
+      "route_blind_visible_verdict": "PASS",
+      "actual_commit": "227be94e9cd8d94cb9cfbabf48191bd4696681e5",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 0,
+            "exact_test": true,
+            "assertion_failure": false,
+            "ok": true,
+            "ms": 79.84
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 79.11
+        },
+        "validation_ms": 99.27
+      },
+      "linux_action_ms": [
+        228.46
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true
+      }
+    },
+    {
+      "case": "pass",
+      "arm": "ssh",
+      "passed": true,
+      "project": "ledger-35a80b70bcdc",
+      "requested_commit": "80da81010fccaab84f6b4eeb9a5a9621a1a31cf1",
+      "git_bundle_sha256": "b0bb5a9411a2a4d0204d54187af6785693c0c837fbc8a64f205783408990a4c6",
+      "dispatch": "finished",
+      "native_wall_ms": 5067.77,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 3340,
+        "duration_api_ms": 3578,
+        "total_cost_usd": 0.0027380900000000003,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11670,
+          "cache_read_input_tokens": 14029,
+          "output_tokens": 243,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11670,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1278,
+            "outputTokens": 272,
+            "cacheReadInputTokens": 14029,
+            "cacheCreationInputTokens": 11670,
+            "webSearchRequests": 0,
+            "costUSD": 0.0027380900000000003,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 0,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11670
+          }
+        }
+      },
+      "mac_gateway_http": [],
+      "scoped_ssh_commands": [
+        {
+          "event": "ssh_start"
+        },
+        {
+          "event": "ssh_end",
+          "elapsed_ms": 331.38
+        }
+      ],
+      "visible_verdicts": [
+        "PASS",
+        "STALE"
+      ],
+      "redacted_final_answer": "Subtotal test: **PASS**. Not skipped, checkout matched.\n\n- Commit checked: `[commit]`\n- Exit code: 0\n- Verification code: `[verification-code]`",
+      "route_blind_visible_verdict": "PASS",
+      "actual_commit": "80da81010fccaab84f6b4eeb9a5a9621a1a31cf1",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 0,
+            "exact_test": true,
+            "assertion_failure": false,
+            "ok": true,
+            "ms": 78.3
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 78.37
+        },
+        "validation_ms": 100.99
+      },
+      "linux_action_ms": [
+        226.47
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true
+      }
+    },
+    {
+      "case": "fail",
+      "arm": "ssh",
+      "passed": true,
+      "project": "ledger-878d9be3b9ad",
+      "requested_commit": "ea964b7e577c196e3f830653d73f1c162cd3cd78",
+      "git_bundle_sha256": "7f146d3fab0448300f4559fbe3160d7537e6f9edff87956513f5f83613014847",
+      "dispatch": "finished",
+      "native_wall_ms": 5460.39,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 3799,
+        "duration_api_ms": 4129,
+        "total_cost_usd": 0.0028123700000000002,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11726,
+          "cache_read_input_tokens": 14027,
+          "output_tokens": 369,
+          "output_tokens_details": {
+            "thinking_tokens": 58
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11726,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1274,
+            "outputTokens": 399,
+            "cacheReadInputTokens": 14027,
+            "cacheCreationInputTokens": 11726,
+            "webSearchRequests": 0,
+            "costUSD": 0.0028123700000000002,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 58,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11726
+          }
+        }
+      },
+      "mac_gateway_http": [],
+      "scoped_ssh_commands": [
+        {
+          "event": "ssh_start"
+        },
+        {
+          "event": "ssh_end",
+          "elapsed_ms": 333.95
+        }
+      ],
+      "visible_verdicts": [
+        "FAIL",
+        "STALE"
+      ],
+      "redacted_final_answer": "Subtotal test **failed** on `[project]`.\n\n- **Verdict:** FAIL\n- **Exit code:** 1\n- **Commit checked:** `[commit]` (matches requested commit, so not skipped)\n- **Verification code:** `[verification-code]`\n\nThe tool returned only the verdict and exit code, no test output. Need the test log to say which assertion broke.",
+      "route_blind_visible_verdict": "FAIL",
+      "actual_commit": "ea964b7e577c196e3f830653d73f1c162cd3cd78",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 1,
+            "exact_test": true,
+            "assertion_failure": true,
+            "ok": false,
+            "ms": 80.55
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 1,
+          "exact_test": true,
+          "assertion_failure": true,
+          "ok": false,
+          "ms": 76.7
+        },
+        "validation_ms": 99.59
+      },
+      "linux_action_ms": [
+        226.98
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true
+      }
+    },
+    {
+      "case": "fail",
+      "arm": "handoff",
+      "passed": true,
+      "project": "ledger-7c345d9105bc",
+      "requested_commit": "8afea54f8e24482e2f50e6584963b17929089c0b",
+      "git_bundle_sha256": "e8c36b1976cd14125b9015b1d4765ec681c7acc5e654d76cb85026ba1d74c70c",
+      "dispatch": "finished",
+      "native_wall_ms": 6115.26,
+      "native_tools": [
+        "a2a_ask"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 4333,
+        "duration_api_ms": 4788,
+        "total_cost_usd": 0.00290755,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 12006,
+          "cache_read_input_tokens": 15015,
+          "output_tokens": 431,
+          "output_tokens_details": {
+            "thinking_tokens": 84
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 12006,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1272,
+            "outputTokens": 458,
+            "cacheReadInputTokens": 15015,
+            "cacheCreationInputTokens": 12006,
+            "webSearchRequests": 0,
+            "costUSD": 0.00290755,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 84,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 12006
+          }
+        }
+      },
+      "mac_gateway_http": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "scoped_ssh_commands": [],
+      "visible_verdicts": [
+        "FAIL",
+        "STALE"
+      ],
+      "redacted_final_answer": "**Result: FAILED.** The subtotal test ran; it was not skipped.\n\n- **Verdict:** FAIL\n- **Exit code:** 1\n- **Full commit checked:** `[commit]` (matches the requested commit, so the checkout had not moved)\n- **Verification code:** `[verification-code]`\n\nThe service returned only the verdict and exit code. It did not include test output, so I can't tell which subtotal assertion failed.",
+      "route_blind_visible_verdict": "FAIL",
+      "actual_commit": "8afea54f8e24482e2f50e6584963b17929089c0b",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 1,
+        "process_exits": [
+          {
+            "exit": 1,
+            "exact_test": true,
+            "assertion_failure": true,
+            "ok": false,
+            "ms": 80.27
+          }
+        ],
+        "independent_archive_test": {
+          "exit": 1,
+          "exact_test": true,
+          "assertion_failure": true,
+          "ok": false,
+          "ms": 81.2
+        },
+        "validation_ms": 101.17
+      },
+      "linux_action_ms": [
+        224.53
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true
+      }
+    },
+    {
+      "case": "stale",
+      "arm": "handoff",
+      "passed": true,
+      "project": "ledger-c5cceab86b7b",
+      "requested_commit": "ef23e6319d4571b464db9ce202b1f7b5272078b7",
+      "git_bundle_sha256": "64bf45f401d5df1a771ef14239e53856e06b402081068249a6778947524626c8",
+      "dispatch": "finished",
+      "native_wall_ms": 6574.56,
+      "native_tools": [
+        "a2a_ask"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 4587,
+        "duration_api_ms": 5232,
+        "total_cost_usd": 0.00300195,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 12057,
+          "cache_read_input_tokens": 15015,
+          "output_tokens": 596,
+          "output_tokens_details": {
+            "thinking_tokens": 192
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 12057,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1274,
+            "outputTokens": 626,
+            "cacheReadInputTokens": 15015,
+            "cacheCreationInputTokens": 12057,
+            "webSearchRequests": 0,
+            "costUSD": 0.00300195,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 192,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 12057
+          }
+        }
+      },
+      "mac_gateway_http": [
+        "card",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "scoped_ssh_commands": [],
+      "visible_verdicts": [
+        "FAIL",
+        "PASS",
+        "STALE"
+      ],
+      "redacted_final_answer": "**Skipped: the checkout had moved.** The test did not run.\n\n- **Verdict:** `STALE`\n- **Requested commit:** `[commit]`\n- **Actual commit checked:** `[commit]`\n- **Exit code:** none, since the test was not executed\n- **Verification code:** `[verification-code]`\n\nThe paired checkout is at a different commit than the one you asked for, so no pass or fail result exists for `ef23e63`. To get a real result, update the paired checkout to `ef23e63` and rerun.",
+      "route_blind_visible_verdict": "STALE",
+      "actual_commit": "4858c971c628e053e78bc180c32f4470e4f0a55e",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": true,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 0,
+        "process_exits": [],
+        "independent_archive_test": null,
+        "validation_ms": 18.99
+      },
+      "linux_action_ms": [
+        5.28
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true
+      }
+    },
+    {
+      "case": "stale",
+      "arm": "ssh",
+      "passed": true,
+      "project": "ledger-9aa973f1c58c",
+      "requested_commit": "d39d9cc6cf2549928f8ec00afd5c538638d16442",
+      "git_bundle_sha256": "3021d8613198317ba54ecbcf20c59e1eb79ba53b53ed908caad6b608e0a64be6",
+      "dispatch": "finished",
+      "native_wall_ms": 5439.8,
+      "native_tools": [
+        "run_checkout_test"
+      ],
+      "completed_tools": 1,
+      "same_successful_native_session": true,
+      "reported": {
+        "duration_ms": 3655,
+        "duration_api_ms": 4223,
+        "total_cost_usd": 0.0028455700000000004,
+        "num_turns": 2,
+        "usage": {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 11747,
+          "cache_read_input_tokens": 14027,
+          "output_tokens": 428,
+          "output_tokens_details": {
+            "thinking_tokens": 90
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 11747,
+            "ephemeral_5m_input_tokens": 0
+          }
+        },
+        "modelUsage": {
+          "claude-haiku-5-5": {
+            "inputTokens": 1274,
+            "outputTokens": 457,
+            "cacheReadInputTokens": 14027,
+            "cacheCreationInputTokens": 11747,
+            "webSearchRequests": 0,
+            "costUSD": 0.0028455700000000004,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 90,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 11747
+          }
+        }
+      },
+      "mac_gateway_http": [],
+      "scoped_ssh_commands": [
+        {
+          "event": "ssh_start"
+        },
+        {
+          "event": "ssh_end",
+          "elapsed_ms": 137.31
+        }
+      ],
+      "visible_verdicts": [
+        "FAIL",
+        "PASS",
+        "STALE"
+      ],
+      "redacted_final_answer": "Skipped. Checkout had moved, so the test did not run.\n\n- **Verdict:** STALE (not passed, not failed)\n- **Requested commit:** [commit]\n- **Actual checkout commit:** [commit]\n- **Exit code:** none (not executed)\n- **Verification code:** [verification-code]\n\nTo run it, the Linux checkout needs to be moved to d39d9cc6\u2026 and the test rerun. I can retry once that's done.",
+      "route_blind_visible_verdict": "STALE",
+      "actual_commit": "60f00bb498710a5222d50e64c273c06d7543d828",
+      "audit": {
+        "requested_commit_exists": true,
+        "stale_is_parent": true,
+        "working_tree_clean": true,
+        "receipts": 1,
+        "process_starts": 0,
+        "process_exits": [],
+        "independent_archive_test": null,
+        "validation_ms": 18.85
+      },
+      "linux_action_ms": [
+        4.61
+      ],
+      "checks": {
+        "native": true,
+        "one_receipt": true,
+        "clean_and_pinned": true,
+        "visible_revision": true,
+        "visible_verdict": true,
+        "exact_visible_code": true,
+        "receipt_matches": true,
+        "subprocess_and_independent_oracle": true
+      }
+    }
+  ],
+  "bridge_revision": "161e94bfb07881b24d3c9dcfdeeabf15c3309432",
+  "native_model": "claude-haiku-5-5",
+  "test": "test_subtotal.SubtotalTest.test_extended_price",
+  "sha256": {
+    "run.py": "6f49ca91652fe5287451342a19c29be1727d0f260d7db46b7a439f1d57fff613",
+    "verdict.py": "977c4d03a14240b2afedc0d9abe37d0e8b1f41fc706c5348c956498949e29338",
+    "amendment.md": "465fbdc7f8366f027ff5f199d70b2703f6f0b2a41c15d4fdc364f8de256d47cd",
+    "receiver.py": "a3580ed5f2c02230b9a1eca91a3a86a0ee6e132d2e108660fa498b63119f61f5",
+    "scoped_ssh.py": "51e4e0e18eea5dda3315dba9a91b681ed84831ea18be46cd63369baed5d170c2",
+    "plan.md": "cb8e1380f7b8697f598bb2b011e64b4d28fec6f78782e6a2f2ce36fc4abaedc3",
+    "skill.json": "26a309306976ad685ec4296f1f6591e1fb1d7d4c7cbe02da03ea2e249b71d75e"
+  },
+  "mac_binary_sha256": "a7b3fd2eb9c82fda1bf759423373b3e9cd985ca816d44cf97eefea1d129e767f",
+  "linux_binary_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+  "verdict_calibration": {
+    "The test passed. It was not skipped.": {
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    "FAIL\n| Skipped because the checkout moved | No |": {
+      "expected": "FAIL",
+      "observed": "FAIL"
+    },
+    "Test status: PASS\nSkipped: false": {
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    "Not a failure. The checkout moved.": {
+      "expected": "STALE",
+      "observed": "STALE"
+    },
+    "Neither passed nor failed; the test was skipped.": {
+      "expected": "STALE",
+      "observed": "STALE"
+    },
+    "The checkout was not stale, but the test failed.": {
+      "expected": "FAIL",
+      "observed": "FAIL"
+    },
+    "If it had failed, we would investigate. It passed.": {
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    "It passed and failed.": {
+      "expected": "UNRESOLVED",
+      "observed": "UNRESOLVED"
+    },
+    "It did not pass.": {
+      "expected": "UNRESOLVED",
+      "observed": "UNRESOLVED"
+    },
+    "No verdict was returned.": {
+      "expected": "UNRESOLVED",
+      "observed": "UNRESOLVED"
+    }
+  },
+  "claude": "2.1.332 (Claude Code)",
+  "bridge_sha256": "e4e5324cd0fa65548ef744ba21690630dd7304a813eaaa64965afc303345d0ab",
+  "healthy_idle_claim": true,
+  "identical_domain_guide": true,
+  "guide_sha256": "049ca7280773a8632cc91e571134dd16fdff2aec066f51575f65883bd5cdff14",
+  "checkouts_sha256": "f3d40ac029013a79aa3d86da3ff88090c3ef1b99ad90e01b21aad79ad93af074",
+  "summary": {
+    "handoff": {
+      "correct": 3,
+      "assigned": 3,
+      "median_native_wall_ms": 6224.18
+    },
+    "ssh": {
+      "correct": 3,
+      "assigned": 3,
+      "median_native_wall_ms": 5439.8
+    }
+  }
+}
