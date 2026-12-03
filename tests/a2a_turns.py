@@ -13,6 +13,7 @@ import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing
+from datetime import datetime
 from pathlib import Path
 from typing import NamedTuple
 from urllib.request import Request, urlopen
@@ -20,6 +21,12 @@ from urllib.request import Request, urlopen
 
 def uid():
     return str(uuid.uuid4())
+
+
+def status_time(task):
+    stamp = task["status"]["timestamp"]
+    assert stamp.endswith("Z"), stamp
+    return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%S%z")
 
 
 def message(text, **fields):
@@ -199,8 +206,10 @@ def run(binary, previous, tmp, cleanup):
 
     def status_message(task, root, context, state, mid, text):
         assert (task["id"], task["contextId"]) == (root, context)
+        status_time(task)
         assert task["status"] == {
             "state": "TASK_STATE_" + state,
+            "timestamp": task["status"]["timestamp"],
             "message": {
                 "messageId": mid,
                 "role": "ROLE_AGENT",
@@ -241,6 +250,7 @@ def run(binary, previous, tmp, cleanup):
     task = send(endpoint, start)["result"]["task"]
     root, context = task["id"], task["contextId"]
     assert task["status"]["state"] == "TASK_STATE_SUBMITTED"
+    issued = status_time(task)
     assert send(endpoint, message("too early", taskId=root))["error"]["code"] == -32004
     rid, claim = receive("Schedule a job", root=root)
     first_reply = respond(rid, claim, "Which day?", "input-required")
@@ -256,6 +266,7 @@ def run(binary, previous, tmp, cleanup):
         )
     paused = get(endpoint, root)["result"]
     status_message(paused, root, context, "INPUT_REQUIRED", first_reply, "Which day?")
+    assert status_time(paused) >= issued
     stop(proc)
     _, endpoint = gateway(binary, port=port)
     assert get(endpoint, root)["result"] == paused
@@ -292,6 +303,8 @@ def run(binary, previous, tmp, cleanup):
         and r["result"]["task"]["status"]["state"] == "TASK_STATE_SUBMITTED"
         for r in results
     ), results
+    submitted = {status_time(r["result"]["task"]) for r in results}
+    assert len(submitted) == 1 and submitted.pop() >= status_time(paused)
     assert (
         send(endpoint, message("parallel new turn", taskId=root))["error"]["code"]
         == -32004
@@ -324,6 +337,7 @@ def run(binary, previous, tmp, cleanup):
         "TASK_STATE_COMPLETED",
     )
     assert final["artifacts"][0]["parts"] == [{"text": "Job scheduled."}]
+    assert status_time(final) >= issued
     expected = [
         {**start, "taskId": root, "contextId": context},
         paused["status"]["message"],

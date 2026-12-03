@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from a2a_turns import get, local_pair, message, send, stop, uid
+from a2a_turns import get, local_pair, message, send, status_time, stop, uid
 
 
 def run(binary, fixture, tmp, cleanup):
@@ -140,7 +140,9 @@ def run(binary, fixture, tmp, cleanup):
         artifact
     )
     assert artifact["artifact"]["parts"] == [{"text": "Ticket 42 complete"}]
-    assert status["status"] == final["status"] == {"state": "TASK_STATE_COMPLETED"}
+    assert final["status"]["state"] == "TASK_STATE_COMPLETED"
+    assert status_time(status) == status_time(final)
+    assert status["status"].keys() == final["status"].keys() == {"state", "timestamp"}
     assert rest(sdk(origin, "subscribe", root)) == [{"error": -32004}]
     assert rest(sdk(origin, "stream", msg_id)) == [{"task": final}]
     (historical,) = rest(sdk(origin, "stream", msg_id, "2"))

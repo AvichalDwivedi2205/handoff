@@ -31,9 +31,22 @@ use subtle::ConstantTimeEq;
 use tokio::sync::Semaphore;
 use uuid::Uuid;
 
-const TASK_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS a2a_tasks(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,id TEXT NOT NULL UNIQUE,context TEXT NOT NULL,failed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(scope,message));
+const TASK_SCHEMA: &str = "BEGIN IMMEDIATE;
+        CREATE TABLE IF NOT EXISTS a2a_tasks(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,id TEXT NOT NULL UNIQUE,context TEXT NOT NULL,failed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(scope,message));
         CREATE TABLE IF NOT EXISTS a2a_turns(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,root TEXT NOT NULL REFERENCES a2a_tasks(id),previous TEXT NOT NULL UNIQUE, turn TEXT NOT NULL UNIQUE,PRIMARY KEY(scope,message));
-        CREATE INDEX IF NOT EXISTS a2a_turn_root ON a2a_turns(root)";
+        CREATE INDEX IF NOT EXISTS a2a_turn_root ON a2a_turns(root);
+        CREATE TABLE IF NOT EXISTS a2a_status_times(
+            subject TEXT NOT NULL, failure INTEGER NOT NULL,
+            recorded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+            PRIMARY KEY(subject,failure));
+        CREATE TRIGGER IF NOT EXISTS a2a_record_return AFTER INSERT ON returns
+        WHEN EXISTS(SELECT 1 FROM a2a_tasks WHERE id=NEW.request)
+          OR EXISTS(SELECT 1 FROM a2a_turns WHERE turn=NEW.request)
+        BEGIN INSERT INTO a2a_status_times(subject,failure) VALUES(NEW.request,0); END;
+        CREATE TRIGGER IF NOT EXISTS a2a_record_failure AFTER UPDATE OF failed ON a2a_tasks
+        WHEN OLD.failed=0 AND NEW.failed=1
+        BEGIN INSERT INTO a2a_status_times(subject,failure) VALUES(NEW.id,1); END;
+        COMMIT";
 
 struct Gateway {
     store: Mutex<Store>,
@@ -281,9 +294,10 @@ fn task(
     // response or valid continuation may have committed during the first read.
     let tx = rusqlite::Transaction::new_unchecked(&st.db, TransactionBehavior::Immediate)
         .map_err(|_| INTERNAL)?;
-    let snapshot = read()?;
+    let mut snapshot = read()?;
     if snapshot.needs_expiry_pin {
         pin_failure(&tx, id)?;
+        snapshot = read()?;
     }
     tx.commit().map_err(|_| INTERNAL)?;
     Ok(snapshot)
@@ -369,12 +383,38 @@ fn task_history(
 
 // Caller holds a SQLite transaction so scope, current turn and its result agree.
 fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapshot> {
-    let (context, failed, latest): (String, bool, String) = st.db.query_row(
-        "SELECT a.context,a.failed,COALESCE((SELECT turn FROM a2a_turns WHERE root=a.id ORDER BY rowid DESC LIMIT 1),a.id)
-         FROM a2a_tasks a JOIN outgoing o ON o.id=a.id JOIN peers p ON p.pk=o.peer AND p.enabled=1
-         WHERE a.scope=? AND a.id=?",params![scope,id],
-        |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))
-    ).optional().map_err(|_| INTERNAL)?.ok_or(MISSING)?;
+    // Scope the root first. Submitted times are the origin's durable outbox times.
+    // Every other time comes from the origin transaction that accepted the return
+    // or pinned the failure. Pre-upgrade returns may have no such observation.
+    let mut lookup = st.db.prepare_cached(
+        "WITH scoped AS MATERIALIZED (
+            SELECT a.context,a.failed,COALESCE(
+                (SELECT turn FROM a2a_turns WHERE root=a.id ORDER BY rowid DESC LIMIT 1),a.id
+            ) AS latest
+            FROM a2a_tasks a JOIN outgoing o ON o.id=a.id JOIN peers p ON p.pk=o.peer AND p.enabled=1
+            WHERE a.scope=?1 AND a.id=?2
+         )
+         SELECT s.context,s.failed,s.latest,r.reply,
+                CASE WHEN r.reply IS NULL AND NOT(s.failed AND o.id=s.latest)
+                     THEN strftime('%Y-%m-%dT%H:%M:%SZ',o.issued,'unixepoch') ELSE c.recorded_at END
+         FROM scoped s JOIN outgoing o ON o.id=COALESCE(?3,s.latest)
+         LEFT JOIN returns r ON r.request=o.id AND r.peer=o.peer
+         LEFT JOIN a2a_status_times c ON c.failure=(s.failed AND o.id=s.latest)
+              AND c.subject=CASE WHEN s.failed AND o.id=s.latest THEN ?2 ELSE o.id END"
+    ).map_err(|_| INTERNAL)?;
+    let (context, failed, latest, response_id, recorded_at) = lookup
+        .query_row(params![scope, id, turn], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, bool>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, Option<String>>(3)?,
+                r.get::<_, Option<String>>(4)?,
+            ))
+        })
+        .optional()
+        .map_err(|_| INTERNAL)?
+        .ok_or(MISSING)?;
     let current = turn.unwrap_or(&latest);
     let is_latest = current == latest;
     if !is_latest {
@@ -411,19 +451,15 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
         "TASK_STATE_SUBMITTED"
     };
     let mut task = json!({"id":id,"contextId":context,"status":{"state":state},"metadata":{"handoffCustody":status["custody"]}});
+    if let Some(timestamp) = recorded_at.filter(|_| !needs_expiry_pin) {
+        task["status"]["timestamp"] = timestamp.into();
+    }
     if state == "TASK_STATE_COMPLETED" {
         task["artifacts"] =
             json!([{"artifactId":id,"name":"Reply","parts":[{"text":reply["answer"]}]}]);
     }
     if matches!(state, "TASK_STATE_INPUT_REQUIRED" | "TASK_STATE_CANCELED") {
-        let response_id: String = st
-            .db
-            .query_row(
-                "SELECT reply FROM returns WHERE request=?",
-                [&current],
-                |r| r.get(0),
-            )
-            .map_err(|_| INTERNAL)?;
+        let response_id = response_id.ok_or(INTERNAL)?;
         task["status"]["message"] = json!({"messageId":response_id,"taskId":id,"contextId":context,
             "role":"ROLE_AGENT","parts":[{"text":reply["text"]}]});
     }
@@ -1058,6 +1094,8 @@ mod tests {
                 );
                 release.join().unwrap()?;
             }
+            let failed = task(&st, "scope", id, None, 0).unwrap().view["status"].clone();
+            assert!(failed["timestamp"].is_string());
             let late = wire::seal(
                 &dest,
                 &st.identity.public,
@@ -1073,10 +1111,42 @@ mod tests {
             )?;
             st.receive(&late, false)?;
             assert_eq!(
-                task(&st, "scope", id, None, 0).unwrap().view["status"]["state"],
-                "TASK_STATE_FAILED"
+                task(&st, "scope", id, None, 0).unwrap().view["status"],
+                failed
             );
         }
+        let submitted = submit(&st, &gateway, &dest.public, &parameters(), false)
+            .unwrap()
+            .view;
+        let id = submitted["id"].as_str().unwrap();
+        let before = wire::now();
+        let reply = wire::seal(
+            &dest,
+            &st.identity.public,
+            &wire::Message {
+                id: Uuid::new_v4().to_string(),
+                issued: before - 600,
+                body: Body::Reply {
+                    request: id.into(),
+                    answer: "delivered offline".into(),
+                    evidence: None,
+                },
+            },
+        )?;
+        st.receive(&reply, false)?;
+        let after = wire::now();
+        let completed = task(&st, "scope", id, None, 0).unwrap().view;
+        let time = completed["status"]["timestamp"].as_str().unwrap();
+        let recorded: i64 = st
+            .db
+            .query_row("SELECT unixepoch(?)", [time], |row| row.get(0))?;
+        assert!((before..=after).contains(&recorded));
+        st.receive(&reply, false)?;
+        let reopened = Store::load(&home)?;
+        assert_eq!(
+            task(&reopened, "scope", id, None, 0).unwrap().view,
+            completed
+        );
         Ok(())
     }
 }
