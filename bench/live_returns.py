@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import uuid
+from lookup_trace import LookupTrace
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,19 +28,29 @@ def run(cmd, cwd, env, timeout=120):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ("codex-thread", "t3-thread", "t3-base", "project", "previous", "output"):
+    for arg in ("codex-thread", "t3-base", "project", "previous", "output"):
         parser.add_argument("--" + arg, required=True)
+    recipient = parser.add_mutually_exclusive_group(required=True)
+    recipient.add_argument("--t3-thread")
+    recipient.add_argument("--fresh-recipient", action="store_true",
+                           help="Create a disposable T3 fixture and wait for its READY turn to finish.")
+    parser.add_argument("--arm", choices=("native", "same_turn", "previous"),
+                        help="Run one traced lookup on this fresh pair of disposable sessions.")
+    parser.add_argument("--t3-cli", type=Path, help="T3 launcher for test setup and the native control")
+    parser.add_argument("--model", help="Pin the originating Codex model in a paired run.")
     o = parser.parse_args()
+    if o.fresh_recipient and not (o.arm and o.model):
+        parser.error("--fresh-recipient requires --arm and --model")
     cwd = Path(o.project).resolve()
     env = dict(os.environ, T3CODE_HOME=str(Path(o.t3_base).resolve()))
     for key in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "T3CODE_THREAD_ID"):
         env.pop(key, None)
     current, previous = ROOT/"target/release/handoff", Path(o.previous).resolve()
-    t3 = shutil.which("t3")
-    orders = list(itertools.permutations(("previous", "same_turn", "native")))
+    t3 = str(o.t3_cli.resolve()) if o.t3_cli else shutil.which("t3")
+    orders = [(o.arm,)] if o.arm else list(itertools.permutations(("previous", "same_turn", "native")))
     cases = [(block, arm, "pilot-"+secrets.token_hex(6), "answer-"+secrets.token_hex(8), str(uuid.uuid4()))
              for block, order in enumerate(orders,1) for arm in order]
-    report = {"design": "six counterbalanced blocks on one warm session pair", "deadline_s": 120,
+    report = {"design": "single traced lookup" if o.arm else "six counterbalanced blocks on one warm session pair", "deadline_s": 120,
               "origin":run(["codex","--version"],cwd,env).strip(), "destination":run([t3,"--version"],cwd,env).strip(),
               "previous_sha256":hashlib.sha256(previous.read_bytes()).hexdigest(),
               "candidate_sha256":hashlib.sha256(current.read_bytes()).hexdigest(),"rows":[]}
@@ -53,10 +64,6 @@ def main():
         a,b = base/"a",base/"b"
         def cli(binary, profile, *args):
             return json.loads(run([binary,"--home",profile,*args],cwd,env))
-        ka = cli(previous,a,"init","--host","codex","--thread",o.codex_thread,"--project",cwd)["public_key"]
-        kb = cli(previous,b,"init","--host","t3","--thread",o.t3_thread,"--project",cwd)["public_key"]
-        for profile,peer,key,other in ((a,"dest",kb,b),(b,"origin",ka,a)):
-            cli(previous,profile,"pair","--name",peer,"--key",key,"--via","socket:"+str(other/"peer.sock"))
         # Use the same receiver CLI for all bridge reads and replies. Only the origin feature changes.
         prepare = ("Synthetic lookup test. The table below belongs only to this T3 session. "
                    "For each direct lookup reply with only its registered answer. For a neutral handoff "
@@ -64,7 +71,18 @@ def main():
                    " as your CLI. Read origin ID, then reply origin ID ANSWER using the matching table entry. "
                    "Do not relay any other entry or send messages elsewhere. Confirm setup with READY.\n"+
                    "\n".join(f"{key} {answer}" for _,_,key,answer,_ in cases))
-        run([t3,"thread","send","--wait",o.t3_thread,prepare],cwd,env)
+        if o.fresh_recipient:
+            ready = json.loads(run([t3,"thread","start","--wait","--json","--provider","codex",
+                                    "--model",o.model,"--option","reasoningEffort=low",str(cwd),prepare],cwd,env))
+            if ready.get("status") != "completed" or ready.get("reply","").strip() != "READY":
+                raise ValueError("recipient did not confirm readiness")
+            o.t3_thread = ready["threadId"]
+        ka = cli(previous,a,"init","--host","codex","--thread",o.codex_thread,"--project",cwd)["public_key"]
+        kb = cli(previous,b,"init","--host","t3","--thread",o.t3_thread,"--project",cwd)["public_key"]
+        for profile,peer,key,other in ((a,"dest",kb,b),(b,"origin",ka,a)):
+            cli(previous,profile,"pair","--name",peer,"--key",key,"--via","socket:"+str(other/"peer.sock"))
+        if not o.fresh_recipient:
+            run([t3,"thread","send","--wait",o.t3_thread,prepare],cwd,env)
         for block,arm,key,answer,mid in cases:
             binary = previous if arm=="previous" else current
             row = {"block":block,"arm":arm,"key":key,"id":mid,
@@ -84,6 +102,8 @@ def main():
                             time.sleep(.02)
                         if not sock.is_socket():raise RuntimeError("daemon unavailable")
                 cfg={"model_reasoning_effort":"low"}
+                if o.model:
+                    cfg["model"] = o.model
                 if arm=="native":
                     label="control"
                     command=sys.executable
@@ -107,6 +127,9 @@ def main():
                     return [e["item"] for e in events if e["type"]=="item.completed"]
                 question=f"Return the registered answer for {key}."
                 start=time.monotonic()
+                trace = None
+                if o.arm and arm != "native":
+                    trace = stack.enter_context(LookupTrace(a, b, mid, start))
                 try:
                     if arm=="native":
                         items=turn(f"Use native_echo exactly once with token {key} to look up the recipient's registered answer. Return only its answer.")
@@ -130,7 +153,7 @@ def main():
                                       and answer in json.dumps(i.get("result")) for i in items)
                     visible=any(i["type"]=="agent_message" and i["text"].strip()==answer for i in items)
                     history=json.loads(run([t3,"thread","show","--messages","10","--json",o.t3_thread],cwd,env))
-                    dest_ok=any((key if arm=="native" else mid) in m.get("text","") and m["role"]=="user"
+                    dest_ok=any((m.get("text","").strip()==question if arm=="native" else mid in m.get("text","")) and m["role"]=="user"
                                 for m in history["messages"])
                     if arm=="native":
                         dest_ok &= any(m["role"]=="assistant" and m["text"].strip()==answer for m in history["messages"])
@@ -142,6 +165,11 @@ def main():
                                exact=bool(visible and transcript_ok and dest_ok and elapsed<=120))
                 except Exception as e:
                     row.update(seconds=round(time.monotonic()-start,3),error=type(e).__name__+": "+str(e)[:160])
+            if trace:
+                row["trace_s"] = trace.observed
+                row["trace_error"] = trace.error
+                if o.arm:
+                    row["exact"] = row["exact"] and not trace.error and "recipient_opened" in trace.observed
             report["rows"].append(row)
             persist()
             print(block,arm,row["exact"],row["seconds"],flush=True)
