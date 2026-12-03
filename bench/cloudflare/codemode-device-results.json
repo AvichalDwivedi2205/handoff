@@ -1,0 +1,68 @@
+{
+  "assignments": [
+    {
+      "case": "approve",
+      "passed": true,
+      "park_status": "paused",
+      "before": [
+        "lookup"
+      ],
+      "approval_status": "completed",
+      "linux_received_original_receipt": true,
+      "after": [
+        "lookup",
+        "select"
+      ],
+      "pending_after": 0,
+      "final_execution": "completed"
+    },
+    {
+      "case": "approve_twice",
+      "passed": true,
+      "park_status": "paused",
+      "before": [
+        "lookup"
+      ],
+      "approval_status": "completed",
+      "linux_received_original_receipt": true,
+      "second_approval_status": "error",
+      "after": [
+        "lookup",
+        "select"
+      ],
+      "pending_after": 0,
+      "final_execution": "completed"
+    },
+    {
+      "case": "reject",
+      "passed": true,
+      "park_status": "paused",
+      "before": [
+        "lookup"
+      ],
+      "rejected": true,
+      "after": [
+        "lookup"
+      ],
+      "pending_after": 0,
+      "final_execution": "rejected"
+    }
+  ],
+  "runtime_os": "Darwin arm64",
+  "node": "v22.23.4",
+  "sha256": {
+    "codemode_device.py": "4957dc2c936e080b62c25117d61edfe29a43f3db1383cca13d93685b15b802ff",
+    "codemode-device-plan.md": "71f45d9b285cf5c0fefb2bf155ff2958266953d626a62b0aebcc80d12bc58ef4",
+    "codemode-worker.mjs": "5a8b82b96ffdc3a1ce49bcd392c9c27fa9a338b28a8d5a0dfcba78909a37c5d7",
+    "codemode-wrangler.jsonc": "6ec53280cb304824ceab5fd37e9c152903b15c19c0a2885bf26c48ae6caf84ae",
+    "package-lock.json": "57e2944a5aa238d889f985397434b0fa385d3adbb67354cfffd29265f65c82e2",
+    "installed_codemode_js": "ad5675a70c7b19a1ed7e792cdf9e558379774d326d5c233b2b44e8e6da24dfdd"
+  },
+  "packages": {
+    "@cloudflare/codemode": "0.5.6",
+    "wrangler": "4.171.0",
+    "workerd": "1.20261201.1"
+  },
+  "caller_os": "Linux x86_64",
+  "new_process_and_isolate": true
+}

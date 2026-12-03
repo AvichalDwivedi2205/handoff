@@ -1,4 +1,29 @@
-# Cloudflare Think durable action approvals
+# Cloudflare approval and recovery comparisons
+
+## Code Mode across two machines
+
+Cloudflare Code Mode 0.5.6 passed **3/3 scripted assignments** across an actual Linux caller and a Mac running workerd. All three scripts durably paused after a recorded lookup and before the protected selection. The Mac stopped the runtime, started a new Wrangler process and workerd isolate with the same storage, and verified that the boot identifier changed. The Linux caller retrieved each original pending approval over an SSH tunnel. The independent application table appended every executed lookup and selection. [Registered cases](codemode-device-plan.md) · [Individual observations and source hashes](codemode-device-results.json)
+
+| Linux caller after the restart | What came back to Linux | Final application ledger |
+| --- | --- | --- |
+| Approve | The original receipt | 1 lookup, 1 selection |
+| Approve twice | The first call returned the original receipt. The second returned an execution error. | 1 lookup, 1 selection |
+| Reject | Rejection confirmed | 1 lookup, 0 selections |
+
+Every pending list was empty after the final decision. The Linux client used Python, the Mac used the released DynamicWorkerExecutor and SQLite-backed Code Mode facet, and the controller checked the application table independently from the approval responses. Both approved tasks exhibited replay of prior work through a process restart. The effect record uses plain inserts so duplicate execution would be visible. Cloudflare documents that approvals resume the stored script and reuse recorded calls. [Cloudflare runtime API](https://developers.cloudflare.com/agents/tools/codemode/durable-runtime/) · [Fixture](codemode-worker.mjs) · [Device driver](codemode_device.py)
+
+This establishes working recovery for a strong alternative at an acknowledged pause. The test used one device pair, fixed scripts and a clean process shutdown. It does not estimate hosted reliability, performance, live agent behavior or recovery from a crash *during* a business write. The Handoff tests covering an interrupted SQLite write have a different fault boundary. [Handoff write-recovery results](../EFFECTS.md)
+
+To repeat with an authorized Linux SSH alias, install the locked dependencies in a temporary project on the Mac. Node and Python versions are recorded in the evidence where available. The driver binds Wrangler and the tunnel to loopback and supplies a temporary token only to this experiment.
+
+```sh
+project=$(mktemp -d)
+cp bench/cloudflare/package{,-lock}.json "$project/"
+(cd -P "$project" && npm ci --no-audit --no-fund)
+python3 bench/cloudflare/codemode_device.py YOUR_LINUX_SSH_ALIAS --project "$project" --output "$project/device.json"
+```
+
+## Think durable action approvals
 
 On December 4, 2026, Cloudflare Think 0.24.0 returned the same receipt for two separate approvals with the same business key and identical input. The action body ran once. In a different case, the same keying strategy allowed an old decision to take the task's only selection slot after the question changed. Comparing the approved question against the current question inside the application's SQLite write transaction prevented the stale selection. Both results reproduced in a fresh install. [Preregistered cases](plan.md) · [First completed run](attempt-2.json) · [Clean-install repeat](repeat.json)
 
