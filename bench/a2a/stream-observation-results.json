@@ -1,0 +1,1304 @@
+{
+  "cases": [
+    {
+      "block": 1,
+      "case": "ready",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 120.3,
+      "methods": [
+        "AgentCard",
+        "SendMessage"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 0,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "ready",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 115.11,
+      "methods": [
+        "AgentCard",
+        "SendMessage"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 0,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "ready",
+      "arm": "sdk",
+      "elapsed_ms": 151.99,
+      "methods": [
+        "AgentCard",
+        "SendMessage"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 0,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "snapshot",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2522.56,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "snapshot",
+      "arm": "sdk",
+      "elapsed_ms": 2514.15,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "snapshot",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2794.43,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 5,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "deltas",
+      "arm": "sdk",
+      "elapsed_ms": 3584.92,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "artifactUpdate",
+        "statusUpdate"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 2,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "deltas",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 3693.14,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 6,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "deltas",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 3531.56,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "artifactUpdate",
+        "statusUpdate"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 2,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "drop",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 3758.98,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 6,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "drop",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 3759.16,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [
+        "task"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 8,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "drop",
+      "arm": "sdk",
+      "elapsed_ms": 2918.81,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task",
+        "task"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 3,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "timeout",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2117.64,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [
+        "task"
+      ],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 4,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "bounded_return": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "timeout",
+      "arm": "sdk",
+      "elapsed_ms": 2113.06,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task"
+      ],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "bounded_return": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "timeout",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2116.13,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 4,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "bounded_return": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "rejected",
+      "arm": "sdk",
+      "elapsed_ms": 2519.7,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task"
+      ],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "decision": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "rejected",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2666.27,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 5,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "decision": true
+      },
+      "passed": true
+    },
+    {
+      "block": 1,
+      "case": "rejected",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2518.37,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task"
+      ],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "decision": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "rejected",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2522.84,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task"
+      ],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "decision": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "rejected",
+      "arm": "sdk",
+      "elapsed_ms": 2517.07,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task"
+      ],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "decision": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "rejected",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2674.56,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 5,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "decision": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "timeout",
+      "arm": "sdk",
+      "elapsed_ms": 2111.66,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task"
+      ],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "bounded_return": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "timeout",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2118.58,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 4,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "bounded_return": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "timeout",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2110.59,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [
+        "task"
+      ],
+      "effect_rows": 0,
+      "task_rows": 1,
+      "reads": 4,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true,
+        "bounded_return": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "drop",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 3692.44,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 6,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "drop",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 3664.48,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [
+        "task"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 8,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "drop",
+      "arm": "sdk",
+      "elapsed_ms": 2921.85,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task",
+        "task"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 3,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "deltas",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 3500.89,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "artifactUpdate",
+        "statusUpdate"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 2,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "deltas",
+      "arm": "sdk",
+      "elapsed_ms": 3492.71,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask",
+        "GetTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "artifactUpdate",
+        "statusUpdate"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 2,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "deltas",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 3678.58,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 6,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "snapshot",
+      "arm": "sdk",
+      "elapsed_ms": 2512.11,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "snapshot",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2662.93,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask",
+        "GetTask"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 5,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "snapshot",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 2517.46,
+      "methods": [
+        "AgentCard",
+        "SendMessage",
+        "SubscribeToTask"
+      ],
+      "server_sse_events": [
+        "task",
+        "task"
+      ],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 1,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "ready",
+      "arm": "poll",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 109.68,
+      "methods": [
+        "AgentCard",
+        "SendMessage"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 0,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "ready",
+      "arm": "auto",
+      "mcp_protocol": "2026-07-28",
+      "elapsed_ms": 110.98,
+      "methods": [
+        "AgentCard",
+        "SendMessage"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 0,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    },
+    {
+      "block": 2,
+      "case": "ready",
+      "arm": "sdk",
+      "elapsed_ms": 109.04,
+      "methods": [
+        "AgentCard",
+        "SendMessage"
+      ],
+      "server_sse_events": [],
+      "effect_rows": 1,
+      "task_rows": 1,
+      "reads": 0,
+      "checks": {
+        "one_send": true,
+        "one_task": true,
+        "advertised_stream_attempted_if_needed": true,
+        "correct_ids": true,
+        "message_id": true,
+        "state": true,
+        "effects": true,
+        "artifact": true
+      },
+      "passed": true
+    }
+  ],
+  "python": "3.11.17",
+  "origin": "Darwin",
+  "sdk": "1.4.0",
+  "mcp": "2.3.0",
+  "httpx": "0.29.0",
+  "old_commit": "95fda484f9f85a414fa75fc36a3265bff21dd865",
+  "sha256": {
+    "poll": "b347500dda41c0040f641154b05c4efd4d0fb98e5585b3ed0f0f6dc36a6161ac",
+    "auto": "0abbb88488a5f3ff2b60bdff7086a174a6a255b61d1eebac35b024e291572c0f"
+  },
+  "candidate_python_files": {
+    "claude_receiver.py": "b16793afcaf01f8065a6755b8c8ae122325cda9ca54e637c776c840d066d64cf",
+    "confirmed_choices.py": "ced78761d0b050560287f55945aae4995cc0a2a40b01e34d8ae98999e2a8a93e",
+    "ready_worker.py": "9232b0bca4d3b8f9af87f04f47f19e8e2377be2ca1dc820904095bc7f6587a52",
+    "remote_mcp.py": "0abbb88488a5f3ff2b60bdff7086a174a6a255b61d1eebac35b024e291572c0f",
+    "remote_picker.py": "325a8353c9afb2accf4272365deefba50a00e7711582106572c39374358ded12",
+    "sqlite_effect.py": "4f7a88d9a90a981254d583821f69da28dc073153531c03864c19e0e6e50b2a1b"
+  },
+  "fixture_sha256": {
+    "stream-peer.py": "5b2c90b33b88b720510b81591c4b730a4b67beca76cb3f74ed73e47d2d5e3d00",
+    "stream-observation.py": "e53dcc486c1799f9fa3932924d87250bca106fce1644c20404c57bb7d121dd85",
+    "stream-observation-plan.md": "ebc061bd72da3ec4f5ba1cb0c0513c693bd412850c5d99e4be1d8cf8c930f7c4"
+  },
+  "peer": {
+    "sqlite": "3.37.2",
+    "python": "3.10.12",
+    "platform": "linux"
+  },
+  "summary": {
+    "ready": {
+      "poll": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          0,
+          0
+        ],
+        "elapsed_ms_median": 114.99
+      },
+      "auto": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          0,
+          0
+        ],
+        "elapsed_ms_median": 113.05
+      },
+      "sdk": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          0,
+          0
+        ],
+        "elapsed_ms_median": 130.52
+      }
+    },
+    "snapshot": {
+      "poll": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          5,
+          5
+        ],
+        "elapsed_ms_median": 2728.68
+      },
+      "auto": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          1,
+          1
+        ],
+        "elapsed_ms_median": 2520.01
+      },
+      "sdk": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          1,
+          1
+        ],
+        "elapsed_ms_median": 2513.13
+      }
+    },
+    "deltas": {
+      "poll": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          6,
+          6
+        ],
+        "elapsed_ms_median": 3685.86
+      },
+      "auto": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          2,
+          2
+        ],
+        "elapsed_ms_median": 3516.22
+      },
+      "sdk": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          2,
+          2
+        ],
+        "elapsed_ms_median": 3538.82
+      }
+    },
+    "drop": {
+      "poll": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          6,
+          6
+        ],
+        "elapsed_ms_median": 3725.71
+      },
+      "auto": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          8,
+          8
+        ],
+        "elapsed_ms_median": 3711.82
+      },
+      "sdk": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          3,
+          3
+        ],
+        "elapsed_ms_median": 2920.33
+      }
+    },
+    "timeout": {
+      "poll": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          4,
+          4
+        ],
+        "elapsed_ms_median": 2117.36
+      },
+      "auto": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          4,
+          4
+        ],
+        "elapsed_ms_median": 2114.11
+      },
+      "sdk": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          1,
+          1
+        ],
+        "elapsed_ms_median": 2112.36
+      }
+    },
+    "rejected": {
+      "poll": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          5,
+          5
+        ],
+        "elapsed_ms_median": 2670.41
+      },
+      "auto": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          1,
+          1
+        ],
+        "elapsed_ms_median": 2520.61
+      },
+      "sdk": {
+        "succeeded": 2,
+        "assigned": 2,
+        "reads_by_block": [
+          1,
+          1
+        ],
+        "elapsed_ms_median": 2518.39
+      }
+    }
+  }
+}
