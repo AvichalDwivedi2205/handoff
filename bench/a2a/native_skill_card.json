@@ -1,0 +1,9 @@
+[
+  {
+    "id": "record-lookup",
+    "name": "Record lookup",
+    "description": "The first message text is exactly the bare record reference: record- followed by 16 lowercase hexadecimal characters. The next message text is the selected color, amber or teal, on the task and context returned by the record lookup. A completed task contains the ticket in its reply artifact.",
+    "tags": ["records"],
+    "examples": ["record-0123456789abcdef", "teal"]
+  }
+]
