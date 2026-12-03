@@ -8,10 +8,11 @@ use rusqlite::params;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
+    collections::HashSet,
     fs,
     io::{BufRead, BufReader, Read, Write},
     os::unix::{
-        fs::PermissionsExt,
+        fs::{FileTypeExt, PermissionsExt},
         net::{UnixListener, UnixStream},
     },
     path::Path,
@@ -362,6 +363,40 @@ fn check_next(st: &Store, grants: &str) -> Result<bool> {
         Ok(false)
     }
 }
+// A restored SSH forward has a locally visible Unix socket again. Only shorten
+// the retry for routes previously observed missing and still bound to queued work.
+fn reconnect_sockets(st: &Store, missing: &mut HashSet<String>) -> Result<()> {
+    let mut query = st.db.prepare_cached(
+        "SELECT DISTINCT p.route FROM outgoing o JOIN peers p ON p.pk=o.peer
+         WHERE o.state='queued' AND o.next_attempt>0 AND o.issued>=? AND p.enabled=1
+         AND p.route LIKE 'socket:%'",
+    )?;
+    let routes = query
+        .query_map([now() - TTL], |row| row.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut still_missing = HashSet::new();
+    for route in routes {
+        let Some(path) = route.strip_prefix("socket:") else {
+            continue;
+        };
+        match fs::metadata(path) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                still_missing.insert(route);
+            }
+            Ok(meta) if meta.file_type().is_socket() && missing.contains(&route) => {
+                st.db.execute(
+                    "UPDATE outgoing SET next_attempt=0 WHERE state='queued' AND next_attempt>?
+                     AND issued>=? AND peer IN (SELECT pk FROM peers WHERE enabled=1 AND route=?)",
+                    params![now(), now() - TTL, route],
+                )?;
+            }
+            _ => {}
+        }
+    }
+    *missing = still_missing;
+    Ok(())
+}
+
 pub fn serve(
     st: Store,
     path: &Path,
@@ -379,7 +414,6 @@ pub fn serve(
     lock.try_lock()
         .context("another service owns this profile")?;
     crate::store::private_dir(path.parent().context("socket parent")?)?;
-    use std::os::unix::fs::FileTypeExt;
     if let Ok(m) = fs::symlink_metadata(path) {
         ensure!(m.file_type().is_socket(), "refusing to replace non-socket");
         ensure!(UnixStream::connect(path).is_err(), "socket already active");
@@ -391,8 +425,12 @@ pub fn serve(
     let drop_dir = drop_dir.map(Path::to_path_buf);
     let outbox = crate::pulse::Pulse::new(&home, crate::pulse::Topic::Outbox);
     std::thread::spawn(move || {
+        let mut missing = HashSet::new();
         loop {
             let seen = outbox.version();
+            if let Err(e) = reconnect_sockets(&st, &mut missing) {
+                eprintln!("socket reconnect: {e}");
+            }
             if let Err(e) = sync(&st, drop_dir.as_deref()) {
                 eprintln!("sync: {e}")
             }
@@ -477,8 +515,61 @@ pub fn serve(
 }
 
 #[cfg(test)]
-mod ssh_deadline_tests {
+mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_restored_socket_with_an_enabled_peer_shortens_a_retry() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let profile = dir.path().join("profile");
+        crate::store::init(&profile, "manual", "session", dir.path(), None)?;
+        let st = Store::load(&profile)?;
+        let mut known_missing = HashSet::new();
+        let deferred = now() + 120;
+        let mut sockets = Vec::new();
+        let mut ids = Vec::new();
+        for name in ["restored", "present", "revoked"] {
+            let path = dir.path().join(name);
+            let key = Identity::load(&new_secret())?.public;
+            st.pair(name, &key, &format!("socket:{}", path.display()))?;
+            let id = uuid::Uuid::new_v4().to_string();
+            st.ask(
+                name,
+                &id,
+                Body::Ask {
+                    goal: "lookup".into(),
+                    revision: None,
+                    artifact: None,
+                    request_check: false,
+                },
+            )?;
+            st.db.execute(
+                "UPDATE outgoing SET next_attempt=? WHERE id=?",
+                params![deferred, id],
+            )?;
+            if name == "present" {
+                sockets.push(UnixListener::bind(path)?);
+            }
+            ids.push(id);
+        }
+        reconnect_sockets(&st, &mut known_missing)?;
+        st.db
+            .execute("UPDATE peers SET enabled=0 WHERE name='revoked'", [])?;
+        for name in ["restored", "revoked"] {
+            sockets.push(UnixListener::bind(dir.path().join(name))?);
+        }
+        reconnect_sockets(&st, &mut known_missing)?;
+        for (id, expected) in ids.iter().zip([0, deferred, deferred]) {
+            let next: i64 =
+                st.db
+                    .query_row("SELECT next_attempt FROM outgoing WHERE id=?", [id], |r| {
+                        r.get(0)
+                    })?;
+            assert_eq!(next, expected);
+        }
+        assert!(known_missing.is_empty());
+        Ok(())
+    }
 
     #[tokio::test]
     async fn deadline_covers_blocked_input_silent_receiver_and_missing_exit() {
