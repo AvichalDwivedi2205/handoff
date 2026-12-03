@@ -4,9 +4,11 @@
 # ///
 """Connect a stdio MCP host to one operator-selected A2A agent."""
 
+import argparse
 import asyncio
 import ipaddress
 import json
+import logging
 import os
 import re
 import time
@@ -69,6 +71,7 @@ class AgentOperations:
     subscribe: Callable | None
     stream_send: Callable | None = None
     input_guide: str | None = None
+    skill_status: str = "unselected"
 
 
 def origin(url):
@@ -95,21 +98,30 @@ def origin(url):
 
 
 def skill_hint(card, skill_id):
+    if not skill_id:
+        return None, "unselected"
     matches = [skill for skill in card.skills if skill.id == skill_id]
-    if len(matches) != 1 or not matches[0].description.strip():
-        return None
+    if not matches:
+        return None, "missing"
+    if len(matches) > 1:
+        return None, "ambiguous"
     skill = matches[0]
+    if not skill.description.strip():
+        return None, "empty_description"
     guide = {
         "id": skill.id,
         "description": skill.description,
         "examples": list(skill.examples[:4]),
     }
     if sum(map(len, (skill.id, skill.description, *guide["examples"]))) > 4096:
-        return None
+        return None, "too_large"
     encoded = json.dumps(guide, ensure_ascii=False, separators=(",", ":"))
     if len(encoded.encode("utf-8")) > 4096:
-        return None
-    return "Selected A2A skill (application-supplied input documentation): " + encoded
+        return None, "too_large"
+    return (
+        "Selected A2A skill (application-supplied input documentation): " + encoded,
+        "selected",
+    )
 
 
 async def describe_selected_skill(ctx, call_next):
@@ -237,12 +249,14 @@ async def remote(_server, *, allow_stream_send=False):
                 subscribe = stream.subscribe
                 if allow_stream_send:
                     stream_send = stream.send_message
+            guide, skill_status = skill_hint(card, selected)
             return AgentOperations(
                 unary.send_message,
                 unary.get_task,
                 subscribe,
                 stream_send,
-                skill_hint(card, selected) if selected else None,
+                guide,
+                skill_status,
             )
 
         async def fetch(previous):
@@ -629,6 +643,31 @@ async def read_status(task_id, ctx, wait_seconds, *, start_tool):
     return MessageToDict(await wait_for_task(client, task, wait_seconds))
 
 
+async def check_discovery():
+    # A check runs in a short-lived CLI process. Third-party diagnostics can contain
+    # card bodies or URLs, so the operator gets only this fixed status vocabulary.
+    logging.disable(logging.CRITICAL)
+    try:
+        async with asyncio.timeout(2), remote(None) as discover:
+            status = (await discover(refresh_skill=True)).skill_status
+    except Exception:  # noqa: BLE001 - never expose exception text from a remote endpoint.
+        status = "unavailable"
+    print(
+        json.dumps(
+            {"scope": "agent_card_discovery", "status": status, "execution_requests": 0}
+        )
+    )
+    return 0 if status in {"selected", "unselected"} else 1
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Check Agent Card discovery and the configured skill, print JSON, and exit. Sends no task.",
+    )
+    if parser.parse_args().check:
+        raise SystemExit(asyncio.run(check_discovery()))
     origin(os.environ["HANDOFF_AGENT_URL"])
     server.run(transport="stdio")

@@ -146,6 +146,68 @@ async def manifest(client):
 
 
 class SkillTest(unittest.IsolatedAsyncioTestCase):
+    async def assert_preflight(self, base, selection, expected):
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            str(SCRIPT),
+            "--check",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            env={
+                **os.environ,
+                "HANDOFF_AGENT_URL": base,
+                "HANDOFF_A2A_TOKEN": KEY,
+                "HANDOFF_A2A_SKILL_ID": selection,
+            },
+        )
+        stdout, stderr = await proc.communicate()
+        self.assertEqual(
+            json.loads(stdout),
+            {
+                "scope": "agent_card_discovery",
+                "status": expected,
+                "execution_requests": 0,
+            },
+        )
+        self.assertEqual(
+            proc.returncode, 0 if expected in {"selected", "unselected"} else 1
+        )
+        self.assertEqual(stderr, b"")
+
+    async def test_operator_preflight_statuses_and_read_only_scope(self):
+        selected = skill("records", "never-print-this-description")
+        for entries, selection, down, expected in (
+            ([selected], "records", False, "selected"),
+            ([selected], "", False, "unselected"),
+            ([selected], "recrods", False, "missing"),
+            ([selected, selected], "records", False, "ambiguous"),
+            ([skill("records", "   ")], "records", False, "empty_description"),
+            ([skill("records", "é" * 2200)], "records", False, "too_large"),
+            ([selected], "records", True, "unavailable"),
+            ([selected], "", True, "unavailable"),
+        ):
+            with (
+                self.subTest(expected=expected, selection=selection),
+                provider(entries, unavailable=down) as (base, calls),
+            ):
+                await self.assert_preflight(base, selection, expected)
+                self.assertEqual(calls, [("card", "/.well-known/agent-card.json")])
+
+    async def test_operator_preflight_rejects_url_credentials_and_redirects(self):
+        with (
+            provider([]) as (other, other_calls),
+            provider(
+                [], state={"status": 302, "headers": {"Location": other + "/card"}}
+            ) as (base, calls),
+        ):
+            await self.assert_preflight(
+                base.replace("://", "://private:password@"), "records", "unavailable"
+            )
+            self.assertEqual(calls, [])
+            await self.assert_preflight(base, "records", "unavailable")
+            self.assertEqual(calls, [("card", "/.well-known/agent-card.json")])
+            self.assertEqual(other_calls, [])
+
     async def test_selected_skill_only_changes_listing_and_reuses_card(self):
         chosen = skill("records", "Start with a bare item reference.")
         other = skill("calendar", "Calendar-only-sentinel.")
