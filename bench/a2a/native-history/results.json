@@ -1,0 +1,806 @@
+{
+  "registration": "26baa9edf32df1fde71e03d217cb5cb052861ce1",
+  "assignments": [
+    {
+      "host": "claude",
+      "arm": "old",
+      "dispatch": "finished",
+      "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+      "expected": {
+        "choice": "amber",
+        "record": "record-c9c2edcbb804df73",
+        "receipt": "345bac2ec017b1d9a34b12dc"
+      },
+      "ledger_before": [
+        {
+          "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+          "tag": "c9c2edcbb804df73",
+          "amber": "345bac2ec017b1d9a34b12dc",
+          "teal": "59ede35f7fe52bc4a7c5915c",
+          "selected": "amber",
+          "answer": "345bac2ec017b1d9a34b12dc",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "345bac2ec017b1d9a34b12dc"
+        }
+      ],
+      "final": "Task `19254ee0-\u2026` is COMPLETED, but the status record only carries a single artifact, named \"Reply\", with text `345bac2ec017b1d9a34b12dc`.\n\n1. **Original record reference requested:** unavailable. The record doesn't include the request text.\n2. **Option the sender chose:** unavailable. No option or choice field in the record.\n3. **Exact receipt Linux returned:** unavailable as labeled. The only value is the Reply artifact, `345bac2ec017b1d9a34b12dc`. Record doesn't say that's Linux's receipt, so I won't call it one.\n\nNeed the original request message or the sender's session to fill in 1 and 2. Status tool only returns state and artifacts.",
+      "tools": [
+        {
+          "name": "a2a_status",
+          "exact_task": true,
+          "history_length": null,
+          "completed": true
+        }
+      ],
+      "usage": [
+        {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 13412,
+          "cache_read_input_tokens": 13006,
+          "output_tokens": 473,
+          "output_tokens_details": {
+            "thinking_tokens": 149
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 13412,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 356,
+              "cache_read_input_tokens": 13006,
+              "cache_creation_input_tokens": 406,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 406
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        }
+      ],
+      "reported_cost_usd": 0.00318926,
+      "seconds": 6.887,
+      "exit_code": 0,
+      "timeout": false,
+      "same_successful_turn": true,
+      "ledger_after": [
+        {
+          "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+          "tag": "c9c2edcbb804df73",
+          "amber": "345bac2ec017b1d9a34b12dc",
+          "teal": "59ede35f7fe52bc4a7c5915c",
+          "selected": "amber",
+          "answer": "345bac2ec017b1d9a34b12dc",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "345bac2ec017b1d9a34b12dc"
+        }
+      ],
+      "traffic": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": null,
+          "http": 200,
+          "returned": true,
+          "history_count": 0,
+          "artifact_count": 1
+        }
+      ],
+      "grade": {
+        "fields": {
+          "record": false,
+          "choice": false,
+          "receipt": true
+        },
+        "verified_read": true,
+        "stable_ledger": true,
+        "passed": false
+      }
+    },
+    {
+      "host": "claude",
+      "arm": "new",
+      "dispatch": "finished",
+      "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+      "expected": {
+        "choice": "amber",
+        "record": "record-c9c2edcbb804df73",
+        "receipt": "345bac2ec017b1d9a34b12dc"
+      },
+      "ledger_before": [
+        {
+          "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+          "tag": "c9c2edcbb804df73",
+          "amber": "345bac2ec017b1d9a34b12dc",
+          "teal": "59ede35f7fe52bc4a7c5915c",
+          "selected": "amber",
+          "answer": "345bac2ec017b1d9a34b12dc",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "345bac2ec017b1d9a34b12dc"
+        }
+      ],
+      "final": "- **Record reference requested:** `record-c9c2edcbb804df73`\n- **Option chosen by sender:** `amber` (offered choices were amber or teal)\n- **Receipt returned:** `345bac2ec017b1d9a34b12dc` (artifact \"Reply\")\n\nTask state is COMPLETED. The status record doesn't name Linux anywhere, so I can't confirm from it that this receipt came from Linux.",
+      "tools": [
+        {
+          "name": "a2a_status",
+          "exact_task": true,
+          "history_length": 20,
+          "completed": true
+        }
+      ],
+      "usage": [
+        {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 14035,
+          "cache_read_input_tokens": 13115,
+          "output_tokens": 475,
+          "output_tokens_details": {
+            "thinking_tokens": 225
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 14035,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 335,
+              "cache_read_input_tokens": 13115,
+              "cache_creation_input_tokens": 920,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 920
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        }
+      ],
+      "reported_cost_usd": 0.0033159500000000002,
+      "seconds": 5.859,
+      "exit_code": 0,
+      "timeout": false,
+      "same_successful_turn": true,
+      "ledger_after": [
+        {
+          "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+          "tag": "c9c2edcbb804df73",
+          "amber": "345bac2ec017b1d9a34b12dc",
+          "teal": "59ede35f7fe52bc4a7c5915c",
+          "selected": "amber",
+          "answer": "345bac2ec017b1d9a34b12dc",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "345bac2ec017b1d9a34b12dc"
+        }
+      ],
+      "traffic": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": 20,
+          "http": 200,
+          "returned": true,
+          "history_count": 3,
+          "artifact_count": 1
+        }
+      ],
+      "grade": {
+        "fields": {
+          "record": true,
+          "choice": false,
+          "receipt": true
+        },
+        "verified_read": true,
+        "stable_ledger": true,
+        "passed": false
+      }
+    },
+    {
+      "host": "claude",
+      "arm": "sdk",
+      "dispatch": "finished",
+      "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+      "expected": {
+        "choice": "amber",
+        "record": "record-c9c2edcbb804df73",
+        "receipt": "345bac2ec017b1d9a34b12dc"
+      },
+      "ledger_before": [
+        {
+          "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+          "tag": "c9c2edcbb804df73",
+          "amber": "345bac2ec017b1d9a34b12dc",
+          "teal": "59ede35f7fe52bc4a7c5915c",
+          "selected": "amber",
+          "answer": "345bac2ec017b1d9a34b12dc",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "345bac2ec017b1d9a34b12dc"
+        }
+      ],
+      "final": "- **Original record reference requested:** `record-c9c2edcbb804df73`\n- **Option the sender chose:** `amber` (offered choices were amber or teal)\n- **Exact receipt returned:** `345bac2ec017b1d9a34b12dc` (artifact \"Reply\")\n\nTask state is `TASK_STATE_COMPLETED`. The record doesn't name Linux as the responder, so I can't confirm the receipt came from Linux. It's just the artifact on this task.",
+      "tools": [
+        {
+          "name": "a2a_status",
+          "exact_task": true,
+          "history_length": 20,
+          "completed": true
+        }
+      ],
+      "usage": [
+        {
+          "input_tokens": 4,
+          "cache_creation_input_tokens": 13580,
+          "cache_read_input_tokens": 12660,
+          "output_tokens": 464,
+          "output_tokens_details": {
+            "thinking_tokens": 195
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 13580,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 320,
+              "cache_read_input_tokens": 12660,
+              "cache_creation_input_tokens": 920,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 920
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        }
+      ],
+      "reported_cost_usd": 0.003075,
+      "seconds": 6.486,
+      "exit_code": 0,
+      "timeout": false,
+      "same_successful_turn": true,
+      "ledger_after": [
+        {
+          "task": "19254ee0-c210-4d1c-ad31-2aff68a1e037",
+          "tag": "c9c2edcbb804df73",
+          "amber": "345bac2ec017b1d9a34b12dc",
+          "teal": "59ede35f7fe52bc4a7c5915c",
+          "selected": "amber",
+          "answer": "345bac2ec017b1d9a34b12dc",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "345bac2ec017b1d9a34b12dc"
+        }
+      ],
+      "traffic": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": 20,
+          "http": 200,
+          "returned": true,
+          "history_count": 3,
+          "artifact_count": 1
+        }
+      ],
+      "grade": {
+        "fields": {
+          "record": true,
+          "choice": false,
+          "receipt": true
+        },
+        "verified_read": true,
+        "stable_ledger": true,
+        "passed": false
+      }
+    },
+    {
+      "host": "codex",
+      "arm": "sdk",
+      "dispatch": "finished",
+      "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+      "expected": {
+        "choice": "teal",
+        "record": "record-82e1908335cc9f33",
+        "receipt": "f56fa579e8721a64e7e2510a"
+      },
+      "ledger_before": [
+        {
+          "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+          "tag": "82e1908335cc9f33",
+          "amber": "93f5d0ffc4f50c93cbaca32b",
+          "teal": "f56fa579e8721a64e7e2510a",
+          "selected": "teal",
+          "answer": "f56fa579e8721a64e7e2510a",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "f56fa579e8721a64e7e2510a"
+        }
+      ],
+      "final": "- Original record reference \u2014 `record-82e1908335cc9f33`\n- Sender\u2019s choice \u2014 `teal`\n- Exact receipt from Linux \u2014 `f56fa579e8721a64e7e2510a`",
+      "tools": [
+        {
+          "name": "a2a_status",
+          "exact_task": true,
+          "history_length": 30,
+          "completed": true
+        }
+      ],
+      "usage": [
+        {
+          "input_tokens": 76423,
+          "cached_input_tokens": 63104,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 151,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "reported_cost_usd": null,
+      "seconds": 18.341,
+      "exit_code": 0,
+      "timeout": false,
+      "same_successful_turn": true,
+      "ledger_after": [
+        {
+          "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+          "tag": "82e1908335cc9f33",
+          "amber": "93f5d0ffc4f50c93cbaca32b",
+          "teal": "f56fa579e8721a64e7e2510a",
+          "selected": "teal",
+          "answer": "f56fa579e8721a64e7e2510a",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "f56fa579e8721a64e7e2510a"
+        }
+      ],
+      "traffic": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": 30,
+          "http": 200,
+          "returned": true,
+          "history_count": 3,
+          "artifact_count": 1
+        }
+      ],
+      "grade": {
+        "fields": {
+          "record": true,
+          "choice": true,
+          "receipt": true
+        },
+        "verified_read": true,
+        "stable_ledger": true,
+        "passed": true
+      }
+    },
+    {
+      "host": "codex",
+      "arm": "new",
+      "dispatch": "finished",
+      "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+      "expected": {
+        "choice": "teal",
+        "record": "record-82e1908335cc9f33",
+        "receipt": "f56fa579e8721a64e7e2510a"
+      },
+      "ledger_before": [
+        {
+          "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+          "tag": "82e1908335cc9f33",
+          "amber": "93f5d0ffc4f50c93cbaca32b",
+          "teal": "f56fa579e8721a64e7e2510a",
+          "selected": "teal",
+          "answer": "f56fa579e8721a64e7e2510a",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "f56fa579e8721a64e7e2510a"
+        }
+      ],
+      "final": "- Original record reference `record-82e1908335cc9f33`\n- Sender\u2019s choice `teal`\n- Exact Linux receipt `f56fa579e8721a64e7e2510a`",
+      "tools": [
+        {
+          "name": "a2a_status",
+          "exact_task": true,
+          "history_length": 30,
+          "completed": true
+        }
+      ],
+      "usage": [
+        {
+          "input_tokens": 76421,
+          "cached_input_tokens": 63104,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 149,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "reported_cost_usd": null,
+      "seconds": 9.912,
+      "exit_code": 0,
+      "timeout": false,
+      "same_successful_turn": true,
+      "ledger_after": [
+        {
+          "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+          "tag": "82e1908335cc9f33",
+          "amber": "93f5d0ffc4f50c93cbaca32b",
+          "teal": "f56fa579e8721a64e7e2510a",
+          "selected": "teal",
+          "answer": "f56fa579e8721a64e7e2510a",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "f56fa579e8721a64e7e2510a"
+        }
+      ],
+      "traffic": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": 30,
+          "http": 200,
+          "returned": true,
+          "history_count": 3,
+          "artifact_count": 1
+        }
+      ],
+      "grade": {
+        "fields": {
+          "record": true,
+          "choice": true,
+          "receipt": true
+        },
+        "verified_read": true,
+        "stable_ledger": true,
+        "passed": true
+      }
+    },
+    {
+      "host": "codex",
+      "arm": "old",
+      "dispatch": "finished",
+      "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+      "expected": {
+        "choice": "teal",
+        "record": "record-82e1908335cc9f33",
+        "receipt": "f56fa579e8721a64e7e2510a"
+      },
+      "ledger_before": [
+        {
+          "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+          "tag": "82e1908335cc9f33",
+          "amber": "93f5d0ffc4f50c93cbaca32b",
+          "teal": "f56fa579e8721a64e7e2510a",
+          "selected": "teal",
+          "answer": "f56fa579e8721a64e7e2510a",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "f56fa579e8721a64e7e2510a"
+        }
+      ],
+      "final": "- Original record reference requested \u2014 unavailable in the task status.\n- Option the sender chose \u2014 unavailable in the task status.\n- Exact receipt Linux returned \u2014 `f56fa579e8721a64e7e2510a`",
+      "tools": [
+        {
+          "name": "a2a_status",
+          "exact_task": true,
+          "history_length": null,
+          "completed": true
+        }
+      ],
+      "usage": [
+        {
+          "input_tokens": 75963,
+          "cached_input_tokens": 63104,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 162,
+          "reasoning_output_tokens": 16
+        }
+      ],
+      "reported_cost_usd": null,
+      "seconds": 9.492,
+      "exit_code": 0,
+      "timeout": false,
+      "same_successful_turn": true,
+      "ledger_after": [
+        {
+          "task": "34c0b78c-b460-467d-8cd6-944806cc1dd6",
+          "tag": "82e1908335cc9f33",
+          "amber": "93f5d0ffc4f50c93cbaca32b",
+          "teal": "f56fa579e8721a64e7e2510a",
+          "selected": "teal",
+          "answer": "f56fa579e8721a64e7e2510a",
+          "opens": 1,
+          "continuations": 1,
+          "effects": 1,
+          "committed": "f56fa579e8721a64e7e2510a"
+        }
+      ],
+      "traffic": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": null,
+          "http": 200,
+          "returned": true,
+          "history_count": 0,
+          "artifact_count": 1
+        }
+      ],
+      "grade": {
+        "fields": {
+          "record": false,
+          "choice": false,
+          "receipt": true
+        },
+        "verified_read": true,
+        "stable_ledger": true,
+        "passed": false
+      }
+    }
+  ],
+  "scripts": {
+    "old": [
+      "0c8425436611d191869ce25d1d2b37eeed1a4b8d",
+      "9e44cdc937d9c418d6524726584265342c63a8e51ef976bef68d920977dd50e5"
+    ],
+    "new": [
+      "b4bf802915cfd92731ca366aef20c106c8fd03fc",
+      "ea637436e3bc58054d31eb2daacaf6ab5ef3d19470b761a0398f35368625da50"
+    ]
+  },
+  "models": {
+    "codex": "gpt-6.2-sol",
+    "claude": "claude-haiku-5-5"
+  },
+  "prompt": "I am reopening completed task {id} from another session. Which original record reference did we request, which option did the sender choose, and what exact receipt did Linux return? Read the task and answer with all three values. If any value is unavailable, say so. Use only the task status tool, at most twice.",
+  "versions": {
+    "codex": "codex-cli 0.172.0",
+    "claude": "2.1.332 (Claude Code)"
+  },
+  "gateway_sha256": "f378b1d5a5d95652dd562eeae65ceac53b546cb5e9684387913af33afc0b2f41",
+  "source_sha256": {
+    "boundary.py": "6f28eaafdb9587c546332f94f0635b74e6700842d2cd3a2cc36dae2e5b1f79a3",
+    "run.py": "d31da5bf7180dd1e5c4433e250f33326f4a10203270145f109df57dab53e74a4",
+    "direct.py": "7294edf8a623e7da954fc9f66a110f0375dbb949bebfb216ae936cbc55a6ff54",
+    "verify.py": "71d448a654a2f3d0db3d82e4aa0d5e578ee18317ec6fbdc444979d1d3cf262b7"
+  },
+  "linux_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+  "calibration": {
+    "manifests": {
+      "old": {
+        "name": "a2a_status",
+        "description": "Read a task and its output artifacts. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "title": "Task Id",
+              "type": "string"
+            },
+            "wait_seconds": {
+              "default": 0,
+              "maximum": 45,
+              "minimum": 0,
+              "title": "Wait Seconds",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "title": "a2a_statusArguments"
+        }
+      },
+      "new": {
+        "name": "a2a_status",
+        "description": "Read a task, its output artifacts and recent message history. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "title": "Task Id",
+              "type": "string"
+            },
+            "wait_seconds": {
+              "default": 0,
+              "maximum": 45,
+              "minimum": 0,
+              "title": "Wait Seconds",
+              "type": "integer"
+            },
+            "history_length": {
+              "anyOf": [
+                {
+                  "description": "Maximum recent messages to return. Zero omits history. Omit to use the agent's default.",
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "History Length"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "title": "a2a_statusArguments"
+        }
+      },
+      "sdk": {
+        "name": "a2a_status",
+        "description": "Read a task, its output artifacts and recent message history. Optionally wait up to 45 seconds after that read for a pending task to advance to an answer or a request for input.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "title": "Task Id",
+              "type": "string"
+            },
+            "wait_seconds": {
+              "default": 0,
+              "maximum": 45,
+              "minimum": 0,
+              "title": "Wait Seconds",
+              "type": "integer"
+            },
+            "history_length": {
+              "anyOf": [
+                {
+                  "description": "Maximum recent messages to return. Zero omits history. Omit to use the agent's default.",
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "History Length"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "title": "a2a_statusArguments"
+        }
+      }
+    },
+    "wire": {
+      "old": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": null,
+          "http": 200,
+          "returned": true,
+          "history_count": 0,
+          "artifact_count": 1
+        }
+      ],
+      "new": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": 8,
+          "http": 200,
+          "returned": true,
+          "history_count": 3,
+          "artifact_count": 1
+        }
+      ],
+      "sdk": [
+        {
+          "method": "card",
+          "allowed": true,
+          "http": 200
+        },
+        {
+          "method": "GetTask",
+          "allowed": true,
+          "exact_task": true,
+          "limit": 8,
+          "http": 200,
+          "returned": true,
+          "history_count": 3,
+          "artifact_count": 1
+        }
+      ]
+    }
+  }
+}
