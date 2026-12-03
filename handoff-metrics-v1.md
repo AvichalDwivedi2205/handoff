@@ -1,6 +1,6 @@
 # Verified handoff completion within budget
 
-Measurement specification v1.0 · 1 December 2026 · Applies to the two-person coding-harness pilot. No product results have been collected.
+Measurement specification v1.0 · Frozen 1 December 2026 for the two-person coding-harness pilot. Development results now cover cross-device delivery, recovery and host confirmation. The held-out comparison described below remains outstanding. [Development results](README.md#measured-results)
 
 ## One assignment, one outcome
 
@@ -32,7 +32,7 @@ Start the clock at assignment, before discovery. Stop at verified closure in the
 
 ### Engineering targets for the first benchmark
 
-The scoreboard below covers the end-to-end result and the communication that produced it. All numbers in the target column are proposed engineering targets. Baseline and candidate values are unmeasured. Percentage points (pp) are absolute changes in rates; percentages in time, cost and throughput are relative changes. Freeze targets and tasks before confirmation. If a ceiling or a zero baseline makes a target unattainable or a ratio undefined, publish the absolute difference and counts.
+The scoreboard below covers the end-to-end result and the communication that produced it. All numbers in the target column are proposed engineering targets. Baseline and candidate results on the held-out workload are pending. Percentage points (pp) are absolute changes in rates; percentages in time, cost and throughput are relative changes. Freeze targets and tasks before confirmation. If a ceiling or a zero baseline makes a target unattainable or a ratio undefined, publish the absolute difference and counts.
 
 | Metric | Observable unit | Initial target |
 |---|---|---|
