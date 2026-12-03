@@ -9,3 +9,7 @@ Separately test a stalled SSH application after authenticated delivery. The hear
 ## Local notification experiment
 
 The CLI and MCP status wait currently sleep up to 35 ms after each empty read. Reuse the existing reply notification and keep the timed fallback. Compare two waiter processes against the same incoming reply in the same SQLite profile. Use 32 fresh requests, randomize the reply phase, alternate waiter launch order, and require every exact answer. Keep the change if it reduces the median time from launching the reply to readable output by at least 20% without increasing p95. The paired result measures the local wait step only. A missed notification must still recover through a timed read.
+
+## Forwarding socket recovery experiment
+
+A failed delivery defers the next try by two seconds. An SSH forward commonly disappears during an outage and binds a fresh local Unix socket when it reconnects. Check recently missing socket paths during the daemon's existing wake cycle and release the retry delay when the socket returns. Apply this only to pending work for a still-enabled peer using that same route. Measure from rebinding the socket to the first exact answer in the waiting source. Compare old and new receiver daemons, holding the source and binaries fixed elsewhere. Require all answers exact and at least a 25% reduction in median recovery time in a 12-pair local mechanism test with staggered rebind times. Replicate the full physical three-arm workload on the final build and report its actual ordering.
