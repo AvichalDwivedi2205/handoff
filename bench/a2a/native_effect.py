@@ -252,7 +252,7 @@ def trial(row, endpoint, run_worker, token, thread, project, env, opts):
             "run",
             "--offline",
             "--script",
-            str(ROOT / "adapters/remote_mcp.py"),
+            str(opts.bridge),
         ],
         "mcp_servers.remote.env_vars": ["HANDOFF_AGENT_URL", "HANDOFF_A2A_TOKEN"],
         "mcp_servers.remote.tools.a2a_ask.approval_mode": "approve",
@@ -317,6 +317,12 @@ def main():
     p.add_argument("--binary", type=Path, default=ROOT / "target/release/handoff")
     p.add_argument("--harness", choices=["codex", "claude"], default="codex")
     p.add_argument("--model")
+    p.add_argument(
+        "--bridge",
+        type=Path,
+        default=ROOT / "adapters/remote_mcp.py",
+        help="portable MCP script at the revision under test",
+    )
     opts = p.parse_args()
     opts.model = opts.model or (
         "claude-haiku-5-5" if opts.harness == "claude" else "gpt-6.2-sol"
@@ -324,6 +330,7 @@ def main():
     if not opts.sdk_dir.is_absolute() or opts.output.exists():
         p.error("provide an absolute SDK path and a new output file")
     opts.binary = opts.binary.resolve()
+    opts.bridge = opts.bridge.resolve()
     env = {
         k: v
         for k, v in os.environ.items()
@@ -349,6 +356,7 @@ def main():
             [opts.harness, "--version"], text=True
         ).strip(),
         "mac_sha256": hashlib.sha256(opts.binary.read_bytes()).hexdigest(),
+        "bridge_sha256": hashlib.sha256(opts.bridge.read_bytes()).hexdigest(),
         "assignments": rows,
     }
 
