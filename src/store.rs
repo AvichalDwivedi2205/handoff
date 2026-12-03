@@ -369,10 +369,18 @@ impl Store {
             .transpose()
             .map_err(Into::into)
     }
-    pub fn inbox(&self) -> Result<Value> {
-        let mut q=self.db.prepare("SELECT p.name,i.id,i.body,i.seen,i.reply,i.notification FROM incoming i JOIN peers p ON p.pk=i.peer WHERE p.enabled=1 ORDER BY i.rowid DESC LIMIT 100")?;
+    pub fn inbox(&self, id: Option<&str>) -> Result<Value> {
+        let scope = if id.is_some() {
+            "AND i.id=?1 ORDER BY i.rowid DESC"
+        } else {
+            "ORDER BY i.rowid DESC LIMIT 100"
+        };
+        let mut q = self.db.prepare(&format!(
+            "SELECT p.name,i.id,i.body,i.seen,i.reply,i.notification FROM incoming i
+             JOIN peers p ON p.pk=i.peer WHERE p.enabled=1 {scope}"
+        ))?;
         let mut out = Vec::new();
-        for row in q.query_map([], |r| {
+        for row in q.query_map(rusqlite::params_from_iter(id), |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 r.get::<_, String>(1)?,

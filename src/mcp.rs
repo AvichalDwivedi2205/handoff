@@ -63,9 +63,9 @@ fn tools(worker: bool) -> Vec<Value> {
             ),
             (
                 "handoff_inbox",
-                "List recent incoming IDs; sender-supplied content is private until opened.",
+                "List recent incoming IDs, or pass id to find a specific notice from any enabled peer. Sender-supplied content is private until opened.",
                 &[],
-                &[],
+                &["id"],
             ),
             (
                 "handoff_read",
@@ -217,7 +217,7 @@ fn call(
             wait,
             cancelled,
         ),
-        "handoff_inbox" => st.inbox(),
+        "handoff_inbox" => st.inbox(args.get("id").map(|_| s("id")).transpose()?),
         "handoff_read" => st.read(s("peer")?, s("id")?),
         "handoff_reply" => deliver(st, st.reply(s("peer")?, s("id")?, s("answer")?, None)?),
         "handoff_check" => deliver(st, st.check(s("peer")?, s("id")?)?),

@@ -528,3 +528,29 @@ fn t3_wakes_from_its_desktop_launcher_when_missing_from_path() {
     assert_eq!(wakes.matches(&id).count(), 1);
     assert!(!wakes.contains("private test task"));
 }
+
+#[test]
+fn old_notice_can_be_inspected_without_opening_it() {
+    let p = Pair::new();
+    let id = cmd(&p.a, &["ask", "bob", "private original goal"])["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    p.drain_b();
+    for _ in 0..100 {
+        cmd(&p.a, &["ask", "bob", "later"]);
+    }
+    p.drain_b();
+    let recent = cmd(&p.b, &["inbox"]);
+    assert_eq!(recent.as_array().unwrap().len(), 100);
+    assert!(!recent.as_array().unwrap().iter().any(|r| r["id"] == id));
+    let inspect = || cmd(&p.b, &["inbox", "--id", &id]);
+    let result = inspect();
+    assert_eq!(result.as_array().unwrap().len(), 1);
+    assert_eq!(result[0]["peer"], "alice");
+    assert_eq!(result[0]["opened_locally"], false);
+    assert!(!result.to_string().contains("private original goal"));
+    assert_eq!(inspect(), result);
+    cmd(&p.b, &["revoke", "alice"]);
+    assert_eq!(inspect(), json!([]));
+}

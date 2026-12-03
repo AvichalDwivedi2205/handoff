@@ -100,7 +100,11 @@ enum Cmd {
         #[arg(long, value_parser=clap::value_parser!(u64).range(0..=45))]
         wait_seconds: Option<u64>,
     },
-    Inbox,
+    Inbox {
+        /// Find a specific notice even when it has left the recent inbox.
+        #[arg(long)]
+        id: Option<String>,
+    },
     Read {
         peer: String,
         id: String,
@@ -181,7 +185,7 @@ fn notify(st: &Store, peer: &str, id: &str) -> Result<Value> {
         )
     } else {
         format!(
-            "A paired handoff is available in your local handoff inbox (ID {id}). Use handoff_inbox to inspect the sender before opening it."
+            "A paired handoff is available in your local handoff inbox (ID {id}). Use handoff_inbox with this id to inspect the sender before opening it."
         )
     };
     let mut cmd = Command::new(if host == "codex" { "codex" } else { "t3" });
@@ -351,7 +355,7 @@ fn run() -> Result<()> {
             wait_seconds,
             &AtomicBool::new(false),
         )?,
-        Cmd::Inbox => st.inbox()?,
+        Cmd::Inbox { id } => st.inbox(id.as_deref())?,
         Cmd::Read { peer, id } => st.read(&peer, &id)?,
         Cmd::Reply { peer, id, answer } => deliver(&st, st.reply(&peer, &id, &answer, None)?)?,
         Cmd::Check { peer, id } => deliver(&st, st.check(&peer, &id)?)?,

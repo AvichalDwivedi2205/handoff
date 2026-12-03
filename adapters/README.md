@@ -4,6 +4,8 @@ Use the Rust service on the computer that owns the project, keys and durable mai
 
 ## Use an A2A client with a Handoff workspace
 
+A native handoff notice carries a message ID. In a local profile, call `handoff_inbox` with `{"id":"<message ID>"}` or run `handoff --home "$PROFILE" inbox --id "$MESSAGE_ID"`. This returns sender and status metadata from enabled peers even after 100 newer entries arrive. Open the selected message with its peer and ID. Inspecting the notice leaves the message unopened.
+
 Pair a source profile with one destination. Start `handoff --home "$PROFILE" serve` in one terminal. In a second terminal on that machine, start the A2A gateway. Retain the generated bearer token in the owner’s secret store and reuse it across restarts.
 
 ~~~sh

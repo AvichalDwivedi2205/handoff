@@ -494,7 +494,7 @@ mod tests {
             )
         };
         assert_eq!(queued()?, 0);
-        assert!(st.inbox()?[0]["reply_id"].is_null());
+        assert!(st.inbox(None)?[0]["reply_id"].is_null());
         assert_eq!(w.claim_once(&st, &claim_id)?.unwrap()["state"], "held");
         st.db.execute_batch("DROP TRIGGER fault")?;
         st.db.execute_batch(
