@@ -5,8 +5,11 @@
 """Check the portable bridge's bounded status observation and task binding."""
 
 import asyncio
+import json
 import sys
+import threading
 import unittest
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -23,6 +26,8 @@ from a2a.types import (
     Task,
     TaskState,
 )
+from confirmed_choices import App as TaskPeer
+from confirmed_choices import task
 from mcp import Client, StdioServerParameters
 from remote_stream import TASK, peer
 
@@ -32,6 +37,58 @@ from remote_mcp import a2a_ask, a2a_status, wait_for_task
 
 def snapshot(state, id="task"):
     return Task(id=id, status={"state": state})
+
+
+class ReadOnlyTest(unittest.IsolatedAsyncioTestCase):
+    async def test_fresh_host_refuses_sends_before_discovery_and_reads_with_same_credential(
+        self,
+    ):
+        app = ThreadingHTTPServer(("127.0.0.1", 0), TaskPeer)
+        app.url = f"http://127.0.0.1:{app.server_port}"
+        app.token, app.task, app.trace = "test-reader", task(), []
+        app.advertise = app.echo = False
+        self.addCleanup(app.server_close)
+        self.addCleanup(app.shutdown)
+        threading.Thread(
+            target=app.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True
+        ).start()
+        script = Path(__file__).resolve().parents[1] / "adapters/remote_mcp.py"
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=[str(script), "--read-only"],
+            env={
+                "HANDOFF_AGENT_URL": app.url,
+                "HANDOFF_A2A_TOKEN": app.token,
+                "HANDOFF_A2A_SKILL_ID": "choose",
+                "HANDOFF_A2A_STREAM_SEND": "1",
+            },
+        )
+        async with Client(params) as client:
+            tools = (await client.list_tools()).tools
+            self.assertEqual([t.name for t in tools], ["a2a_status"])
+            self.assertIn("history_length", tools[0].input_schema["properties"])
+            # Send tools/call explicitly to test the server even if the host hides unknown tools.
+            denied = await client.session.call_tool(
+                "a2a_ask", {"text": "start", "message_id": "unused"}
+            )
+            self.assertTrue(denied.is_error)
+            self.assertIn("a2a_ask", denied.content[0].text)
+            self.assertEqual(app.trace, [])
+            seen = await client.call_tool(
+                "a2a_status", {"task_id": "task", "history_length": 1}
+            )
+            self.assertFalse(seen.is_error)
+            self.assertEqual(
+                seen.structured_content or json.loads(seen.content[0].text), app.task
+            )
+            missing = await client.call_tool("a2a_status", {"task_id": "missing"})
+            self.assertTrue(missing.is_error)
+            self.assertIn("task ID returned by the agent", missing.content[0].text)
+            self.assertNotIn("a2a_ask", missing.content[0].text)
+        self.assertEqual(
+            [r["method"] for r in app.trace], ["AgentCard", "GetTask", "GetTask"]
+        )
+        self.assertTrue(all(r["authorized"] for r in app.trace))
 
 
 class WaitTest(unittest.IsolatedAsyncioTestCase):

@@ -351,14 +351,6 @@ async def remote(_server, *, allow_stream_send=False):
         yield discover
 
 
-server = MCPServer(
-    "Handoff remote",
-    middleware=[describe_selected_skill],
-    lifespan=partial(remote, allow_stream_send=True),
-    log_level="WARNING",
-)
-
-
 def check_route(returned_id, returned_context, task_id, context_id):
     if returned_id != task_id or returned_context != context_id:
         raise ValueError("Agent changed the task or context during the wait")
@@ -609,7 +601,6 @@ async def submit_message(client, msg, wait_seconds, *, binding=None):
         return MessageToDict(event)
 
 
-@server.tool()
 async def a2a_ask(
     text: str,
     message_id: str,
@@ -642,7 +633,6 @@ async def a2a_ask(
     )
 
 
-@server.tool()
 async def a2a_status(
     task_id: str,
     ctx: Context,
@@ -662,10 +652,10 @@ async def read_status(task_id, ctx, wait_seconds, *, start_tool, history_length=
             GetTaskRequest(id=task_id, history_length=history_length)
         )
     except TaskNotFoundError as error:
-        raise ToolError(
-            "No accessible A2A task has that ID. Use a2a_status for a task ID returned by the agent. "
-            f"To send a new request or an application record reference, use {start_tool} with a fresh message_id."
-        ) from error
+        guidance = "No accessible A2A task has that ID. Use a2a_status for a task ID returned by the agent."
+        if any(tool.name == start_tool for tool in await ctx.mcp_server.list_tools()):
+            guidance += f" To send a new request or an application record reference, use {start_tool} with a fresh message_id."
+        raise ToolError(guidance) from error
     if task.id != task_id:
         raise ValueError("Agent returned a different task ID")
     task = await wait_for_task(
@@ -701,6 +691,19 @@ async def check_discovery():
     return 0 if status in {"selected", "unselected"} else 1
 
 
+def make_server(*, read_only=False):
+    bridge = MCPServer(
+        "Handoff remote",
+        middleware=[] if read_only else [describe_selected_skill],
+        lifespan=partial(remote, allow_stream_send=not read_only),
+        log_level="WARNING",
+    )
+    if not read_only:
+        bridge.add_tool(a2a_ask)
+    bridge.add_tool(a2a_status)
+    return bridge
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -708,7 +711,15 @@ if __name__ == "__main__":
         action="store_true",
         help="Check Agent Card discovery and the configured skill, print JSON, and exit. Sends no task.",
     )
-    if parser.parse_args().check:
+    parser.add_argument(
+        "--read-only",
+        action="store_true",
+        help="Expose only a2a_status for existing tasks.",
+    )
+    options = parser.parse_args()
+    if options.check:
         raise SystemExit(asyncio.run(check_discovery()))
     origin(os.environ["HANDOFF_AGENT_URL"])
-    server.run(transport="stdio")
+    make_server(read_only=options.read_only).run(transport="stdio")
+else:
+    server = make_server()
