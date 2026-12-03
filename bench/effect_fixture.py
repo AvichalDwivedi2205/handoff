@@ -94,16 +94,28 @@ def run(root, action, jobs):
             db.execute(
                 "CREATE TABLE tickets(goal TEXT NOT NULL, ticket TEXT NOT NULL, native_key TEXT UNIQUE)"
             )
+        origin = jobs if isinstance(jobs, dict) else {}
         return cli(
             root,
             "init",
             "--host",
-            "manual",
+            origin.get("host", "manual"),
             "--thread",
-            "synthetic",
+            origin.get("thread", "synthetic"),
             "--project",
-            str(root),
+            origin.get("project", str(root)),
         )["public_key"]
+    if action == "await_request":
+        deadline = time.monotonic() + 30
+        profile = (root / "profile/state.db").as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(profile, uri=True)) as db:
+            while time.monotonic() < deadline:
+                if db.execute(
+                    "SELECT 1 FROM incoming WHERE id=?", (jobs["id"],)
+                ).fetchone():
+                    return
+                time.sleep(0.05)
+        raise TimeoutError("request did not arrive")
     if action == "send":
         for j in jobs:
             r = cli(root, "ask", "peer", j["goal"], "--id", j["id"])

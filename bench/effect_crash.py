@@ -13,7 +13,7 @@ import sys
 import tempfile
 import time
 import uuid
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,17 +24,10 @@ def stop(proc):
     proc.wait(timeout=6)
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("host")
-    p.add_argument("--binary", type=Path, default=ROOT / "target/release/handoff")
-    p.add_argument("--remote-binary")
-    p.add_argument("--blocks", type=int, default=8)
-    p.add_argument("--seed", type=int, default=49611)
-    p.add_argument("--output", type=Path, required=True)
-    opts = p.parse_args()
-    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", opts.host) or opts.blocks < 1:
-        p.error("invalid alias or block count")
+@contextmanager
+def paired_devices(host, local_binary, remote_binary, origin=None):
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", host):
+        raise ValueError("invalid SSH alias")
     ssh = [
         "ssh",
         "-T",
@@ -54,17 +47,17 @@ def main():
 
         def remote(cmd, **kw):
             return sp.check_output(
-                [*master, opts.host, cmd], timeout=120, text=True, **kw
+                [*master, host, cmd], timeout=120, text=True, **kw
             ).strip()
 
         remote_dir = Path(remote("mktemp -d /tmp/he-XXXXXXXX"))
         if not re.fullmatch(r"/tmp/he-[a-zA-Z0-9]+", str(remote_dir)):
             raise RuntimeError("unexpected scratch path")
-        mgmt = sp.Popen([*master, "-M", "-N", opts.host])
+        mgmt = sp.Popen([*master, "-M", "-N", host])
         stack.callback(stop, mgmt)
         stack.callback(remote, shlex.join(["rm", "-rf", "--", str(remote_dir)]))
-        rb = opts.remote_binary or remote('printf %s "$HOME/.local/bin/handoff"')
-        binary = str(opts.binary.resolve())
+        rb = remote_binary or remote('printf %s "$HOME/.local/bin/handoff"')
+        binary = str(local_binary.resolve())
         rbhash = remote(shlex.join(["sha256sum", rb])).split()[0]
         for f in (ROOT / "bench/effect_fixture.py", ROOT / "adapters/sqlite_effect.py"):
             shutil.copyfile(f, local / f.name)
@@ -99,7 +92,7 @@ def main():
                 )
             )
 
-        a, b = here("init", []), there("init", [])
+        a, b = here("init", origin or {}), there("init", origin or {})
         lc = [binary, "--home", str(local / "profile")]
         rc = [rb, "--home", str(remote_dir / "profile")]
         sp.run(
@@ -153,7 +146,7 @@ def main():
                 f"{local}/to.sock:{remote_dir}/in.sock",
                 "-R",
                 f"{remote_dir}/to.sock:{local}/in.sock",
-                opts.host,
+                host,
             ]
         )
         stack.callback(stop, tunnel)
@@ -171,10 +164,30 @@ def main():
             time.sleep(0.1)
         else:
             raise RuntimeError("tunnel timed out")
+        yield here, there, local, rbhash
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("host")
+    p.add_argument("--binary", type=Path, default=ROOT / "target/release/handoff")
+    p.add_argument("--remote-binary")
+    p.add_argument("--blocks", type=int, default=8)
+    p.add_argument("--seed", type=int, default=49611)
+    p.add_argument("--output", type=Path, required=True)
+    opts = p.parse_args()
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", opts.host) or opts.blocks < 1:
+        p.error("invalid alias or block count")
+    with paired_devices(opts.host, opts.binary, opts.remote_binary) as (
+        here,
+        there,
+        _,
+        rbhash,
+    ):
         rng = random.Random(opts.seed)
         report = {
             "seed": opts.seed,
-            "local_sha256": hashlib.sha256(Path(binary).read_bytes()).hexdigest(),
+            "local_sha256": hashlib.sha256(opts.binary.read_bytes()).hexdigest(),
             "linux_sha256": rbhash,
             "assignments": [],
         }
