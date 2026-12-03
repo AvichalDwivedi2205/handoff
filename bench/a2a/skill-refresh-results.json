@@ -1,0 +1,132 @@
+{
+  "registration": "c848850",
+  "baseline_commit": "d5057021c0fa15de638d5a96fb80e2f32253d305",
+  "host": "Python MCP Client 2.3.0 over stdio; explicit uncached tools/list",
+  "network": "authenticated loopback, synthetic grammar",
+  "baseline": {
+    "adapter_sha256": "ebfad0b915c86d4ee8113329cb5a8c6190ddabc8e91b241d505e1f68b9016f3c",
+    "execution_requests": 0,
+    "rows": [
+      {
+        "advertised": "A",
+        "peer_status": 200,
+        "visible_guide": "A",
+        "http": [
+          {
+            "status": 200,
+            "if_none_match": null,
+            "if_modified_since": null
+          }
+        ]
+      },
+      {
+        "advertised": "A",
+        "peer_status": 200,
+        "visible_guide": "A",
+        "http": []
+      },
+      {
+        "advertised": "B",
+        "peer_status": 200,
+        "visible_guide": "A",
+        "http": []
+      },
+      {
+        "advertised": null,
+        "peer_status": 200,
+        "visible_guide": "A",
+        "http": []
+      },
+      {
+        "advertised": "B",
+        "peer_status": 200,
+        "visible_guide": "A",
+        "http": []
+      },
+      {
+        "advertised": "B",
+        "peer_status": 403,
+        "visible_guide": "A",
+        "http": []
+      }
+    ]
+  },
+  "candidate": {
+    "adapter_sha256": "67431d3523223cf162bddf0ca2eb56eaab6ca2bfd6e668f42ea475c3b5f99dc2",
+    "execution_requests": 0,
+    "rows": [
+      {
+        "advertised": "A",
+        "peer_status": 200,
+        "visible_guide": "A",
+        "http": [
+          {
+            "status": 200,
+            "if_none_match": null,
+            "if_modified_since": null
+          }
+        ]
+      },
+      {
+        "advertised": "A",
+        "peer_status": 200,
+        "visible_guide": "A",
+        "http": [
+          {
+            "status": 304,
+            "if_none_match": "\"v1\"",
+            "if_modified_since": null
+          }
+        ]
+      },
+      {
+        "advertised": "B",
+        "peer_status": 200,
+        "visible_guide": "B",
+        "http": [
+          {
+            "status": 200,
+            "if_none_match": "\"v1\"",
+            "if_modified_since": null
+          }
+        ]
+      },
+      {
+        "advertised": null,
+        "peer_status": 200,
+        "visible_guide": null,
+        "http": [
+          {
+            "status": 200,
+            "if_none_match": "\"v2\"",
+            "if_modified_since": null
+          }
+        ]
+      },
+      {
+        "advertised": "B",
+        "peer_status": 200,
+        "visible_guide": "B",
+        "http": [
+          {
+            "status": 200,
+            "if_none_match": "\"v3\"",
+            "if_modified_since": null
+          }
+        ]
+      },
+      {
+        "advertised": "B",
+        "peer_status": 403,
+        "visible_guide": null,
+        "http": [
+          {
+            "status": 403,
+            "if_none_match": "\"v4\"",
+            "if_modified_since": null
+          }
+        ]
+      }
+    ]
+  }
+}
