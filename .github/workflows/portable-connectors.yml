@@ -8,6 +8,7 @@ on:
       - 'tests/remote_picker.py'
       - 'tests/remote_stream.py'
       - 'tests/remote_stream_send.py'
+      - 'tests/remote_skills.py'
       - 'tests/remote_wait.py'
       - 'tests/interop.py'
       - 'tests/a2a_agent.mjs'
@@ -20,6 +21,7 @@ on:
       - 'tests/remote_picker.py'
       - 'tests/remote_stream.py'
       - 'tests/remote_stream_send.py'
+      - 'tests/remote_skills.py'
       - 'tests/remote_wait.py'
       - 'tests/interop.py'
       - 'tests/a2a_agent.mjs'
@@ -58,6 +60,7 @@ jobs:
         run: |
           uv run --python 3.12 --script tests/remote_stream.py
           uv run --python 3.12 --script tests/remote_stream_send.py
+          uv run --python 3.12 --script tests/remote_skills.py
           uv run --python 3.12 --script tests/remote_wait.py
       - name: Exercise confirmed choices, rejected actions, and retries
         run: uv run --python 3.12 --script tests/confirmed_choices.py
