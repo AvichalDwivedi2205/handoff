@@ -92,7 +92,7 @@ def paired_devices(host, local_binary, remote_binary, origin=None):
                 )
             )
 
-        a, b = here("init", origin or {}), there("init", origin or {})
+        a, b = here("init", origin or {}), there("init", {})
         lc = [binary, "--home", str(local / "profile")]
         rc = [rb, "--home", str(remote_dir / "profile")]
         sp.run(
