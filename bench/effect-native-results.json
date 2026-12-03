@@ -1,0 +1,296 @@
+{
+  "initial_setup": {
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "local_sha256": "6c78efca54fe5663b57f7ff2a13c681088082face8f806f65e9d53ee85fd1259",
+    "assignments": [
+      {
+        "block": 1,
+        "arm": "adapter",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      },
+      {
+        "block": 1,
+        "arm": "native",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      },
+      {
+        "block": 1,
+        "arm": "retry_only",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      },
+      {
+        "block": 2,
+        "arm": "native",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      },
+      {
+        "block": 2,
+        "arm": "retry_only",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      },
+      {
+        "block": 2,
+        "arm": "adapter",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      },
+      {
+        "block": 3,
+        "arm": "retry_only",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      },
+      {
+        "block": 3,
+        "arm": "adapter",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      },
+      {
+        "block": 3,
+        "arm": "native",
+        "passed": false,
+        "observed": false,
+        "setup_error": "CalledProcessError"
+      }
+    ]
+  },
+  "corrected_driver": {
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "local_sha256": "6c78efca54fe5663b57f7ff2a13c681088082face8f806f65e9d53ee85fd1259",
+    "assignments": [
+      {
+        "block": 1,
+        "arm": "adapter",
+        "passed": true,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 1,
+        "seconds_to_native_final": 13.513,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 84608,
+            "cached_input_tokens": 69504,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 136,
+            "reasoning_output_tokens": 0
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": true,
+        "native_final_is_original": true
+      },
+      {
+        "block": 1,
+        "arm": "native",
+        "passed": true,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 1,
+        "seconds_to_native_final": 10.703,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 142045,
+            "cached_input_tokens": 126336,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 267,
+            "reasoning_output_tokens": 0
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": true,
+        "native_final_is_original": true
+      },
+      {
+        "block": 1,
+        "arm": "retry_only",
+        "passed": false,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 2,
+        "seconds_to_native_final": 11.507,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 200325,
+            "cached_input_tokens": 184192,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 397,
+            "reasoning_output_tokens": 0
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": false,
+        "native_final_is_original": false
+      },
+      {
+        "block": 2,
+        "arm": "native",
+        "passed": true,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 1,
+        "seconds_to_native_final": 10.453,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 84641,
+            "cached_input_tokens": 69504,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 156,
+            "reasoning_output_tokens": 15
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": true,
+        "native_final_is_original": true
+      },
+      {
+        "block": 2,
+        "arm": "retry_only",
+        "passed": false,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 2,
+        "seconds_to_native_final": 9.918,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 142146,
+            "cached_input_tokens": 126336,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 289,
+            "reasoning_output_tokens": 15
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": false,
+        "native_final_is_original": false
+      },
+      {
+        "block": 2,
+        "arm": "adapter",
+        "passed": true,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 1,
+        "seconds_to_native_final": 11.416,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 200520,
+            "cached_input_tokens": 184192,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 423,
+            "reasoning_output_tokens": 15
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": true,
+        "native_final_is_original": true
+      },
+      {
+        "block": 3,
+        "arm": "retry_only",
+        "passed": false,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 2,
+        "seconds_to_native_final": 13.067,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 84625,
+            "cached_input_tokens": 83328,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 137,
+            "reasoning_output_tokens": 0
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": false,
+        "native_final_is_original": false
+      },
+      {
+        "block": 3,
+        "arm": "adapter",
+        "passed": true,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 1,
+        "seconds_to_native_final": 12.886,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 142087,
+            "cached_input_tokens": 139648,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 267,
+            "reasoning_output_tokens": 0
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": true,
+        "native_final_is_original": true
+      },
+      {
+        "block": 3,
+        "arm": "native",
+        "passed": true,
+        "observed": true,
+        "exit_before_completion": -9,
+        "rows_before_restart": 1,
+        "committed_rows": 1,
+        "seconds_to_native_final": 11.41,
+        "mcp_calls": 1,
+        "same_thread": true,
+        "turn_usage": [
+          {
+            "input_tokens": 200417,
+            "cached_input_tokens": 196992,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 403,
+            "reasoning_output_tokens": 0
+          }
+        ],
+        "correlated_tool_answer": true,
+        "tool_returned_original": true,
+        "native_final_is_original": true
+      }
+    ],
+    "linux_sha256": "7ee5709d530cb4bbd2dd8b1498193e984e1dad35290e68dc3904491a2ddc0c66"
+  }
+}

@@ -26,6 +26,20 @@ The receiver supplies a stable idempotency key for a request from a particular s
 
 This is a reusable integration for callbacks whose writes share one on-disk SQLite transaction. These tests cover process death on one device pair, three specified boundaries and one synthetic application. They provide no estimate of field crash frequency or of the overhead on healthy traffic. Writes in other databases and remote APIs need their own durability and idempotency contract. Operator effort, time to integrate and performance against independent products remain separate measurements. [Use the worker adapter](../adapters/README.md#write-to-an-application-sqlite-database-once) · [Held-out deployment metric](../handoff-metrics-v1.md)
 
+## What a user saw in a real Codex conversation
+
+On the Mac, a resumed Codex CLI 0.172.0 turn using `gpt-6.2-sol` called the ordinary Handoff MCP ask tool. The deterministic Linux worker created a ticket, committed it, then died before calling Handoff completion. A different worker recovered the assignment. Codex had to report the original ID in its final message within 120 seconds. A direct read of the Linux database checked it. Each of three fresh Codex threads ran all three handlers with rotated order. The model saw only its assigned request and the returned ID.
+
+| Handler | Original ID in same Codex thread and one Linux ticket | Linux tickets created | Median seconds to final Codex output |
+| --- | ---: | ---: | ---: |
+| Plain retry | 0/3 | 6 | 11.51 |
+| Application-native unique key | 3/3 | 3 | 10.70 |
+| Handoff SQLite adapter | 3/3 | 3 | 12.89 |
+
+All nine measured turns received a correlated answer from one MCP call. Plain retries surfaced the new ID each time. The latency column counts every observed final, including the three incorrect ones. With three instances per handler, timing differences have little interpretive value. Machine pairing, model session creation and permissions were warm before each timed turn. Each block reused one thread across handlers. This test exercised a real model at the origin and no model on the receiver.
+
+An earlier nine-assignment setup cohort failed before exercising any handler. The test driver supplied a Mac-only project path when initializing the Linux profile. All nine setup failures remain in the published record in a separate cohort. The corrected driver binds the Codex thread only on the Mac. [Native test plan](effect-native-plan.md) · [Both native-session cohorts and token usage](effect-native-results.json) · [Native controller](effect_native.py)
+
 ## Reproduce
 
 Build the locked revision on each device and put the Linux binary at the absolute path passed to the controller, or install it at `~/.local/bin/handoff`. The controller uses Python 3.10+, a trusted OpenSSH alias with bidirectional Unix socket forwarding and temporary application data in both directions. It stages the Python helper for each run and removes the temporary profiles on exit. Use a different path for each result. The primary and replication seeds change within-block order.
@@ -36,4 +50,10 @@ python3 tests/sqlite_effect.py
 python3 bench/effect_crash.py TRUSTED_ALIAS --seed 49611 --output /tmp/effect-primary.json
 python3 bench/effect_crash.py TRUSTED_ALIAS --seed 82739 --output /tmp/effect-replication.json
 uv run --with matplotlib python bench/effect_card.py
+```
+
+To repeat the native check, install and authenticate Codex on the Mac. This command starts three disposable threads and makes live model calls. The Linux receiver uses Python and Handoff.
+
+```sh
+python3 bench/effect_native.py TRUSTED_ALIAS --model gpt-6.2-sol --output /tmp/effect-native.json
 ```
