@@ -176,66 +176,82 @@ async def tolerate_interruption():
             raise
 
 
-async def wait_for_task(client, task, seconds):
-    """Return full snapshots and bound every optional observation to a single deadline."""
-    if not seconds or task.status.state not in PENDING:
-        return task
+async def observe_subscription(client, task, deadline):
+    """Follow one stream. Only an early loss of delivery is eligible for resubscription."""
     task_id, context_id = task.id, task.context_id
-    if not task_id:
-        raise ValueError("Agent returned a pending task without an ID")
     try:
-        async with asyncio.timeout(seconds):
-            delay = 0.1
-            if client.subscribe is not None:
-                # Reserve time for an authoritative GetTask even if SSE stays silent.
-                # A terminal status delta alone can omit interleaved or chunked artifacts.
-                stream_budget = seconds - min(0.5, seconds / 4)
-                try:
-                    async with (
-                        asyncio.timeout(stream_budget),
-                        tolerate_interruption(),
-                        aclosing(
-                            client.subscribe(SubscribeToTaskRequest(id=task_id))
-                        ) as stream,
-                    ):
-                        async for event in stream:
-                            kind = event.WhichOneof("payload")
-                            if kind == "task":
-                                updated = event.task
-                                check_route(
-                                    updated.id, updated.context_id, task_id, context_id
-                                )
-                                task = updated
-                                if task.status.state not in PENDING:
-                                    return task
-                            elif kind in ("status_update", "artifact_update"):
-                                updated = getattr(event, kind)
-                                check_route(
-                                    updated.task_id,
-                                    updated.context_id,
-                                    task_id,
-                                    context_id,
-                                )
-                                if (
-                                    kind == "status_update"
-                                    and updated.status.state not in PENDING
-                                ):
-                                    break
-                            else:
-                                raise ValueError(
-                                    "Unexpected event on the task subscription"
-                                )
-                except (TimeoutError, UnsupportedOperationError, MethodNotFoundError):
-                    # A standard endpoint rejects a subscription if the task already ended.
-                    pass
-                delay = 0
-            while task.status.state in PENDING:
-                await asyncio.sleep(delay)
-                delay = min(1, max(0.1, delay * 2))
-                async with tolerate_interruption():
-                    updated = await client.get_task(GetTaskRequest(id=task_id))
+        async with (
+            asyncio.timeout_at(deadline),
+            tolerate_interruption(),
+            aclosing(client.subscribe(SubscribeToTaskRequest(id=task_id))) as stream,
+        ):
+            async for event in stream:
+                kind = event.WhichOneof("payload")
+                if kind == "task":
+                    updated = event.task
                     check_route(updated.id, updated.context_id, task_id, context_id)
                     task = updated
+                    if task.status.state not in PENDING:
+                        return task, "full_snapshot"
+                elif kind in ("status_update", "artifact_update"):
+                    updated = getattr(event, kind)
+                    check_route(
+                        updated.task_id, updated.context_id, task_id, context_id
+                    )
+                    if kind == "status_update" and updated.status.state not in PENDING:
+                        return task, "final_delta"
+                else:
+                    raise ValueError("Unexpected event on the task subscription")
+    except TimeoutError:
+        return task, "deadline"
+    except (UnsupportedOperationError, MethodNotFoundError):
+        return task, "unsupported"
+    return task, "interrupted"
+
+
+async def read_current(client, task):
+    async with tolerate_interruption():
+        updated = await client.get_task(GetTaskRequest(id=task.id))
+        check_route(updated.id, updated.context_id, task.id, task.context_id)
+        return updated
+    return None
+
+
+async def wait_for_task(client, task, seconds):
+    """Return complete snapshots and bound every optional read to a single deadline."""
+    if not seconds or task.status.state not in PENDING:
+        return task
+    if not task.id:
+        raise ValueError("Agent returned a pending task without an ID")
+    clock = asyncio.get_running_loop()
+    deadline = clock.time() + seconds
+    try:
+        async with asyncio.timeout_at(deadline):
+            if client.subscribe is not None:
+                # Leave enough time for one authoritative GetTask on a quiet stream.
+                stream_deadline = deadline - min(0.25, seconds / 10)
+                for _ in range(2):
+                    task, reason = await observe_subscription(
+                        client, task, stream_deadline
+                    )
+                    if reason == "full_snapshot":
+                        return task
+                    current = await read_current(client, task)
+                    if current is not None:
+                        task = current
+                        if task.status.state not in PENDING or reason == "final_delta":
+                            return task
+                    if reason == "deadline" or clock.time() >= stream_deadline:
+                        return task
+                    if current is None or reason != "interrupted":
+                        break
+            delay = 0.1
+            while task.status.state in PENDING:
+                await asyncio.sleep(delay)
+                delay = min(1, delay * 2)
+                current = await read_current(client, task)
+                if current is not None:
+                    task = current
     except TimeoutError:
         pass
     return task

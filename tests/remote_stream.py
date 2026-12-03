@@ -116,15 +116,24 @@ def peer(binding, scenario):
                 {"artifactId": "result", "parts": [{"text": "complete artifact"}]}
             ]
             if method == "GetTask":
+                gets = sum(c[0] == "GetTask" for c in calls)
+                pending = (
+                    len(calls) == 1
+                    or scenario in ("always_pending", "new_turn")
+                    or (
+                        scenario in ("drop_resume", "unsupported_pending") and gets == 1
+                    )
+                    or (scenario == "two_drops" and gets <= 2)
+                )
                 self.emit(
                     wrap(
-                        snapshot("COMPLETED", artifacts=output)
-                        if len(calls) > 1
-                        else snapshot("WORKING")
+                        snapshot("WORKING")
+                        if pending
+                        else snapshot("COMPLETED", artifacts=output)
                     )
                 )
                 return
-            if scenario == "already_terminal":
+            if scenario in ("already_terminal", "unsupported_pending"):
                 error(-32004)
                 return
             if scenario == "denied":
@@ -142,10 +151,22 @@ def peer(binding, scenario):
 
             event({"task": snapshot("WORKING")})
             ids = {"taskId": TASK, "contextId": CONTEXT}
-            if scenario == "silent":
+            if scenario in ("silent", "always_pending"):
                 close.wait(3)
-            elif scenario == "eof":
+            elif scenario in ("eof", "two_drops"):
                 return
+            elif scenario == "drop_resume":
+                if sum(c[0] == "SubscribeToTask" for c in calls) == 2:
+                    event({"task": snapshot("COMPLETED", artifacts=output)})
+            elif scenario == "new_turn":
+                event(
+                    {
+                        "statusUpdate": {
+                            **ids,
+                            "status": {"state": "TASK_STATE_INPUT_REQUIRED"},
+                        }
+                    }
+                )
             elif scenario == "disconnect":
                 self.connection.shutdown(socket.SHUT_RDWR)
             elif scenario == "full_snapshot":
@@ -310,6 +331,20 @@ class SubscriptionTest(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(asyncio.CancelledError):
                     await waiting
             self.assertEqual([c[0] for c in calls], ["SendMessage", "SubscribeToTask"])
+
+    async def test_recovery_after_confirmed_pending_read_is_bounded(self):
+        subscribe, get = "SubscribeToTask", "GetTask"
+        for mode, observation, expect in (
+            ("drop_resume", [subscribe, get, subscribe], "COMPLETED"),
+            ("two_drops", [subscribe, get, subscribe, get, get], "COMPLETED"),
+            ("always_pending", [subscribe, get], "WORKING"),
+            ("new_turn", [subscribe, get], "WORKING"),
+            ("unsupported_pending", [subscribe, get, get], "COMPLETED"),
+        ):
+            with self.subTest(mode=mode):
+                task, methods = await self.exercise(mode, seconds=1)
+                self.assertEqual(methods, ["SendMessage", *observation])
+                self.assertEqual(task["status"]["state"], "TASK_STATE_" + expect)
 
 
 if __name__ == "__main__":
