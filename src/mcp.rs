@@ -62,9 +62,9 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
             ),
             (
                 "handoff_complete",
-                "Commit one answer to the claimed request. Retry with the same claim ID and answer. Set claim_next to also claim the next available task in this commit. Replaying returns the same assignment or empty result.",
+                "Commit one answer to the claimed request. Set state to input_required to send a question or canceled to report cancellation. Retry with the same claim ID, state and answer. Set claim_next to also claim the next available task in this commit. Replaying returns the same assignment or empty result.",
                 &["claim_id", "answer"],
-                &["claim_next"],
+                &["claim_next", "state"],
             ),
         ]
     } else {
@@ -128,6 +128,7 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
                 "completions" => json!({"type":"array","minItems":1,"maxItems":crate::worker::MAX_BATCH,
                     "items":{"type":"object","additionalProperties":false,"required":["claim_id","answer"],
                         "properties":{"claim_id":{"type":"string","format":"uuid"},"answer":{"type":"string","minLength":1,"maxLength":16384}}}}),
+                "state" => json!({"type":"string","enum":["input_required","canceled"]}),
                 "observe_peer" | "claim_next" => json!({"type":"boolean"}),
                 "request_check" => json!({"type":"boolean","description":"Request the recipient's enrolled fixture equality check. Requires revision, artifact_name and artifact_text."}),
                 _ => json!({"type":"string"}),
@@ -177,7 +178,7 @@ fn call(
             "handoff_ready" => &[],
             "handoff_claim" => &["claim_id", "wait_seconds", "request_id"],
             "handoff_renew" | "handoff_release" => &["claim_id"],
-            "handoff_complete" => &["claim_id", "answer", "claim_next"],
+            "handoff_complete" => &["claim_id", "answer", "claim_next", "state"],
             _ => bail!("unknown worker tool"),
         };
         ensure!(
@@ -227,7 +228,14 @@ fn call(
                     .map(|v| v.as_bool().context("claim_next must be a boolean"))
                     .transpose()?
                     .unwrap_or(false);
-                worker.complete(st, &claim_id, s("answer")?, next)
+                let text = s("answer")?;
+                let response = match args.get("state") {
+                    None => crate::worker::Response::Answer(text),
+                    Some(v) => {
+                        crate::worker::Response::Status(serde_json::from_value(v.clone())?, text)
+                    }
+                };
+                worker.respond(st, &claim_id, response, next)
             }
             _ => bail!("unknown worker tool"),
         };
@@ -241,6 +249,7 @@ fn call(
                 .map(str::to_owned)
                 .unwrap_or_else(|| Uuid::new_v4().to_string()),
             Body::Ask {
+                continuation: None,
                 goal: s("goal")?.into(),
                 request_check: args
                     .get("request_check")

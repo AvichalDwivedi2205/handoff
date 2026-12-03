@@ -196,7 +196,7 @@ pub fn collect(st: &Store, id: &str) -> Result<Value> {
         ensure!(packet.from == peer, "unexpected return peer");
         let m = open(&st.identity, &packet)?;
         ensure!(
-            matches!(m.body,Body::Reply{ref request,..} if request==id),
+            m.body.response_to() == Some(id),
             "unexpected return request"
         );
         // Commit the reply and the ack intent together before attempting the final network hop.
@@ -537,6 +537,7 @@ mod tests {
                 name,
                 &id,
                 Body::Ask {
+                    continuation: None,
                     goal: "lookup".into(),
                     revision: None,
                     artifact: None,

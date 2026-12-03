@@ -208,7 +208,12 @@ enum WorkerAction {
         claim_id: Uuid,
     },
     /// Return an answer under an existing claim.
-    Complete { claim_id: Uuid, answer: String },
+    Complete {
+        claim_id: Uuid,
+        answer: String,
+        #[arg(long, value_enum)]
+        state: Option<wire::TurnState>,
+    },
 }
 
 fn request_uuid(value: &str) -> Result<String, uuid::Error> {
@@ -405,6 +410,7 @@ fn run() -> Result<()> {
             &peer,
             &id.unwrap_or_else(|| Uuid::new_v4().to_string()),
             Body::Ask {
+                continuation: None,
                 goal,
                 request_check,
                 revision,
@@ -479,8 +485,15 @@ fn run() -> Result<()> {
                         0,
                         &AtomicBool::new(false),
                     )?,
-                    WorkerAction::Complete { claim_id, answer } => {
-                        worker.complete(&st, &claim_id.to_string(), &answer, false)?
+                    WorkerAction::Complete {
+                        claim_id,
+                        answer,
+                        state,
+                    } => {
+                        let response = state.map_or(worker::Response::Answer(&answer), |s| {
+                            worker::Response::Status(s, &answer)
+                        });
+                        worker.respond(&st, &claim_id.to_string(), response, false)?
                     }
                 }
             } else if print_config {

@@ -106,6 +106,28 @@ pub enum Stage {
 }
 
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Continuation {
+    pub task: String,
+    pub previous: String,
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize, PartialEq, clap::ValueEnum)]
+#[serde(rename_all = "snake_case")]
+pub enum TurnState {
+    InputRequired,
+    Canceled,
+}
+impl TurnState {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::InputRequired => "input_required",
+            Self::Canceled => "canceled",
+        }
+    }
+}
+
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Body {
     Ask {
@@ -114,11 +136,18 @@ pub enum Body {
         artifact: Option<Artifact>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         request_check: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        continuation: Option<Continuation>,
     },
     Reply {
         request: String,
         answer: String,
         evidence: Option<serde_json::Value>,
+    },
+    TurnStatus {
+        request: String,
+        state: TurnState,
+        text: String,
     },
     Observe {
         request: String,
@@ -135,6 +164,14 @@ pub enum Body {
         message: String,
         digest: String,
     },
+}
+impl Body {
+    pub fn response_to(&self) -> Option<&str> {
+        match self {
+            Body::Reply { request, .. } | Body::TurnStatus { request, .. } => Some(request),
+            _ => None,
+        }
+    }
 }
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -156,7 +193,20 @@ impl Message {
                 revision,
                 artifact,
                 request_check,
+                continuation,
             } => {
+                if let Some(link) = continuation {
+                    Uuid::parse_str(&link.task)?;
+                    Uuid::parse_str(&link.previous)?;
+                    ensure!(
+                        link.task != self.id
+                            && link.previous != self.id
+                            && !request_check
+                            && revision.is_none()
+                            && artifact.is_none(),
+                        "invalid text continuation"
+                    );
+                }
                 ensure!(
                     !request_check || (artifact.is_some() && revision.is_some()),
                     "fixture checks require a revision and artifact"
@@ -188,6 +238,13 @@ impl Message {
                 ensure!(
                     serde_json::to_vec(evidence)?.len() < 4096,
                     "oversized evidence"
+                );
+            }
+            Body::TurnStatus { request, text, .. } => {
+                Uuid::parse_str(request)?;
+                ensure!(
+                    !text.trim().is_empty() && text.len() <= 16384,
+                    "invalid task status text"
                 );
             }
             Body::Observation { request, query, .. } => {

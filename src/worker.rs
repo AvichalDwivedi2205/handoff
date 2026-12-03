@@ -14,6 +14,37 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
+#[derive(Clone, Copy)]
+pub enum Response<'a> {
+    Answer(&'a str),
+    Status(wire::TurnState, &'a str),
+}
+
+impl Response<'_> {
+    fn fingerprint(self) -> String {
+        match self {
+            Self::Answer(text) => wire::hash(text.as_bytes()),
+            Self::Status(state, text) => {
+                format!("{}:{}", state.name(), wire::hash(text.as_bytes()))
+            }
+        }
+    }
+    fn body(self, request: &str) -> wire::Body {
+        match self {
+            Self::Answer(text) => wire::Body::Reply {
+                request: request.into(),
+                answer: text.into(),
+                evidence: None,
+            },
+            Self::Status(state, text) => wire::Body::TurnStatus {
+                request: request.into(),
+                state,
+                text: text.into(),
+            },
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct Worker {
     peer: String,
@@ -467,14 +498,14 @@ impl Worker {
         pk: &str,
         id: &str,
         claim: &mut Claim,
-        answer: &str,
+        response: Response<'_>,
     ) -> Result<()> {
-        let queued = st.queue_reply(tx, &self.peer, &claim.request, answer, None)?;
+        let queued = st.queue_response(tx, &self.peer, &response.body(&claim.request))?;
         claim.reply = Some(queued["id"].as_str().context("missing reply ID")?.into());
         claim.state = "completed".into();
         tx.execute(
             "UPDATE worker_claims SET state='completed',answer_hash=? WHERE peer=? AND worker=? AND claim_id=?",
-            params![wire::hash(answer.as_bytes()), pk, self.name, id],
+            params![response.fingerprint(), pk, self.name, id],
         )?;
         Ok(())
     }
@@ -523,7 +554,14 @@ impl Worker {
                     "claim {id} is {}; exchange refused",
                     claim.state
                 );
-                self.finish_held(st, &tx, &pk, &id, &mut claim, &answer.answer)?;
+                self.finish_held(
+                    st,
+                    &tx,
+                    &pk,
+                    &id,
+                    &mut claim,
+                    Response::Answer(&answer.answer),
+                )?;
             }
             completed.push(claim.result(&id));
         }
@@ -554,6 +592,15 @@ impl Worker {
     }
 
     pub fn complete(&self, st: &Store, id: &str, answer: &str, claim_next: bool) -> Result<Value> {
+        self.respond(st, id, Response::Answer(answer), claim_next)
+    }
+    pub fn respond(
+        &self,
+        st: &Store,
+        id: &str,
+        response: Response<'_>,
+        claim_next: bool,
+    ) -> Result<Value> {
         let (tx, pk, now) = self.transaction(st)?;
         let mut claim = self
             .lookup(&tx, &pk, id, now)?
@@ -567,10 +614,10 @@ impl Worker {
         let replay = claim.state == "completed";
         match claim.state.as_str() {
             "completed" => ensure!(
-                claim.answer_hash.as_ref() == Some(&wire::hash(answer.as_bytes())),
+                claim.answer_hash.as_ref() == Some(&response.fingerprint()),
                 "a different answer was already committed"
             ),
-            "held" => self.finish_held(st, &tx, &pk, id, &mut claim, answer)?,
+            "held" => self.finish_held(st, &tx, &pk, id, &mut claim, response)?,
             _ => {
                 tx.commit()?;
                 anyhow::bail!("claim is {}; completion refused", claim.state);
@@ -619,6 +666,7 @@ mod tests {
                             id: rid.clone(),
                             issued: wire::now(),
                             body: Body::Ask {
+                                continuation: None,
                                 goal: "create ticket".into(),
                                 revision: None,
                                 artifact: None,
@@ -661,6 +709,7 @@ mod tests {
                     id: id.clone(),
                     issued: wire::now(),
                     body: Body::Ask {
+                        continuation: None,
                         goal: "answer me".into(),
                         revision: None,
                         artifact: None,
@@ -715,6 +764,7 @@ mod tests {
                     id: next_request.clone(),
                     issued: wire::now(),
                     body: Body::Ask {
+                        continuation: None,
                         goal: "next".into(),
                         revision: None,
                         artifact: None,

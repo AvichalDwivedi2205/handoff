@@ -290,7 +290,25 @@ impl Store {
         if let Some(ref old) = existing {
             ensure!(old == &digest, "conflicting replay");
         } else {
-            if let Body::Reply { request, .. } = &m.body {
+            if let Body::Ask {
+                continuation: Some(link),
+                ..
+            } = &m.body
+            {
+                let ready: bool = tx.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM incoming i JOIN outgoing o ON o.id=i.reply AND o.peer=i.peer
+                     WHERE i.peer=?1 AND i.id=?2 AND i.issued>=?4 AND json_extract(i.body,'$.kind')='ask'
+                     AND COALESCE(json_extract(i.body,'$.continuation.task'),i.id)=?3
+                     AND json_extract(o.body,'$.kind')='turn_status' AND json_extract(o.body,'$.state')='input_required'
+                     AND NOT EXISTS(SELECT 1 FROM incoming child WHERE child.peer=i.peer
+                         AND json_extract(child.body,'$.continuation.previous')=i.id))",
+                    params![p.from,link.previous,link.task,now()-TTL], |r| r.get(0))?;
+                ensure!(
+                    ready,
+                    "follow-up does not match an open question from this peer"
+                );
+            }
+            if let Some(request) = m.body.response_to() {
                 let body: String = tx
                     .query_row(
                         "SELECT body FROM outgoing WHERE id=? AND peer=?",
@@ -352,7 +370,9 @@ impl Store {
         if existing.is_none() {
             match m.body {
                 Body::Ask { .. } => crate::pulse::Topic::Work.signal(&self.home),
-                Body::Reply { .. } => crate::pulse::Topic::Reply.signal(&self.home),
+                Body::Reply { .. } | Body::TurnStatus { .. } => {
+                    crate::pulse::Topic::Reply.signal(&self.home)
+                }
                 _ => {}
             }
         }
@@ -442,6 +462,23 @@ impl Store {
         answer: &str,
         evidence: Option<Value>,
     ) -> Result<Value> {
+        self.queue_response(
+            tx,
+            peer,
+            &Body::Reply {
+                request: id.into(),
+                answer: answer.into(),
+                evidence,
+            },
+        )
+    }
+    pub(crate) fn queue_response(
+        &self,
+        tx: &rusqlite::Transaction<'_>,
+        peer: &str,
+        body: &Body,
+    ) -> Result<Value> {
+        let id = body.response_to().context("expected response")?;
         let (pk, original) = self.received(peer, id)?;
         ensure!(
             matches!(original, Body::Ask { .. }),
@@ -453,16 +490,7 @@ impl Store {
             |r| r.get(0),
         )?;
         let rid = prior.unwrap_or_else(|| Uuid::new_v4().to_string());
-        self.queue(
-            tx,
-            &pk,
-            &rid,
-            &Body::Reply {
-                request: id.into(),
-                answer: answer.into(),
-                evidence,
-            },
-        )?;
+        self.queue(tx, &pk, &rid, body)?;
         tx.execute(
             "UPDATE incoming SET reply=? WHERE peer=? AND id=?",
             params![rid, pk, id],
@@ -532,7 +560,10 @@ impl Store {
             let mut result = self.status(id)?;
             let remaining = deadline.saturating_duration_since(std::time::Instant::now());
             if !result["result_at_origin_connector"].is_null() {
-                result["wait_outcome"] = json!("reply");
+                result["wait_outcome"] = result["result_at_origin_connector"]["state"]
+                    .as_str()
+                    .unwrap_or("reply")
+                    .into();
                 return Ok(result);
             }
             if cancelled.load(std::sync::atomic::Ordering::Relaxed) {
@@ -619,6 +650,7 @@ mod collection_tests {
             "dest",
             &id,
             Body::Ask {
+                continuation: None,
                 goal: "question".into(),
                 artifact: None,
                 revision: None,

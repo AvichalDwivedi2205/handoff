@@ -62,7 +62,7 @@ fn rpc_error(id: &Value, fault: Fault) -> Response {
 
 async fn card(State(g): State<Arc<Gateway>>) -> Json<Value> {
     Json(json!({
-        "name":"Handoff", "description":"Send a single text task to the paired workspace and retrieve its answer.",
+        "name":"Handoff", "description":"Send a text task to the paired workspace, answer requests for input, and retrieve its result.",
         "version":env!("CARGO_PKG_VERSION"),
         "supportedInterfaces":[{"url":g.endpoint,"protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
         "defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],
@@ -74,30 +74,37 @@ async fn card(State(g): State<Arc<Gateway>>) -> Json<Value> {
 }
 
 fn task(st: &Store, scope: &str, id: &str) -> Rpc<Value> {
-    let (context, mut failed): (String, bool) = st
-        .db
-        .query_row(
-            "SELECT context,failed FROM a2a_tasks WHERE scope=? AND id=?",
-            params![scope, id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )
-        .optional()
-        .map_err(|_| INTERNAL)?
-        .ok_or(MISSING)?;
-    let mut status = st.status(id).map_err(|_| INTERNAL)?;
-    if !failed && status["expired"] == true && status["result_at_origin_connector"].is_null() {
-        // Pin the terminal observation even if an already-issued reply arrives after expiry.
-        failed = st.db.execute(
-            "UPDATE a2a_tasks SET failed=1 WHERE id=? AND NOT EXISTS(SELECT 1 FROM returns WHERE request=?)",
-            [id,id],
-        ).map_err(|_| INTERNAL)? == 1;
-        if !failed {
-            status = st.status(id).map_err(|_| INTERNAL)?;
-        }
+    let tx = st.db.unchecked_transaction().map_err(|_| INTERNAL)?;
+    let (view, _) = task_snapshot(st, scope, id)?;
+    tx.commit().map_err(|_| INTERNAL)?;
+    Ok(view)
+}
+
+// Caller holds a SQLite transaction so scope, current turn and its result agree.
+fn task_snapshot(st: &Store, scope: &str, id: &str) -> Rpc<(Value, String)> {
+    let (context, mut failed, current): (String, bool, String) = st.db.query_row(
+        "SELECT a.context,a.failed,COALESCE((SELECT turn FROM a2a_turns WHERE root=a.id ORDER BY rowid DESC LIMIT 1),a.id)
+         FROM a2a_tasks a WHERE a.scope=? AND a.id=?",params![scope,id],
+        |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))
+    ).optional().map_err(|_| INTERNAL)?.ok_or(MISSING)?;
+    let status = st.status(&current).map_err(|_| INTERNAL)?;
+    let returned = &status["result_at_origin_connector"];
+    if !failed
+        && status["expired"] == true
+        && (returned.is_null() || returned["state"] == "input_required")
+    {
+        st.db
+            .execute("UPDATE a2a_tasks SET failed=1 WHERE id=?", [id])
+            .map_err(|_| INTERNAL)?;
+        failed = true;
     }
     let reply = &status["result_at_origin_connector"];
     let state = if failed {
         "TASK_STATE_FAILED"
+    } else if reply["kind"] == "turn_status" && reply["state"] == "input_required" {
+        "TASK_STATE_INPUT_REQUIRED"
+    } else if reply["kind"] == "turn_status" && reply["state"] == "canceled" {
+        "TASK_STATE_CANCELED"
     } else if reply["answer"].is_string() {
         "TASK_STATE_COMPLETED"
     } else {
@@ -109,7 +116,19 @@ fn task(st: &Store, scope: &str, id: &str) -> Rpc<Value> {
         task["artifacts"] =
             json!([{"artifactId":id,"name":"Reply","parts":[{"text":reply["answer"]}]}]);
     }
-    Ok(task)
+    if matches!(state, "TASK_STATE_INPUT_REQUIRED" | "TASK_STATE_CANCELED") {
+        let response_id: String = st
+            .db
+            .query_row(
+                "SELECT reply FROM returns WHERE request=?",
+                [&current],
+                |r| r.get(0),
+            )
+            .map_err(|_| INTERNAL)?;
+        task["status"]["message"] = json!({"messageId":response_id,"taskId":id,"contextId":context,
+            "role":"ROLE_AGENT","parts":[{"text":reply["text"]}]});
+    }
+    Ok((task, current))
 }
 
 fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
@@ -118,10 +137,10 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
     if msg["role"] != "ROLE_USER" || !msg.is_object() {
         return Err(INVALID);
     }
-    if let Some(id) = msg["taskId"].as_str().filter(|s| !s.is_empty()) {
-        task(st, &g.scope, id)?;
-        return Err(UNSUPPORTED);
-    }
+    let target = match msg.get("taskId") {
+        None => None,
+        Some(_) => Some(field(msg, "taskId")?),
+    };
     let parts = msg["parts"].as_array().ok_or(MEDIA)?;
     let [part] = parts.as_slice() else {
         return Err(MEDIA);
@@ -178,7 +197,8 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
         .map_err(|_| INTERNAL)?;
     let old: Option<(String, String)> = tx
         .query_row(
-            "SELECT id,fingerprint FROM a2a_tasks WHERE scope=? AND message=?",
+            "SELECT id,fingerprint FROM a2a_tasks WHERE scope=?1 AND message=?2
+             UNION ALL SELECT root,fingerprint FROM a2a_turns WHERE scope=?1 AND message=?2",
             params![g.scope, msg_id],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
@@ -190,10 +210,32 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
         }
         id
     } else {
-        let id = Uuid::new_v4().to_string();
-        let context = context
-            .map(str::to_owned)
-            .unwrap_or_else(|| Uuid::new_v4().to_string());
+        let turn = Uuid::new_v4().to_string();
+        let continuation = if let Some(root) = target {
+            let (view, previous) = task_snapshot(st, &g.scope, root)?;
+            if context.is_some_and(|cid| view["contextId"] != cid) {
+                return Err(Fault(-32602, "Context does not match the task"));
+            }
+            if view["status"]["state"] != "TASK_STATE_INPUT_REQUIRED" {
+                return Err(Fault(-32004, "This task is not waiting for input"));
+            }
+            tx.execute("INSERT INTO a2a_turns(scope,message,fingerprint,root,previous,turn) VALUES(?,?,?,?,?,?)",
+                params![g.scope,msg_id,fingerprint,root,previous,turn]).map_err(|_|INTERNAL)?;
+            Some(wire::Continuation {
+                task: root.into(),
+                previous,
+            })
+        } else {
+            let context = context
+                .map(str::to_owned)
+                .unwrap_or_else(|| Uuid::new_v4().to_string());
+            tx.execute(
+                "INSERT INTO a2a_tasks(scope,message,fingerprint,id,context) VALUES(?,?,?,?,?)",
+                params![g.scope, msg_id, fingerprint, turn, context],
+            )
+            .map_err(|_| INTERNAL)?;
+            None
+        };
         let route: String = tx
             .query_row(
                 "SELECT route FROM peers WHERE pk=? AND enabled=1",
@@ -207,8 +249,9 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
         st.queue(
             &tx,
             pk,
-            &id,
+            &turn,
             &Body::Ask {
+                continuation,
                 goal: goal.into(),
                 request_check: false,
                 revision: None,
@@ -216,12 +259,7 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value) -> Rpc<Value> {
             },
         )
         .map_err(|_| INTERNAL)?;
-        tx.execute(
-            "INSERT INTO a2a_tasks(scope,message,fingerprint,id,context) VALUES(?,?,?,?,?)",
-            params![g.scope, msg_id, fingerprint, id, context],
-        )
-        .map_err(|_| INTERNAL)?;
-        id
+        target.unwrap_or(&turn).to_owned()
     };
     tx.commit().map_err(|_| INTERNAL)?;
     crate::pulse::Topic::Outbox.signal(&st.home);
@@ -365,7 +403,9 @@ pub async fn serve(
     );
     let credential: [u8; 32] = Sha256::digest(token.as_bytes()).into();
     let scope = wire::hash(format!("{}:{}", hex::encode(credential), st.pk(&peer)?).as_bytes());
-    st.db.execute_batch("CREATE TABLE IF NOT EXISTS a2a_tasks(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,id TEXT NOT NULL UNIQUE,context TEXT NOT NULL,failed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(scope,message))")?;
+    st.db.execute_batch("CREATE TABLE IF NOT EXISTS a2a_tasks(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,id TEXT NOT NULL UNIQUE,context TEXT NOT NULL,failed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(scope,message));
+        CREATE TABLE IF NOT EXISTS a2a_turns(scope TEXT NOT NULL,message TEXT NOT NULL,fingerprint TEXT NOT NULL,root TEXT NOT NULL REFERENCES a2a_tasks(id),previous TEXT NOT NULL UNIQUE, turn TEXT NOT NULL UNIQUE,PRIMARY KEY(scope,message));
+        CREATE INDEX IF NOT EXISTS a2a_turn_root ON a2a_turns(root)")?;
     let listener = tokio::net::TcpListener::bind(listen).await?;
     let endpoint = match public_url {
         Some(url) => {
