@@ -4,6 +4,8 @@ A recipient can ask several questions on one A2A task. A client that needs to an
 
 The extension URI is `https://github.com/AvichalDwivedi2205/handoff/blob/main/extensions/question-binding-v1.md`. An agent implementing this extension MUST advertise the URI in `capabilities.extensions` with `required: false`. This version defines no AgentCard extension parameters. Breaking changes require a new URI. This project-defined extension uses the standard A2A extension negotiation mechanism. [A2A extension negotiation](https://a2a-protocol.org/latest/topics/extensions/)
 
+The mechanism uses optimistic concurrency control. HTTP's `If-Match` already uses a validator to prevent a client acting on an outdated representation. Here the caller names the specific A2A question it displayed, even when successive questions on a JSON-RPC endpoint share identical text, task and context. [HTTP conditional request semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1)
+
 ## Send an answer
 
 1. Discover the URI on the endpoint's AgentCard. Authenticated clients that require question binding MUST stop if it is absent. Use an authenticated transport to a trusted agent.
