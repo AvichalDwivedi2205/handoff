@@ -1,0 +1,26 @@
+Handoff 0.7, 16 workers and offline return
+PASS lost claim response, renewal, expired and released worker fencing, completion replay after reconnect
+PASS lost completion response and restarted worker recovered the original reply and successor; empty replay stayed empty
+PASS sender listener offline throughout processing; 1024 queued replies arrived after restart
+PASS 1024/1024 distinct exact replies with 16 concurrent MCP workers; oldest item recovered beyond the 100-item display
+PASS peer isolation, attachment exclusion, owner override, selective suspension, re-enable fencing and peer revocation
+
+Handoff 0.6 capability fallback, four workers
+PASS lost claim response, renewal, expired and released worker fencing, completion replay after reconnect
+PASS original reply recovered after worker restart
+PASS 128/128 distinct exact replies with 4 concurrent MCP workers; oldest item recovered beyond the 100-item display
+PASS peer isolation, attachment exclusion, owner override, selective suspension, re-enable fencing and peer revocation
+
+0.7 origin and 0.6 peer
+PASS Python A2A SDK, offline send, eight concurrent replays, restart, scoped access, exact reply and one wake
+PASS portable MCP-to-A2A bridge, discovery, ask and status through official Python clients
+PASS JavaScript A2A SDK, resumed Python task and completed a separate blocking send
+PASS MCP bridge called a separate HTTP+JSON JavaScript SDK agent, receiving a direct message
+PASS running gateway observed peer revocation on reads and sends
+
+0.6 origin and 0.7 peer
+PASS Python A2A SDK, offline send, eight concurrent replays, restart, scoped access, exact reply and one wake
+PASS portable MCP-to-A2A bridge, discovery, ask and status through official Python clients
+PASS JavaScript A2A SDK, resumed Python task and completed a separate blocking send
+PASS MCP bridge called a separate HTTP+JSON JavaScript SDK agent, receiving a direct message
+PASS running gateway observed peer revocation on reads and sends

@@ -1,0 +1,21 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{font:14px var(--font-sans,system-ui);color:var(--foreground);margin:0}
+h3{font-size:17px;margin:4px 0 10px}nav{display:flex;gap:4px;flex-wrap:wrap}button{font:inherit;padding:5px 9px;background:transparent;color:var(--foreground);border:1px solid var(--border);border-radius:var(--radius,6px);cursor:pointer}button[aria-pressed=true]{background:var(--secondary);border-color:var(--info)}
+#caption,small{color:var(--muted-foreground,var(--foreground));font-size:12px}#caption{min-height:28px;margin:10px 0 2px}
+.row,.axis{display:grid;grid-template-columns:minmax(105px,23%) 1fr 90px;gap:8px;align-items:center}
+.row{height:38px}.track{position:relative;height:1px;background:var(--border)}
+.dot{position:absolute;border-radius:50%;width:8px;height:8px;transform:translate(-50%,-50%);background:var(--chart-2)}
+.row.ours .dot,.row.ours .bar{background:var(--info)}.bar{height:3px;position:absolute;transform:translateY(-50%);background:var(--chart-2)}
+.num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.axis{height:22px}.ticks{position:relative;font-size:10px}.ticks span{position:absolute;transform:translateX(-50%)}
+</style>
+<h3>Time to a verified answer</h3><nav aria-label="Benchmark workload"><button>A2A · 1 request</button><button>A2A · 8 at once</button><button>MCP round trip</button></nav><p id="caption"></p><div id="plot"></div><div class="axis"><small>Milliseconds</small><div class="ticks"></div><small class="num">p95</small></div><small>Log scale · Line starts at the median and ends at p95 · Apple M4</small>
+<script>
+const sets=[[["Handoff 0.4", 1267.984, 1275.668], ["Handoff 0.5", 5.335, 11.397], ["A2A JS \u00b7 SQLite", 4.135, 7.633], ["A2A JS \u00b7 memory", 2.889, 6.31]], [["Handoff 0.4", 1271.69, 1288.976], ["Handoff 0.5", 21.629, 42.174], ["A2A JS \u00b7 SQLite", 11.554, 20.514], ["A2A JS \u00b7 memory", 11.766, 19.186]], [["Handoff 0.5", 1.362, 1.665], ["Concord MCP", 1.615, 2.543], ["Shared SQLite", 0.215, 0.274]]], buttons=[...document.querySelectorAll('button')];
+const labels=['Blocking HTTP request, 75 verified answers per configuration over five starts.','Eight concurrent blocking HTTP requests, 600 verified answers per configuration over five starts.','Four tool calls over stdio, 300 verified exchanges per configuration over three starts.'];
+const pos=x=>100*(Math.log10(x)+1)/(Math.log10(2000)+1);
+function draw(i){
+buttons.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));document.querySelector('#caption').textContent=labels[i];
+document.querySelector('#plot').innerHTML=sets[i].map(([name,median,p95])=>'<div class="row '+(name==='Handoff 0.5'?'ours':'')+'"><span>'+name+'</span><div class="track" title="Median '+median+' ms; p95 '+p95+' ms"><span class="bar" style="left:'+pos(median)+'%;width:'+(pos(p95)-pos(median))+'%"></span><span class="dot" style="left:'+pos(p95)+'%"></span></div><span class="num">'+p95.toLocaleString(undefined,{maximumFractionDigits:2})+' ms</span></div>').join('');
+}
+buttons.forEach((b,i)=>b.onclick=()=>draw(i));document.querySelector('.ticks').innerHTML=[.1,1,10,100,1000].map(x=>'<span style="left:'+pos(x)+'%">'+x+'</span>').join('');draw(0)
+</script>

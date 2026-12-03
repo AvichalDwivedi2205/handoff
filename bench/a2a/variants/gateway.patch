@@ -1,0 +1,37 @@
+--- a/src/a2a.rs
++++ b/src/a2a.rs
+@@ -16,13 +16,13 @@
+ use rusqlite::{OptionalExtension, TransactionBehavior, params};
+ use serde_json::{Value, json};
+ use sha2::{Digest, Sha256};
+-use std::{net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
++use std::{net::SocketAddr, sync::{Arc, Mutex}, time::Duration};
+ use subtle::ConstantTimeEq;
+ use tokio::sync::Semaphore;
+ use uuid::Uuid;
+ 
+ struct Gateway {
+-    home: PathBuf,
++    store: Mutex<Store>,
+     peer: String,
+     scope: String,
+     credential: [u8; 32],
+@@ -226,7 +226,8 @@
+ 
+ async fn database(g: Arc<Gateway>, method: &'static str, params: Value) -> Rpc<Value> {
+     tokio::task::spawn_blocking(move || {
+-        let st = Store::load(&g.home).map_err(|_| INTERNAL)?;
++        let st = g.store.lock().map_err(|_| INTERNAL)?;
++        crate::store::private_dir(&st.home).map_err(|_| INTERNAL)?;
+         let pk = st.pk(&g.peer).map_err(|_| MISSING)?;
+         match method {
+             "send" => submit(&st, &g, &pk, &params),
+@@ -386,7 +387,7 @@
+         .route("/a2a", post(rpc))
+         .layer(DefaultBodyLimit::max(80 * 1024))
+         .with_state(Arc::new(Gateway {
+-            home: st.home,
++            store: Mutex::new(st),
+             peer,
+             scope,
+             credential,

@@ -1,0 +1,170 @@
+[
+  {
+    "arm": "candidate",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 52.16037500940729,
+    "repeat": 0
+  },
+  {
+    "arm": "0.5",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 58.606416001566686,
+    "repeat": 0
+  },
+  {
+    "arm": "SDK SQLite",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.65679100214038,
+    "repeat": 0
+  },
+  {
+    "arm": "SDK memory",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.43458300922066,
+    "repeat": 0
+  },
+  {
+    "arm": "candidate",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2043.4092500072438,
+    "repeat": 0
+  },
+  {
+    "arm": "0.5",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2036.983500001952,
+    "repeat": 0
+  },
+  {
+    "arm": "SDK SQLite",
+    "crash": true,
+    "outcome": "pending_at_10s",
+    "observation_ms": 10024.983291994431,
+    "repeat": 0
+  },
+  {
+    "arm": "SDK memory",
+    "crash": true,
+    "outcome": "missing",
+    "observation_ms": 8.415457996306941,
+    "repeat": 0
+  },
+  {
+    "arm": "candidate",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 52.78774999896996,
+    "repeat": 1
+  },
+  {
+    "arm": "0.5",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.04362499737181,
+    "repeat": 1
+  },
+  {
+    "arm": "SDK SQLite",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.63245800253935,
+    "repeat": 1
+  },
+  {
+    "arm": "SDK memory",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.80137500469573,
+    "repeat": 1
+  },
+  {
+    "arm": "candidate",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2060.5266250058776,
+    "repeat": 1
+  },
+  {
+    "arm": "0.5",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2059.302999987267,
+    "repeat": 1
+  },
+  {
+    "arm": "SDK SQLite",
+    "crash": true,
+    "outcome": "pending_at_10s",
+    "observation_ms": 10035.794000010355,
+    "repeat": 1
+  },
+  {
+    "arm": "SDK memory",
+    "crash": true,
+    "outcome": "missing",
+    "observation_ms": 8.88733399915509,
+    "repeat": 1
+  },
+  {
+    "arm": "candidate",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 52.324999996926636,
+    "repeat": 2
+  },
+  {
+    "arm": "0.5",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 52.806750012678094,
+    "repeat": 2
+  },
+  {
+    "arm": "SDK SQLite",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.537041996605694,
+    "repeat": 2
+  },
+  {
+    "arm": "SDK memory",
+    "crash": false,
+    "outcome": "exact",
+    "observation_ms": 53.66900000080932,
+    "repeat": 2
+  },
+  {
+    "arm": "candidate",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2031.9170830043731,
+    "repeat": 2
+  },
+  {
+    "arm": "0.5",
+    "crash": true,
+    "outcome": "exact",
+    "observation_ms": 2018.0605000059586,
+    "repeat": 2
+  },
+  {
+    "arm": "SDK SQLite",
+    "crash": true,
+    "outcome": "pending_at_10s",
+    "observation_ms": 10021.087790999445,
+    "repeat": 2
+  },
+  {
+    "arm": "SDK memory",
+    "crash": true,
+    "outcome": "missing",
+    "observation_ms": 9.429333993466571,
+    "repeat": 2
+  }
+]

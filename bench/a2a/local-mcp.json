@@ -1,0 +1,6047 @@
+{
+  "description": "Compare warm MCP request/read/reply/read. Each arm uses two persistent clients.",
+  "os": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware": "arm64",
+  "concord": "0.26.0",
+  "handoff": "handoff 0.5.0",
+  "binary_sha256": "cfaed22d369367816df1f7309fc6c4ab5a693287d029071e4c276e8257fde1e5",
+  "node": "v22.23.4",
+  "python": "3.12.15",
+  "order_seed": 20261202,
+  "warmup_pairs_per_replicate": 8,
+  "replicates": 3,
+  "pairs": [
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.115208,
+        "round_trip_ms": 0.189291
+      },
+      "concord": {
+        "recipient_read_ms": 0.931083,
+        "round_trip_ms": 1.995542
+      },
+      "handoff": {
+        "recipient_read_ms": 0.825083,
+        "round_trip_ms": 1.50975
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.147291,
+        "round_trip_ms": 0.245625
+      },
+      "concord": {
+        "recipient_read_ms": 1.095917,
+        "round_trip_ms": 2.153083
+      },
+      "handoff": {
+        "recipient_read_ms": 7.055334,
+        "round_trip_ms": 7.778292
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.699417,
+        "round_trip_ms": 1.424042
+      },
+      "concord": {
+        "recipient_read_ms": 0.954667,
+        "round_trip_ms": 1.885834
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.155,
+        "round_trip_ms": 0.26
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.105,
+        "round_trip_ms": 0.187042
+      },
+      "concord": {
+        "recipient_read_ms": 0.840584,
+        "round_trip_ms": 1.746959
+      },
+      "handoff": {
+        "recipient_read_ms": 0.744167,
+        "round_trip_ms": 1.474958
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.137375,
+        "round_trip_ms": 0.226125
+      },
+      "concord": {
+        "recipient_read_ms": 0.764833,
+        "round_trip_ms": 1.657
+      },
+      "handoff": {
+        "recipient_read_ms": 0.728166,
+        "round_trip_ms": 1.451208
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.902542,
+        "round_trip_ms": 1.827292
+      },
+      "handoff": {
+        "recipient_read_ms": 0.692208,
+        "round_trip_ms": 1.412875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.131,
+        "round_trip_ms": 0.218833
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.102208,
+        "round_trip_ms": 0.184167
+      },
+      "handoff": {
+        "recipient_read_ms": 0.684708,
+        "round_trip_ms": 1.425667
+      },
+      "concord": {
+        "recipient_read_ms": 0.865291,
+        "round_trip_ms": 1.747416
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.669792,
+        "round_trip_ms": 1.3485
+      },
+      "concord": {
+        "recipient_read_ms": 0.765084,
+        "round_trip_ms": 1.595375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.124125,
+        "round_trip_ms": 0.209417
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.667209,
+        "round_trip_ms": 1.338167
+      },
+      "concord": {
+        "recipient_read_ms": 0.743667,
+        "round_trip_ms": 1.613042
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.132125,
+        "round_trip_ms": 0.217166
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.66075,
+        "round_trip_ms": 1.365708
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.105125,
+        "round_trip_ms": 0.179583
+      },
+      "concord": {
+        "recipient_read_ms": 0.78875,
+        "round_trip_ms": 1.629125
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.124292,
+        "round_trip_ms": 0.212583
+      },
+      "concord": {
+        "recipient_read_ms": 0.731958,
+        "round_trip_ms": 1.607
+      },
+      "handoff": {
+        "recipient_read_ms": 0.947375,
+        "round_trip_ms": 1.652416
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.944083,
+        "round_trip_ms": 1.605167
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.121583,
+        "round_trip_ms": 0.207292
+      },
+      "concord": {
+        "recipient_read_ms": 0.876125,
+        "round_trip_ms": 1.882083
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.739125,
+        "round_trip_ms": 1.554125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.132,
+        "round_trip_ms": 0.221
+      },
+      "concord": {
+        "recipient_read_ms": 0.833458,
+        "round_trip_ms": 1.636916
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.135209,
+        "round_trip_ms": 0.237292
+      },
+      "handoff": {
+        "recipient_read_ms": 0.688041,
+        "round_trip_ms": 1.565291
+      },
+      "concord": {
+        "recipient_read_ms": 0.931833,
+        "round_trip_ms": 1.810833
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.879959,
+        "round_trip_ms": 1.764584
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.133042,
+        "round_trip_ms": 0.223542
+      },
+      "handoff": {
+        "recipient_read_ms": 0.695458,
+        "round_trip_ms": 1.376875
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.113709,
+        "round_trip_ms": 0.202167
+      },
+      "concord": {
+        "recipient_read_ms": 0.769084,
+        "round_trip_ms": 1.608
+      },
+      "handoff": {
+        "recipient_read_ms": 0.716,
+        "round_trip_ms": 1.433708
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.720042,
+        "round_trip_ms": 2.786667
+      },
+      "handoff": {
+        "recipient_read_ms": 0.643334,
+        "round_trip_ms": 1.284709
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.134375,
+        "round_trip_ms": 0.223667
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.617375,
+        "round_trip_ms": 1.215625
+      },
+      "concord": {
+        "recipient_read_ms": 0.784583,
+        "round_trip_ms": 1.654667
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.121875,
+        "round_trip_ms": 0.209333
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.091292,
+        "round_trip_ms": 0.168125
+      },
+      "handoff": {
+        "recipient_read_ms": 0.648375,
+        "round_trip_ms": 1.351291
+      },
+      "concord": {
+        "recipient_read_ms": 0.7645,
+        "round_trip_ms": 1.641625
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.902,
+        "round_trip_ms": 1.577
+      },
+      "concord": {
+        "recipient_read_ms": 0.712708,
+        "round_trip_ms": 1.569917
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.140959,
+        "round_trip_ms": 0.224959
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.651834,
+        "round_trip_ms": 1.262209
+      },
+      "concord": {
+        "recipient_read_ms": 0.683584,
+        "round_trip_ms": 1.423917
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.125875,
+        "round_trip_ms": 0.217458
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 3.82525,
+        "round_trip_ms": 4.549792
+      },
+      "concord": {
+        "recipient_read_ms": 0.851708,
+        "round_trip_ms": 1.78325
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.124542,
+        "round_trip_ms": 0.220959
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.716458,
+        "round_trip_ms": 1.507875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.109,
+        "round_trip_ms": 0.186542
+      },
+      "handoff": {
+        "recipient_read_ms": 0.672416,
+        "round_trip_ms": 1.307625
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1015,
+        "round_trip_ms": 0.174542
+      },
+      "concord": {
+        "recipient_read_ms": 0.676875,
+        "round_trip_ms": 1.450375
+      },
+      "handoff": {
+        "recipient_read_ms": 0.615125,
+        "round_trip_ms": 1.231292
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.745208,
+        "round_trip_ms": 1.644375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.151041,
+        "round_trip_ms": 0.233
+      },
+      "handoff": {
+        "recipient_read_ms": 0.664542,
+        "round_trip_ms": 1.349625
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.887542,
+        "round_trip_ms": 1.592167
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.10175,
+        "round_trip_ms": 0.264583
+      },
+      "concord": {
+        "recipient_read_ms": 0.813834,
+        "round_trip_ms": 1.625084
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.637208,
+        "round_trip_ms": 1.376416
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.138208,
+        "round_trip_ms": 0.236625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.68025,
+        "round_trip_ms": 1.443208
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.109333,
+        "round_trip_ms": 0.187417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.640083,
+        "round_trip_ms": 1.302208
+      },
+      "concord": {
+        "recipient_read_ms": 0.787542,
+        "round_trip_ms": 1.669917
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 1.0145,
+        "round_trip_ms": 1.715
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.12025,
+        "round_trip_ms": 0.200167
+      },
+      "concord": {
+        "recipient_read_ms": 0.744416,
+        "round_trip_ms": 1.553625
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.101708,
+        "round_trip_ms": 0.191583
+      },
+      "concord": {
+        "recipient_read_ms": 0.72325,
+        "round_trip_ms": 1.619417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.687792,
+        "round_trip_ms": 1.420042
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.666083,
+        "round_trip_ms": 1.356083
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.142292,
+        "round_trip_ms": 0.218833
+      },
+      "concord": {
+        "recipient_read_ms": 0.851958,
+        "round_trip_ms": 1.682333
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.689542,
+        "round_trip_ms": 1.480167
+      },
+      "handoff": {
+        "recipient_read_ms": 0.712917,
+        "round_trip_ms": 1.376292
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.139667,
+        "round_trip_ms": 0.218959
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.724708,
+        "round_trip_ms": 1.551333
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.131083,
+        "round_trip_ms": 0.224042
+      },
+      "handoff": {
+        "recipient_read_ms": 0.687084,
+        "round_trip_ms": 1.404417
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.856167,
+        "round_trip_ms": 1.918375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.162209,
+        "round_trip_ms": 0.258709
+      },
+      "handoff": {
+        "recipient_read_ms": 0.705625,
+        "round_trip_ms": 1.428667
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.729167,
+        "round_trip_ms": 1.564833
+      },
+      "handoff": {
+        "recipient_read_ms": 0.742,
+        "round_trip_ms": 1.424292
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.130334,
+        "round_trip_ms": 0.220209
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.795,
+        "round_trip_ms": 1.633791
+      },
+      "handoff": {
+        "recipient_read_ms": 0.623708,
+        "round_trip_ms": 1.282958
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1285,
+        "round_trip_ms": 0.212916
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.836791,
+        "round_trip_ms": 1.742583
+      },
+      "handoff": {
+        "recipient_read_ms": 1.007542,
+        "round_trip_ms": 1.751833
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.169333,
+        "round_trip_ms": 0.273583
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.691959,
+        "round_trip_ms": 1.380459
+      },
+      "concord": {
+        "recipient_read_ms": 0.998,
+        "round_trip_ms": 1.972375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.285167,
+        "round_trip_ms": 0.388459
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.130167,
+        "round_trip_ms": 0.207583
+      },
+      "concord": {
+        "recipient_read_ms": 0.853709,
+        "round_trip_ms": 1.660792
+      },
+      "handoff": {
+        "recipient_read_ms": 0.959459,
+        "round_trip_ms": 1.684792
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 1.691041,
+        "round_trip_ms": 2.59525
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.122417,
+        "round_trip_ms": 0.211709
+      },
+      "handoff": {
+        "recipient_read_ms": 0.718,
+        "round_trip_ms": 1.421333
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.679042,
+        "round_trip_ms": 1.382917
+      },
+      "concord": {
+        "recipient_read_ms": 0.809958,
+        "round_trip_ms": 1.659
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.14425,
+        "round_trip_ms": 0.229167
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.102167,
+        "round_trip_ms": 0.183208
+      },
+      "handoff": {
+        "recipient_read_ms": 0.660542,
+        "round_trip_ms": 1.548167
+      },
+      "concord": {
+        "recipient_read_ms": 2.417125,
+        "round_trip_ms": 4.466541
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.735917,
+        "round_trip_ms": 1.525667
+      },
+      "handoff": {
+        "recipient_read_ms": 0.693875,
+        "round_trip_ms": 1.459458
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.141625,
+        "round_trip_ms": 0.229833
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.101459,
+        "round_trip_ms": 0.182959
+      },
+      "concord": {
+        "recipient_read_ms": 0.7855,
+        "round_trip_ms": 1.616583
+      },
+      "handoff": {
+        "recipient_read_ms": 0.759083,
+        "round_trip_ms": 1.428041
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.809625,
+        "round_trip_ms": 1.613875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.653375,
+        "round_trip_ms": 1.312375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.13725,
+        "round_trip_ms": 0.232584
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.101666,
+        "round_trip_ms": 0.187083
+      },
+      "concord": {
+        "recipient_read_ms": 0.706625,
+        "round_trip_ms": 1.434917
+      },
+      "handoff": {
+        "recipient_read_ms": 0.642667,
+        "round_trip_ms": 1.285458
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.116792,
+        "round_trip_ms": 0.196667
+      },
+      "handoff": {
+        "recipient_read_ms": 0.694042,
+        "round_trip_ms": 1.750542
+      },
+      "concord": {
+        "recipient_read_ms": 0.741875,
+        "round_trip_ms": 1.563625
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.575125,
+        "round_trip_ms": 1.181209
+      },
+      "concord": {
+        "recipient_read_ms": 0.66425,
+        "round_trip_ms": 1.441125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.14325,
+        "round_trip_ms": 0.226375
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.097458,
+        "round_trip_ms": 0.183291
+      },
+      "handoff": {
+        "recipient_read_ms": 0.577292,
+        "round_trip_ms": 1.234375
+      },
+      "concord": {
+        "recipient_read_ms": 0.712834,
+        "round_trip_ms": 1.465959
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.110125,
+        "round_trip_ms": 0.183084
+      },
+      "handoff": {
+        "recipient_read_ms": 0.670792,
+        "round_trip_ms": 1.320459
+      },
+      "concord": {
+        "recipient_read_ms": 0.768042,
+        "round_trip_ms": 1.895084
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.642666,
+        "round_trip_ms": 1.29975
+      },
+      "concord": {
+        "recipient_read_ms": 0.705125,
+        "round_trip_ms": 1.451208
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.145084,
+        "round_trip_ms": 0.230334
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.7175,
+        "round_trip_ms": 1.46175
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11975,
+        "round_trip_ms": 0.209083
+      },
+      "handoff": {
+        "recipient_read_ms": 0.581208,
+        "round_trip_ms": 1.247458
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.663708,
+        "round_trip_ms": 1.387833
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11075,
+        "round_trip_ms": 0.184917
+      },
+      "handoff": {
+        "recipient_read_ms": 0.617584,
+        "round_trip_ms": 1.292
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.692834,
+        "round_trip_ms": 1.46525
+      },
+      "handoff": {
+        "recipient_read_ms": 0.614,
+        "round_trip_ms": 1.227875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.120875,
+        "round_trip_ms": 0.198916
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.723875,
+        "round_trip_ms": 1.538209
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.123625,
+        "round_trip_ms": 0.222166
+      },
+      "handoff": {
+        "recipient_read_ms": 0.604666,
+        "round_trip_ms": 1.15225
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1025,
+        "round_trip_ms": 0.172042
+      },
+      "concord": {
+        "recipient_read_ms": 0.695,
+        "round_trip_ms": 1.465292
+      },
+      "handoff": {
+        "recipient_read_ms": 0.546792,
+        "round_trip_ms": 1.068334
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.515708,
+        "round_trip_ms": 1.033833
+      },
+      "concord": {
+        "recipient_read_ms": 0.691875,
+        "round_trip_ms": 1.522625
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.136958,
+        "round_trip_ms": 0.227458
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.598791,
+        "round_trip_ms": 1.2105
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.120292,
+        "round_trip_ms": 0.206542
+      },
+      "concord": {
+        "recipient_read_ms": 0.79775,
+        "round_trip_ms": 1.595042
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.689041,
+        "round_trip_ms": 1.741166
+      },
+      "handoff": {
+        "recipient_read_ms": 0.597208,
+        "round_trip_ms": 1.154583
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.115542,
+        "round_trip_ms": 0.200042
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.523041,
+        "round_trip_ms": 1.067333
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.119667,
+        "round_trip_ms": 0.201958
+      },
+      "concord": {
+        "recipient_read_ms": 0.670125,
+        "round_trip_ms": 1.465083
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.125333,
+        "round_trip_ms": 0.212125
+      },
+      "concord": {
+        "recipient_read_ms": 0.795375,
+        "round_trip_ms": 2.620458
+      },
+      "handoff": {
+        "recipient_read_ms": 0.544708,
+        "round_trip_ms": 1.098125
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.760458,
+        "round_trip_ms": 1.577541
+      },
+      "handoff": {
+        "recipient_read_ms": 0.54575,
+        "round_trip_ms": 1.0645
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1565,
+        "round_trip_ms": 0.247792
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.551542,
+        "round_trip_ms": 1.090125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.097542,
+        "round_trip_ms": 0.17225
+      },
+      "concord": {
+        "recipient_read_ms": 0.710041,
+        "round_trip_ms": 1.593208
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.604,
+        "round_trip_ms": 1.221458
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.147125,
+        "round_trip_ms": 0.236208
+      },
+      "concord": {
+        "recipient_read_ms": 0.932166,
+        "round_trip_ms": 1.754291
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.674625,
+        "round_trip_ms": 1.52925
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.13575,
+        "round_trip_ms": 0.216875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.678042,
+        "round_trip_ms": 1.32475
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.778875,
+        "round_trip_ms": 1.656875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.123792,
+        "round_trip_ms": 0.2
+      },
+      "handoff": {
+        "recipient_read_ms": 0.572209,
+        "round_trip_ms": 1.129584
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.738958,
+        "round_trip_ms": 1.572708
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11975,
+        "round_trip_ms": 0.209708
+      },
+      "handoff": {
+        "recipient_read_ms": 0.558417,
+        "round_trip_ms": 1.134334
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.573125,
+        "round_trip_ms": 1.19325
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.102917,
+        "round_trip_ms": 0.178209
+      },
+      "concord": {
+        "recipient_read_ms": 0.75925,
+        "round_trip_ms": 1.611291
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.120291,
+        "round_trip_ms": 0.227625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.630417,
+        "round_trip_ms": 1.26425
+      },
+      "concord": {
+        "recipient_read_ms": 0.9045,
+        "round_trip_ms": 1.785208
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.614208,
+        "round_trip_ms": 1.243833
+      },
+      "concord": {
+        "recipient_read_ms": 0.776333,
+        "round_trip_ms": 1.655
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.150708,
+        "round_trip_ms": 0.260458
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.108041,
+        "round_trip_ms": 0.1995
+      },
+      "concord": {
+        "recipient_read_ms": 0.736917,
+        "round_trip_ms": 1.506584
+      },
+      "handoff": {
+        "recipient_read_ms": 0.653792,
+        "round_trip_ms": 1.294333
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.863625,
+        "round_trip_ms": 1.724209
+      },
+      "handoff": {
+        "recipient_read_ms": 0.604625,
+        "round_trip_ms": 1.152458
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.140625,
+        "round_trip_ms": 0.230084
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.107667,
+        "round_trip_ms": 0.183334
+      },
+      "concord": {
+        "recipient_read_ms": 0.80275,
+        "round_trip_ms": 1.758125
+      },
+      "handoff": {
+        "recipient_read_ms": 0.612625,
+        "round_trip_ms": 1.676125
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.806333,
+        "round_trip_ms": 1.638583
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.118792,
+        "round_trip_ms": 0.192125
+      },
+      "handoff": {
+        "recipient_read_ms": 0.581625,
+        "round_trip_ms": 1.172958
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.78475,
+        "round_trip_ms": 1.670625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.615542,
+        "round_trip_ms": 1.214833
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.139542,
+        "round_trip_ms": 0.227792
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.575084,
+        "round_trip_ms": 1.124542
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.120042,
+        "round_trip_ms": 0.22525
+      },
+      "concord": {
+        "recipient_read_ms": 0.78225,
+        "round_trip_ms": 1.599875
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.115708,
+        "round_trip_ms": 0.205167
+      },
+      "handoff": {
+        "recipient_read_ms": 0.604167,
+        "round_trip_ms": 1.150584
+      },
+      "concord": {
+        "recipient_read_ms": 0.767291,
+        "round_trip_ms": 1.634125
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.532209,
+        "round_trip_ms": 1.051125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.114417,
+        "round_trip_ms": 0.190459
+      },
+      "concord": {
+        "recipient_read_ms": 0.714708,
+        "round_trip_ms": 1.53725
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.725166,
+        "round_trip_ms": 1.562291
+      },
+      "handoff": {
+        "recipient_read_ms": 0.632583,
+        "round_trip_ms": 1.248708
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.12425,
+        "round_trip_ms": 0.215
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.574417,
+        "round_trip_ms": 1.148584
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.0985,
+        "round_trip_ms": 0.177625
+      },
+      "concord": {
+        "recipient_read_ms": 0.724875,
+        "round_trip_ms": 2.481209
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.129666,
+        "round_trip_ms": 0.210041
+      },
+      "handoff": {
+        "recipient_read_ms": 0.591209,
+        "round_trip_ms": 1.185875
+      },
+      "concord": {
+        "recipient_read_ms": 0.762958,
+        "round_trip_ms": 1.544875
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.613042,
+        "round_trip_ms": 1.18925
+      },
+      "concord": {
+        "recipient_read_ms": 0.709417,
+        "round_trip_ms": 1.529292
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.151292,
+        "round_trip_ms": 0.235542
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.095333,
+        "round_trip_ms": 0.17725
+      },
+      "handoff": {
+        "recipient_read_ms": 0.598541,
+        "round_trip_ms": 1.185458
+      },
+      "concord": {
+        "recipient_read_ms": 0.726375,
+        "round_trip_ms": 1.540709
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.548292,
+        "round_trip_ms": 1.128792
+      },
+      "concord": {
+        "recipient_read_ms": 3.710875,
+        "round_trip_ms": 5.668667
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.142625,
+        "round_trip_ms": 0.243375
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.612625,
+        "round_trip_ms": 1.218542
+      },
+      "concord": {
+        "recipient_read_ms": 0.87525,
+        "round_trip_ms": 1.714875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.143917,
+        "round_trip_ms": 0.221334
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.624333,
+        "round_trip_ms": 1.207166
+      },
+      "concord": {
+        "recipient_read_ms": 0.810458,
+        "round_trip_ms": 1.958
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.149167,
+        "round_trip_ms": 0.237125
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.636375,
+        "round_trip_ms": 1.270542
+      },
+      "concord": {
+        "recipient_read_ms": 0.788875,
+        "round_trip_ms": 1.643959
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.186625,
+        "round_trip_ms": 0.296959
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.667333,
+        "round_trip_ms": 1.37125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.131708,
+        "round_trip_ms": 0.21175
+      },
+      "concord": {
+        "recipient_read_ms": 0.820458,
+        "round_trip_ms": 1.590708
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.573209,
+        "round_trip_ms": 1.499667
+      },
+      "concord": {
+        "recipient_read_ms": 0.658208,
+        "round_trip_ms": 1.441666
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.128542,
+        "round_trip_ms": 0.211459
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.587708,
+        "round_trip_ms": 1.124917
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.120875,
+        "round_trip_ms": 0.21875
+      },
+      "concord": {
+        "recipient_read_ms": 0.687041,
+        "round_trip_ms": 1.557083
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.615666,
+        "round_trip_ms": 1.249875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.13225,
+        "round_trip_ms": 0.229208
+      },
+      "concord": {
+        "recipient_read_ms": 0.767458,
+        "round_trip_ms": 1.632958
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.137084,
+        "round_trip_ms": 0.229417
+      },
+      "concord": {
+        "recipient_read_ms": 0.805375,
+        "round_trip_ms": 1.649875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.954209,
+        "round_trip_ms": 1.558959
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11575,
+        "round_trip_ms": 0.196875
+      },
+      "concord": {
+        "recipient_read_ms": 0.78625,
+        "round_trip_ms": 1.592625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.605416,
+        "round_trip_ms": 1.235375
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.724125,
+        "round_trip_ms": 1.536
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.137875,
+        "round_trip_ms": 0.220417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.587042,
+        "round_trip_ms": 1.127833
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.820583,
+        "round_trip_ms": 1.697583
+      },
+      "handoff": {
+        "recipient_read_ms": 0.619833,
+        "round_trip_ms": 1.226541
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.135792,
+        "round_trip_ms": 0.237667
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.564375,
+        "round_trip_ms": 1.13025
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.328084,
+        "round_trip_ms": 0.415959
+      },
+      "concord": {
+        "recipient_read_ms": 0.73575,
+        "round_trip_ms": 1.597916
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1365,
+        "round_trip_ms": 0.22875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.634,
+        "round_trip_ms": 1.278667
+      },
+      "concord": {
+        "recipient_read_ms": 0.823417,
+        "round_trip_ms": 1.747125
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.159417,
+        "round_trip_ms": 0.257042
+      },
+      "handoff": {
+        "recipient_read_ms": 0.651417,
+        "round_trip_ms": 1.293584
+      },
+      "concord": {
+        "recipient_read_ms": 0.9045,
+        "round_trip_ms": 1.802625
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.729041,
+        "round_trip_ms": 1.544833
+      },
+      "handoff": {
+        "recipient_read_ms": 0.602042,
+        "round_trip_ms": 1.248042
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.141166,
+        "round_trip_ms": 0.223458
+      }
+    },
+    {
+      "replicate": 1,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.564583,
+        "round_trip_ms": 1.148833
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.114166,
+        "round_trip_ms": 0.20675
+      },
+      "concord": {
+        "recipient_read_ms": 0.782084,
+        "round_trip_ms": 2.617125
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.137042,
+        "round_trip_ms": 0.22175
+      },
+      "concord": {
+        "recipient_read_ms": 1.019375,
+        "round_trip_ms": 2.144333
+      },
+      "handoff": {
+        "recipient_read_ms": 0.665416,
+        "round_trip_ms": 1.35825
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.65775,
+        "round_trip_ms": 1.340208
+      },
+      "concord": {
+        "recipient_read_ms": 0.889084,
+        "round_trip_ms": 1.829709
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.136417,
+        "round_trip_ms": 0.22075
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.880167,
+        "round_trip_ms": 1.801709
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11975,
+        "round_trip_ms": 0.207417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.69125,
+        "round_trip_ms": 1.374459
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.812375,
+        "round_trip_ms": 1.733208
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.129208,
+        "round_trip_ms": 0.421
+      },
+      "handoff": {
+        "recipient_read_ms": 0.698416,
+        "round_trip_ms": 1.458791
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.157125,
+        "round_trip_ms": 0.256541
+      },
+      "concord": {
+        "recipient_read_ms": 0.808834,
+        "round_trip_ms": 1.702125
+      },
+      "handoff": {
+        "recipient_read_ms": 0.69975,
+        "round_trip_ms": 1.375167
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.747542,
+        "round_trip_ms": 1.541334
+      },
+      "handoff": {
+        "recipient_read_ms": 0.657167,
+        "round_trip_ms": 1.294209
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.111459,
+        "round_trip_ms": 0.183667
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.087708,
+        "round_trip_ms": 0.157458
+      },
+      "concord": {
+        "recipient_read_ms": 0.704833,
+        "round_trip_ms": 1.50575
+      },
+      "handoff": {
+        "recipient_read_ms": 0.972208,
+        "round_trip_ms": 1.643125
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.633959,
+        "round_trip_ms": 1.33225
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.129541,
+        "round_trip_ms": 0.214166
+      },
+      "concord": {
+        "recipient_read_ms": 0.869375,
+        "round_trip_ms": 1.775625
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.135625,
+        "round_trip_ms": 0.214541
+      },
+      "concord": {
+        "recipient_read_ms": 0.764791,
+        "round_trip_ms": 1.577958
+      },
+      "handoff": {
+        "recipient_read_ms": 0.680167,
+        "round_trip_ms": 1.383167
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.111417,
+        "round_trip_ms": 0.188834
+      },
+      "concord": {
+        "recipient_read_ms": 0.912167,
+        "round_trip_ms": 2.034542
+      },
+      "handoff": {
+        "recipient_read_ms": 0.683791,
+        "round_trip_ms": 1.386416
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.650917,
+        "round_trip_ms": 1.314208
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.116292,
+        "round_trip_ms": 0.200875
+      },
+      "concord": {
+        "recipient_read_ms": 0.818459,
+        "round_trip_ms": 1.704
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.658417,
+        "round_trip_ms": 1.362209
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.117042,
+        "round_trip_ms": 0.201084
+      },
+      "concord": {
+        "recipient_read_ms": 0.894625,
+        "round_trip_ms": 1.942125
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.67375,
+        "round_trip_ms": 1.3485
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.164,
+        "round_trip_ms": 0.255292
+      },
+      "concord": {
+        "recipient_read_ms": 0.833666,
+        "round_trip_ms": 1.659958
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.12025,
+        "round_trip_ms": 0.199708
+      },
+      "handoff": {
+        "recipient_read_ms": 0.683042,
+        "round_trip_ms": 1.318292
+      },
+      "concord": {
+        "recipient_read_ms": 0.717833,
+        "round_trip_ms": 1.570083
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.147375,
+        "round_trip_ms": 0.247417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.687542,
+        "round_trip_ms": 1.4075
+      },
+      "concord": {
+        "recipient_read_ms": 0.829625,
+        "round_trip_ms": 1.761208
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.149792,
+        "round_trip_ms": 0.457125
+      },
+      "concord": {
+        "recipient_read_ms": 0.776584,
+        "round_trip_ms": 1.750875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.727958,
+        "round_trip_ms": 1.42575
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.118083,
+        "round_trip_ms": 0.197291
+      },
+      "concord": {
+        "recipient_read_ms": 0.765834,
+        "round_trip_ms": 2.939917
+      },
+      "handoff": {
+        "recipient_read_ms": 0.713917,
+        "round_trip_ms": 1.397208
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.758833,
+        "round_trip_ms": 1.589708
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.131833,
+        "round_trip_ms": 0.222
+      },
+      "handoff": {
+        "recipient_read_ms": 0.672292,
+        "round_trip_ms": 1.366667
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.102584,
+        "round_trip_ms": 0.175584
+      },
+      "concord": {
+        "recipient_read_ms": 0.727291,
+        "round_trip_ms": 1.468583
+      },
+      "handoff": {
+        "recipient_read_ms": 0.622834,
+        "round_trip_ms": 1.233334
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.3075,
+        "round_trip_ms": 0.384875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.590625,
+        "round_trip_ms": 1.182625
+      },
+      "concord": {
+        "recipient_read_ms": 0.660209,
+        "round_trip_ms": 1.515209
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.110875,
+        "round_trip_ms": 0.1985
+      },
+      "handoff": {
+        "recipient_read_ms": 0.628084,
+        "round_trip_ms": 1.269667
+      },
+      "concord": {
+        "recipient_read_ms": 0.878375,
+        "round_trip_ms": 1.780875
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.729125,
+        "round_trip_ms": 1.558542
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.151791,
+        "round_trip_ms": 0.250708
+      },
+      "handoff": {
+        "recipient_read_ms": 0.654834,
+        "round_trip_ms": 1.294834
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.691917,
+        "round_trip_ms": 1.4985
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.136125,
+        "round_trip_ms": 0.230083
+      },
+      "handoff": {
+        "recipient_read_ms": 0.648209,
+        "round_trip_ms": 1.276875
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.112084,
+        "round_trip_ms": 0.190292
+      },
+      "handoff": {
+        "recipient_read_ms": 0.619125,
+        "round_trip_ms": 1.241916
+      },
+      "concord": {
+        "recipient_read_ms": 0.721042,
+        "round_trip_ms": 1.583583
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.708459,
+        "round_trip_ms": 1.43875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.114709,
+        "round_trip_ms": 0.193584
+      },
+      "concord": {
+        "recipient_read_ms": 0.782291,
+        "round_trip_ms": 1.649
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.118875,
+        "round_trip_ms": 0.2015
+      },
+      "handoff": {
+        "recipient_read_ms": 0.746167,
+        "round_trip_ms": 1.450042
+      },
+      "concord": {
+        "recipient_read_ms": 0.721333,
+        "round_trip_ms": 1.512417
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.610791,
+        "round_trip_ms": 1.238166
+      },
+      "concord": {
+        "recipient_read_ms": 0.663166,
+        "round_trip_ms": 1.415875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.33125,
+        "round_trip_ms": 0.409708
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.673,
+        "round_trip_ms": 1.411834
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.111667,
+        "round_trip_ms": 0.184375
+      },
+      "handoff": {
+        "recipient_read_ms": 0.603208,
+        "round_trip_ms": 1.42225
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.091917,
+        "round_trip_ms": 0.164375
+      },
+      "handoff": {
+        "recipient_read_ms": 0.599708,
+        "round_trip_ms": 1.774375
+      },
+      "concord": {
+        "recipient_read_ms": 0.663125,
+        "round_trip_ms": 1.46625
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.109625,
+        "round_trip_ms": 0.189625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.649292,
+        "round_trip_ms": 1.294917
+      },
+      "concord": {
+        "recipient_read_ms": 0.804125,
+        "round_trip_ms": 1.750333
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.631666,
+        "round_trip_ms": 1.258041
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.115,
+        "round_trip_ms": 0.190666
+      },
+      "concord": {
+        "recipient_read_ms": 0.823292,
+        "round_trip_ms": 1.610917
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.115416,
+        "round_trip_ms": 0.19375
+      },
+      "handoff": {
+        "recipient_read_ms": 0.688916,
+        "round_trip_ms": 1.385
+      },
+      "concord": {
+        "recipient_read_ms": 0.684917,
+        "round_trip_ms": 1.483209
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.112166,
+        "round_trip_ms": 0.18775
+      },
+      "handoff": {
+        "recipient_read_ms": 0.657083,
+        "round_trip_ms": 1.33825
+      },
+      "concord": {
+        "recipient_read_ms": 0.724416,
+        "round_trip_ms": 1.552416
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.777792,
+        "round_trip_ms": 1.643834
+      },
+      "handoff": {
+        "recipient_read_ms": 0.745125,
+        "round_trip_ms": 1.477792
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.14275,
+        "round_trip_ms": 0.245666
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11625,
+        "round_trip_ms": 0.244541
+      },
+      "handoff": {
+        "recipient_read_ms": 0.738042,
+        "round_trip_ms": 1.493333
+      },
+      "concord": {
+        "recipient_read_ms": 0.996917,
+        "round_trip_ms": 1.901583
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.709125,
+        "round_trip_ms": 1.506375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.174291,
+        "round_trip_ms": 0.285166
+      },
+      "handoff": {
+        "recipient_read_ms": 0.712083,
+        "round_trip_ms": 1.423708
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.777916,
+        "round_trip_ms": 1.708958
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.281,
+        "round_trip_ms": 0.603167
+      },
+      "handoff": {
+        "recipient_read_ms": 0.7825,
+        "round_trip_ms": 1.527959
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.135417,
+        "round_trip_ms": 0.230167
+      },
+      "handoff": {
+        "recipient_read_ms": 0.686125,
+        "round_trip_ms": 1.36025
+      },
+      "concord": {
+        "recipient_read_ms": 1.053708,
+        "round_trip_ms": 2.821791
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.719875,
+        "round_trip_ms": 1.457625
+      },
+      "concord": {
+        "recipient_read_ms": 0.751375,
+        "round_trip_ms": 1.588125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.180208,
+        "round_trip_ms": 0.264125
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.097666,
+        "round_trip_ms": 0.194583
+      },
+      "handoff": {
+        "recipient_read_ms": 0.67575,
+        "round_trip_ms": 1.42025
+      },
+      "concord": {
+        "recipient_read_ms": 1.861875,
+        "round_trip_ms": 2.727542
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.12875,
+        "round_trip_ms": 0.209
+      },
+      "handoff": {
+        "recipient_read_ms": 0.661208,
+        "round_trip_ms": 1.382041
+      },
+      "concord": {
+        "recipient_read_ms": 0.828625,
+        "round_trip_ms": 1.644541
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.699084,
+        "round_trip_ms": 1.524042
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.125334,
+        "round_trip_ms": 0.205
+      },
+      "handoff": {
+        "recipient_read_ms": 0.681625,
+        "round_trip_ms": 1.332125
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.13425,
+        "round_trip_ms": 0.219417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.615334,
+        "round_trip_ms": 1.237084
+      },
+      "concord": {
+        "recipient_read_ms": 0.787292,
+        "round_trip_ms": 1.592792
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.6905,
+        "round_trip_ms": 1.534375
+      },
+      "handoff": {
+        "recipient_read_ms": 0.69475,
+        "round_trip_ms": 1.408208
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.13175,
+        "round_trip_ms": 0.226666
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.092458,
+        "round_trip_ms": 0.165292
+      },
+      "concord": {
+        "recipient_read_ms": 0.831833,
+        "round_trip_ms": 1.644666
+      },
+      "handoff": {
+        "recipient_read_ms": 0.650417,
+        "round_trip_ms": 1.362792
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.750083,
+        "round_trip_ms": 1.522125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.137875,
+        "round_trip_ms": 0.256458
+      },
+      "handoff": {
+        "recipient_read_ms": 0.684125,
+        "round_trip_ms": 1.360209
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.596916,
+        "round_trip_ms": 1.186208
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.130417,
+        "round_trip_ms": 0.218125
+      },
+      "concord": {
+        "recipient_read_ms": 0.7765,
+        "round_trip_ms": 1.614709
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.743417,
+        "round_trip_ms": 1.529833
+      },
+      "handoff": {
+        "recipient_read_ms": 0.662292,
+        "round_trip_ms": 1.321125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.138875,
+        "round_trip_ms": 0.225459
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.092875,
+        "round_trip_ms": 0.162708
+      },
+      "concord": {
+        "recipient_read_ms": 0.764875,
+        "round_trip_ms": 1.541125
+      },
+      "handoff": {
+        "recipient_read_ms": 0.596291,
+        "round_trip_ms": 1.218666
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.653625,
+        "round_trip_ms": 1.438875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.642167,
+        "round_trip_ms": 1.266084
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.117208,
+        "round_trip_ms": 0.191
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.717459,
+        "round_trip_ms": 1.492209
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.14125,
+        "round_trip_ms": 0.231083
+      },
+      "handoff": {
+        "recipient_read_ms": 0.684958,
+        "round_trip_ms": 1.385167
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.654667,
+        "round_trip_ms": 1.473292
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.114583,
+        "round_trip_ms": 0.203375
+      },
+      "concord": {
+        "recipient_read_ms": 0.763792,
+        "round_trip_ms": 1.555
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.66775,
+        "round_trip_ms": 1.43325
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.113542,
+        "round_trip_ms": 0.203125
+      },
+      "handoff": {
+        "recipient_read_ms": 0.68475,
+        "round_trip_ms": 1.304417
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.660542,
+        "round_trip_ms": 1.39525
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.117292,
+        "round_trip_ms": 0.21275
+      },
+      "handoff": {
+        "recipient_read_ms": 0.702875,
+        "round_trip_ms": 1.38475
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.643167,
+        "round_trip_ms": 1.258167
+      },
+      "concord": {
+        "recipient_read_ms": 0.700375,
+        "round_trip_ms": 1.435416
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.120792,
+        "round_trip_ms": 0.197375
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.644666,
+        "round_trip_ms": 1.250125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.10475,
+        "round_trip_ms": 0.179958
+      },
+      "concord": {
+        "recipient_read_ms": 0.644833,
+        "round_trip_ms": 1.373583
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.106958,
+        "round_trip_ms": 0.187208
+      },
+      "concord": {
+        "recipient_read_ms": 0.621459,
+        "round_trip_ms": 1.394417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.6825,
+        "round_trip_ms": 1.367875
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.827125,
+        "round_trip_ms": 1.698333
+      },
+      "handoff": {
+        "recipient_read_ms": 0.661125,
+        "round_trip_ms": 1.340917
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.134,
+        "round_trip_ms": 0.215834
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.690458,
+        "round_trip_ms": 1.439541
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.132417,
+        "round_trip_ms": 0.221417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.612708,
+        "round_trip_ms": 1.225
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.098833,
+        "round_trip_ms": 0.167625
+      },
+      "concord": {
+        "recipient_read_ms": 0.689,
+        "round_trip_ms": 1.466625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.71425,
+        "round_trip_ms": 1.366125
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.136125,
+        "round_trip_ms": 0.222125
+      },
+      "concord": {
+        "recipient_read_ms": 1.792167,
+        "round_trip_ms": 2.582417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.68575,
+        "round_trip_ms": 1.400708
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.145333,
+        "round_trip_ms": 0.225916
+      },
+      "handoff": {
+        "recipient_read_ms": 0.663458,
+        "round_trip_ms": 1.286541
+      },
+      "concord": {
+        "recipient_read_ms": 0.752625,
+        "round_trip_ms": 1.582542
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.638416,
+        "round_trip_ms": 1.440916
+      },
+      "handoff": {
+        "recipient_read_ms": 0.679792,
+        "round_trip_ms": 1.365583
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.135833,
+        "round_trip_ms": 0.228208
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.636208,
+        "round_trip_ms": 1.305875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.106959,
+        "round_trip_ms": 0.189209
+      },
+      "concord": {
+        "recipient_read_ms": 0.828041,
+        "round_trip_ms": 1.642041
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.688042,
+        "round_trip_ms": 1.401875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11825,
+        "round_trip_ms": 0.198375
+      },
+      "concord": {
+        "recipient_read_ms": 0.771334,
+        "round_trip_ms": 1.681042
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.710625,
+        "round_trip_ms": 1.487292
+      },
+      "concord": {
+        "recipient_read_ms": 0.876834,
+        "round_trip_ms": 1.744125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.147833,
+        "round_trip_ms": 0.237916
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.100041,
+        "round_trip_ms": 0.182833
+      },
+      "handoff": {
+        "recipient_read_ms": 0.680125,
+        "round_trip_ms": 1.348625
+      },
+      "concord": {
+        "recipient_read_ms": 0.738,
+        "round_trip_ms": 1.517917
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.128834,
+        "round_trip_ms": 0.227125
+      },
+      "concord": {
+        "recipient_read_ms": 0.735292,
+        "round_trip_ms": 1.653417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.728584,
+        "round_trip_ms": 1.446834
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.668875,
+        "round_trip_ms": 1.33975
+      },
+      "concord": {
+        "recipient_read_ms": 0.862166,
+        "round_trip_ms": 1.768166
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.15225,
+        "round_trip_ms": 0.257916
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.653708,
+        "round_trip_ms": 1.357
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.115,
+        "round_trip_ms": 0.194875
+      },
+      "concord": {
+        "recipient_read_ms": 0.771583,
+        "round_trip_ms": 1.6565
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.118291,
+        "round_trip_ms": 0.2015
+      },
+      "handoff": {
+        "recipient_read_ms": 0.718875,
+        "round_trip_ms": 1.500042
+      },
+      "concord": {
+        "recipient_read_ms": 0.917833,
+        "round_trip_ms": 1.783875
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.74875,
+        "round_trip_ms": 1.57625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.7475,
+        "round_trip_ms": 1.664625
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.132458,
+        "round_trip_ms": 0.219458
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.63675,
+        "round_trip_ms": 1.464708
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1325,
+        "round_trip_ms": 0.212084
+      },
+      "concord": {
+        "recipient_read_ms": 0.790667,
+        "round_trip_ms": 1.683209
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.794042,
+        "round_trip_ms": 1.702458
+      },
+      "handoff": {
+        "recipient_read_ms": 0.673209,
+        "round_trip_ms": 1.353167
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.133667,
+        "round_trip_ms": 0.222375
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.103,
+        "round_trip_ms": 0.192542
+      },
+      "handoff": {
+        "recipient_read_ms": 0.859417,
+        "round_trip_ms": 1.550792
+      },
+      "concord": {
+        "recipient_read_ms": 0.81,
+        "round_trip_ms": 1.653667
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.667042,
+        "round_trip_ms": 1.626375
+      },
+      "concord": {
+        "recipient_read_ms": 0.756583,
+        "round_trip_ms": 1.544333
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.149875,
+        "round_trip_ms": 0.243833
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.634666,
+        "round_trip_ms": 1.248875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.103875,
+        "round_trip_ms": 0.175917
+      },
+      "concord": {
+        "recipient_read_ms": 0.758,
+        "round_trip_ms": 1.57825
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.640459,
+        "round_trip_ms": 1.424667
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.170542,
+        "round_trip_ms": 0.261667
+      },
+      "handoff": {
+        "recipient_read_ms": 0.663583,
+        "round_trip_ms": 1.330542
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.838583,
+        "round_trip_ms": 1.78
+      },
+      "handoff": {
+        "recipient_read_ms": 0.743666,
+        "round_trip_ms": 1.469791
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.114708,
+        "round_trip_ms": 0.197083
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.679334,
+        "round_trip_ms": 1.366042
+      },
+      "concord": {
+        "recipient_read_ms": 0.757625,
+        "round_trip_ms": 1.641333
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.134,
+        "round_trip_ms": 0.223167
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 1.824875,
+        "round_trip_ms": 2.647708
+      },
+      "handoff": {
+        "recipient_read_ms": 0.694333,
+        "round_trip_ms": 1.435417
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.131292,
+        "round_trip_ms": 0.231417
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.107875,
+        "round_trip_ms": 0.184
+      },
+      "concord": {
+        "recipient_read_ms": 0.774625,
+        "round_trip_ms": 1.638625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.722458,
+        "round_trip_ms": 1.416167
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.827209,
+        "round_trip_ms": 1.703459
+      },
+      "handoff": {
+        "recipient_read_ms": 0.647958,
+        "round_trip_ms": 1.267041
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.113917,
+        "round_trip_ms": 0.207625
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.719458,
+        "round_trip_ms": 1.610791
+      },
+      "handoff": {
+        "recipient_read_ms": 0.655459,
+        "round_trip_ms": 1.536792
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1235,
+        "round_trip_ms": 0.204167
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.855583,
+        "round_trip_ms": 1.71625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.650542,
+        "round_trip_ms": 1.252792
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.141208,
+        "round_trip_ms": 0.226125
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.100291,
+        "round_trip_ms": 0.174708
+      },
+      "handoff": {
+        "recipient_read_ms": 0.600375,
+        "round_trip_ms": 1.189875
+      },
+      "concord": {
+        "recipient_read_ms": 0.888833,
+        "round_trip_ms": 2.062458
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.900375,
+        "round_trip_ms": 1.744292
+      },
+      "handoff": {
+        "recipient_read_ms": 0.68425,
+        "round_trip_ms": 1.425958
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.152,
+        "round_trip_ms": 0.235834
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.800166,
+        "round_trip_ms": 1.627708
+      },
+      "handoff": {
+        "recipient_read_ms": 0.652459,
+        "round_trip_ms": 1.297209
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.122583,
+        "round_trip_ms": 0.1915
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.086875,
+        "round_trip_ms": 0.155875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.631583,
+        "round_trip_ms": 1.837333
+      },
+      "concord": {
+        "recipient_read_ms": 0.721625,
+        "round_trip_ms": 1.529958
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.118334,
+        "round_trip_ms": 0.285084
+      },
+      "concord": {
+        "recipient_read_ms": 0.675042,
+        "round_trip_ms": 1.5155
+      },
+      "handoff": {
+        "recipient_read_ms": 0.679584,
+        "round_trip_ms": 1.305834
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.787875,
+        "round_trip_ms": 1.588833
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1405,
+        "round_trip_ms": 0.245125
+      },
+      "handoff": {
+        "recipient_read_ms": 0.663417,
+        "round_trip_ms": 1.700959
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11275,
+        "round_trip_ms": 0.204416
+      },
+      "concord": {
+        "recipient_read_ms": 0.772708,
+        "round_trip_ms": 1.589458
+      },
+      "handoff": {
+        "recipient_read_ms": 0.607208,
+        "round_trip_ms": 1.134791
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.717042,
+        "round_trip_ms": 1.480875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.520333,
+        "round_trip_ms": 1.040458
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.117125,
+        "round_trip_ms": 0.1945
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.096958,
+        "round_trip_ms": 0.176666
+      },
+      "handoff": {
+        "recipient_read_ms": 0.503083,
+        "round_trip_ms": 1.029333
+      },
+      "concord": {
+        "recipient_read_ms": 0.715333,
+        "round_trip_ms": 1.547791
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.159167,
+        "round_trip_ms": 0.247
+      },
+      "concord": {
+        "recipient_read_ms": 0.844542,
+        "round_trip_ms": 1.713084
+      },
+      "handoff": {
+        "recipient_read_ms": 0.648209,
+        "round_trip_ms": 1.275417
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1345,
+        "round_trip_ms": 0.226875
+      },
+      "concord": {
+        "recipient_read_ms": 0.871959,
+        "round_trip_ms": 1.845542
+      },
+      "handoff": {
+        "recipient_read_ms": 0.671042,
+        "round_trip_ms": 1.319584
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.860542,
+        "round_trip_ms": 1.655834
+      },
+      "handoff": {
+        "recipient_read_ms": 0.623209,
+        "round_trip_ms": 1.241042
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.15325,
+        "round_trip_ms": 0.26425
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.750708,
+        "round_trip_ms": 1.586
+      },
+      "handoff": {
+        "recipient_read_ms": 0.628333,
+        "round_trip_ms": 1.205708
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.126833,
+        "round_trip_ms": 0.211333
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.501834,
+        "round_trip_ms": 1.052167
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.093416,
+        "round_trip_ms": 0.163375
+      },
+      "concord": {
+        "recipient_read_ms": 0.732292,
+        "round_trip_ms": 1.559542
+      }
+    },
+    {
+      "replicate": 2,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.121541,
+        "round_trip_ms": 0.205916
+      },
+      "concord": {
+        "recipient_read_ms": 0.66625,
+        "round_trip_ms": 2.481084
+      },
+      "handoff": {
+        "recipient_read_ms": 0.559125,
+        "round_trip_ms": 1.090583
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.145417,
+        "round_trip_ms": 0.235
+      },
+      "concord": {
+        "recipient_read_ms": 1.003292,
+        "round_trip_ms": 2.061292
+      },
+      "handoff": {
+        "recipient_read_ms": 0.706166,
+        "round_trip_ms": 1.42525
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.677792,
+        "round_trip_ms": 1.438417
+      },
+      "concord": {
+        "recipient_read_ms": 0.954625,
+        "round_trip_ms": 2.039375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.146292,
+        "round_trip_ms": 0.229667
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.734708,
+        "round_trip_ms": 1.428042
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.103584,
+        "round_trip_ms": 0.183875
+      },
+      "concord": {
+        "recipient_read_ms": 0.986667,
+        "round_trip_ms": 1.982125
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.136875,
+        "round_trip_ms": 0.248667
+      },
+      "handoff": {
+        "recipient_read_ms": 0.673958,
+        "round_trip_ms": 1.413541
+      },
+      "concord": {
+        "recipient_read_ms": 0.844,
+        "round_trip_ms": 1.737042
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.129291,
+        "round_trip_ms": 0.211208
+      },
+      "handoff": {
+        "recipient_read_ms": 0.730875,
+        "round_trip_ms": 1.457583
+      },
+      "concord": {
+        "recipient_read_ms": 0.782917,
+        "round_trip_ms": 1.659667
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.710541,
+        "round_trip_ms": 1.365875
+      },
+      "concord": {
+        "recipient_read_ms": 0.750375,
+        "round_trip_ms": 1.542792
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.122458,
+        "round_trip_ms": 0.198708
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.695541,
+        "round_trip_ms": 1.753041
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.123709,
+        "round_trip_ms": 0.214792
+      },
+      "handoff": {
+        "recipient_read_ms": 0.677041,
+        "round_trip_ms": 1.336125
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.841084,
+        "round_trip_ms": 1.748792
+      },
+      "handoff": {
+        "recipient_read_ms": 0.684625,
+        "round_trip_ms": 1.349459
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.124041,
+        "round_trip_ms": 0.196458
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.087958,
+        "round_trip_ms": 0.165416
+      },
+      "handoff": {
+        "recipient_read_ms": 0.661208,
+        "round_trip_ms": 1.392875
+      },
+      "concord": {
+        "recipient_read_ms": 0.806667,
+        "round_trip_ms": 1.632834
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.728833,
+        "round_trip_ms": 1.577916
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.343208,
+        "round_trip_ms": 0.423333
+      },
+      "handoff": {
+        "recipient_read_ms": 0.668958,
+        "round_trip_ms": 1.418792
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.672917,
+        "round_trip_ms": 1.375542
+      },
+      "concord": {
+        "recipient_read_ms": 0.851291,
+        "round_trip_ms": 1.902416
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.169875,
+        "round_trip_ms": 0.280042
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.116333,
+        "round_trip_ms": 0.198958
+      },
+      "handoff": {
+        "recipient_read_ms": 0.7525,
+        "round_trip_ms": 1.663709
+      },
+      "concord": {
+        "recipient_read_ms": 0.879792,
+        "round_trip_ms": 1.948083
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.138791,
+        "round_trip_ms": 0.221833
+      },
+      "handoff": {
+        "recipient_read_ms": 0.64975,
+        "round_trip_ms": 1.297958
+      },
+      "concord": {
+        "recipient_read_ms": 0.823125,
+        "round_trip_ms": 1.655333
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.114042,
+        "round_trip_ms": 0.204042
+      },
+      "concord": {
+        "recipient_read_ms": 0.7365,
+        "round_trip_ms": 1.585583
+      },
+      "handoff": {
+        "recipient_read_ms": 0.687584,
+        "round_trip_ms": 1.444
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.664084,
+        "round_trip_ms": 1.326792
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.13425,
+        "round_trip_ms": 0.230833
+      },
+      "concord": {
+        "recipient_read_ms": 0.876333,
+        "round_trip_ms": 1.827708
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.658375,
+        "round_trip_ms": 1.529625
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.148459,
+        "round_trip_ms": 0.267542
+      },
+      "concord": {
+        "recipient_read_ms": 0.863417,
+        "round_trip_ms": 1.756417
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.147916,
+        "round_trip_ms": 0.241208
+      },
+      "handoff": {
+        "recipient_read_ms": 0.758625,
+        "round_trip_ms": 1.473
+      },
+      "concord": {
+        "recipient_read_ms": 0.858625,
+        "round_trip_ms": 4.226042
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.142459,
+        "round_trip_ms": 0.237167
+      },
+      "concord": {
+        "recipient_read_ms": 0.709541,
+        "round_trip_ms": 1.601958
+      },
+      "handoff": {
+        "recipient_read_ms": 0.776167,
+        "round_trip_ms": 1.463167
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.133375,
+        "round_trip_ms": 0.237
+      },
+      "handoff": {
+        "recipient_read_ms": 0.670167,
+        "round_trip_ms": 1.58975
+      },
+      "concord": {
+        "recipient_read_ms": 0.757291,
+        "round_trip_ms": 1.519083
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.118291,
+        "round_trip_ms": 0.206333
+      },
+      "handoff": {
+        "recipient_read_ms": 0.683167,
+        "round_trip_ms": 1.485583
+      },
+      "concord": {
+        "recipient_read_ms": 0.772459,
+        "round_trip_ms": 1.620625
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.776042,
+        "round_trip_ms": 1.667292
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.139416,
+        "round_trip_ms": 0.220458
+      },
+      "handoff": {
+        "recipient_read_ms": 0.879875,
+        "round_trip_ms": 1.52975
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.589625,
+        "round_trip_ms": 1.392542
+      },
+      "concord": {
+        "recipient_read_ms": 0.777875,
+        "round_trip_ms": 1.608708
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.116792,
+        "round_trip_ms": 0.201958
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.686375,
+        "round_trip_ms": 1.531417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.729167,
+        "round_trip_ms": 1.427208
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.128209,
+        "round_trip_ms": 0.215417
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.105958,
+        "round_trip_ms": 0.1805
+      },
+      "handoff": {
+        "recipient_read_ms": 0.700625,
+        "round_trip_ms": 1.700541
+      },
+      "concord": {
+        "recipient_read_ms": 0.794375,
+        "round_trip_ms": 1.625542
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.689792,
+        "round_trip_ms": 1.532958
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.135625,
+        "round_trip_ms": 0.237333
+      },
+      "handoff": {
+        "recipient_read_ms": 0.671083,
+        "round_trip_ms": 1.477833
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.733416,
+        "round_trip_ms": 1.409625
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.10425,
+        "round_trip_ms": 0.182292
+      },
+      "concord": {
+        "recipient_read_ms": 0.707917,
+        "round_trip_ms": 1.516625
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.701584,
+        "round_trip_ms": 1.53225
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.129458,
+        "round_trip_ms": 0.219041
+      },
+      "handoff": {
+        "recipient_read_ms": 0.718792,
+        "round_trip_ms": 1.432667
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1185,
+        "round_trip_ms": 0.199083
+      },
+      "handoff": {
+        "recipient_read_ms": 0.690041,
+        "round_trip_ms": 1.380791
+      },
+      "concord": {
+        "recipient_read_ms": 0.778209,
+        "round_trip_ms": 1.583084
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.68375,
+        "round_trip_ms": 1.3195
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.111916,
+        "round_trip_ms": 0.190208
+      },
+      "concord": {
+        "recipient_read_ms": 0.731875,
+        "round_trip_ms": 1.51225
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.664209,
+        "round_trip_ms": 1.650375
+      },
+      "handoff": {
+        "recipient_read_ms": 0.716541,
+        "round_trip_ms": 1.434375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.127542,
+        "round_trip_ms": 0.214208
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.618542,
+        "round_trip_ms": 1.24025
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.09325,
+        "round_trip_ms": 0.167167
+      },
+      "concord": {
+        "recipient_read_ms": 0.818,
+        "round_trip_ms": 1.607209
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.633042,
+        "round_trip_ms": 1.281208
+      },
+      "concord": {
+        "recipient_read_ms": 0.668,
+        "round_trip_ms": 1.420333
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.121667,
+        "round_trip_ms": 0.196375
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.669458,
+        "round_trip_ms": 1.470125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.119875,
+        "round_trip_ms": 0.2005
+      },
+      "handoff": {
+        "recipient_read_ms": 0.909209,
+        "round_trip_ms": 1.615792
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.909583,
+        "round_trip_ms": 1.867875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.750083,
+        "round_trip_ms": 1.495125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.133333,
+        "round_trip_ms": 0.222833
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.888292,
+        "round_trip_ms": 1.778375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.143917,
+        "round_trip_ms": 0.235625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.671333,
+        "round_trip_ms": 1.311458
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.789166,
+        "round_trip_ms": 1.58925
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.142125,
+        "round_trip_ms": 0.255417
+      },
+      "handoff": {
+        "recipient_read_ms": 0.684417,
+        "round_trip_ms": 1.344
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.632709,
+        "round_trip_ms": 1.2625
+      },
+      "concord": {
+        "recipient_read_ms": 0.914958,
+        "round_trip_ms": 2.183791
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.291125,
+        "round_trip_ms": 0.407459
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.950916,
+        "round_trip_ms": 1.741125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.168083,
+        "round_trip_ms": 0.262541
+      },
+      "handoff": {
+        "recipient_read_ms": 0.788958,
+        "round_trip_ms": 1.494
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.618667,
+        "round_trip_ms": 1.243375
+      },
+      "concord": {
+        "recipient_read_ms": 0.823083,
+        "round_trip_ms": 2.658375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.172458,
+        "round_trip_ms": 0.258333
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.099416,
+        "round_trip_ms": 0.1775
+      },
+      "concord": {
+        "recipient_read_ms": 0.766833,
+        "round_trip_ms": 1.546625
+      },
+      "handoff": {
+        "recipient_read_ms": 0.6845,
+        "round_trip_ms": 1.370542
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.688666,
+        "round_trip_ms": 1.328125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.100542,
+        "round_trip_ms": 0.170125
+      },
+      "concord": {
+        "recipient_read_ms": 0.773167,
+        "round_trip_ms": 1.704292
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.695708,
+        "round_trip_ms": 1.324958
+      },
+      "concord": {
+        "recipient_read_ms": 0.782167,
+        "round_trip_ms": 1.621583
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.155417,
+        "round_trip_ms": 0.240375
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.729625,
+        "round_trip_ms": 1.56775
+      },
+      "handoff": {
+        "recipient_read_ms": 0.708583,
+        "round_trip_ms": 1.392791
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.107458,
+        "round_trip_ms": 0.176416
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.727667,
+        "round_trip_ms": 1.605125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.139708,
+        "round_trip_ms": 0.226208
+      },
+      "handoff": {
+        "recipient_read_ms": 0.935417,
+        "round_trip_ms": 1.588833
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.641375,
+        "round_trip_ms": 1.264375
+      },
+      "concord": {
+        "recipient_read_ms": 0.828583,
+        "round_trip_ms": 1.616916
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.109,
+        "round_trip_ms": 0.181958
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.092,
+        "round_trip_ms": 0.170459
+      },
+      "concord": {
+        "recipient_read_ms": 0.715916,
+        "round_trip_ms": 1.491583
+      },
+      "handoff": {
+        "recipient_read_ms": 0.662125,
+        "round_trip_ms": 1.402833
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.768292,
+        "round_trip_ms": 1.528375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.147958,
+        "round_trip_ms": 0.229458
+      },
+      "handoff": {
+        "recipient_read_ms": 0.732584,
+        "round_trip_ms": 1.490375
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.68975,
+        "round_trip_ms": 1.438292
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.144917,
+        "round_trip_ms": 0.235375
+      },
+      "handoff": {
+        "recipient_read_ms": 0.70775,
+        "round_trip_ms": 1.435417
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.679375,
+        "round_trip_ms": 1.356041
+      },
+      "concord": {
+        "recipient_read_ms": 0.718375,
+        "round_trip_ms": 1.465625
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.125958,
+        "round_trip_ms": 0.216292
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.697,
+        "round_trip_ms": 1.496125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.117708,
+        "round_trip_ms": 0.193958
+      },
+      "handoff": {
+        "recipient_read_ms": 0.715083,
+        "round_trip_ms": 1.474708
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.110917,
+        "round_trip_ms": 0.183917
+      },
+      "handoff": {
+        "recipient_read_ms": 0.661708,
+        "round_trip_ms": 1.390667
+      },
+      "concord": {
+        "recipient_read_ms": 0.730375,
+        "round_trip_ms": 1.524208
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.699375,
+        "round_trip_ms": 1.391042
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.155083,
+        "round_trip_ms": 0.252125
+      },
+      "concord": {
+        "recipient_read_ms": 0.708958,
+        "round_trip_ms": 1.447
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.627125,
+        "round_trip_ms": 1.341834
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.123916,
+        "round_trip_ms": 0.213083
+      },
+      "handoff": {
+        "recipient_read_ms": 0.689584,
+        "round_trip_ms": 1.376834
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.113541,
+        "round_trip_ms": 0.192791
+      },
+      "handoff": {
+        "recipient_read_ms": 0.624834,
+        "round_trip_ms": 1.269625
+      },
+      "concord": {
+        "recipient_read_ms": 0.746834,
+        "round_trip_ms": 1.518459
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.816959,
+        "round_trip_ms": 1.425667
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.135792,
+        "round_trip_ms": 0.220542
+      },
+      "concord": {
+        "recipient_read_ms": 0.698667,
+        "round_trip_ms": 1.483292
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.620417,
+        "round_trip_ms": 1.441
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.125375,
+        "round_trip_ms": 0.214708
+      },
+      "concord": {
+        "recipient_read_ms": 0.731667,
+        "round_trip_ms": 1.528375
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.608,
+        "round_trip_ms": 1.309667
+      },
+      "concord": {
+        "recipient_read_ms": 0.704166,
+        "round_trip_ms": 1.502625
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.136208,
+        "round_trip_ms": 0.225667
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.099709,
+        "round_trip_ms": 0.17525
+      },
+      "concord": {
+        "recipient_read_ms": 0.727833,
+        "round_trip_ms": 1.571041
+      },
+      "handoff": {
+        "recipient_read_ms": 0.680667,
+        "round_trip_ms": 1.340875
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.648125,
+        "round_trip_ms": 1.391541
+      },
+      "handoff": {
+        "recipient_read_ms": 0.641,
+        "round_trip_ms": 1.236708
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.111334,
+        "round_trip_ms": 0.176417
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.63325,
+        "round_trip_ms": 1.38675
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.138958,
+        "round_trip_ms": 0.21975
+      },
+      "handoff": {
+        "recipient_read_ms": 0.723291,
+        "round_trip_ms": 1.478625
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.70275,
+        "round_trip_ms": 1.397541
+      },
+      "concord": {
+        "recipient_read_ms": 0.827916,
+        "round_trip_ms": 2.636916
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.132708,
+        "round_trip_ms": 0.216958
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.750666,
+        "round_trip_ms": 1.452166
+      },
+      "concord": {
+        "recipient_read_ms": 0.701833,
+        "round_trip_ms": 1.47725
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.159208,
+        "round_trip_ms": 0.247291
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.775375,
+        "round_trip_ms": 1.647959
+      },
+      "handoff": {
+        "recipient_read_ms": 0.897917,
+        "round_trip_ms": 1.714625
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.242333,
+        "round_trip_ms": 0.340791
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.906875,
+        "round_trip_ms": 1.80275
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.11075,
+        "round_trip_ms": 0.184875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.7285,
+        "round_trip_ms": 1.561875
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.718583,
+        "round_trip_ms": 1.379083
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1265,
+        "round_trip_ms": 0.214584
+      },
+      "concord": {
+        "recipient_read_ms": 0.811625,
+        "round_trip_ms": 1.739
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.129167,
+        "round_trip_ms": 0.224333
+      },
+      "handoff": {
+        "recipient_read_ms": 0.690833,
+        "round_trip_ms": 1.403
+      },
+      "concord": {
+        "recipient_read_ms": 0.775416,
+        "round_trip_ms": 1.618083
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.689417,
+        "round_trip_ms": 1.485
+      },
+      "handoff": {
+        "recipient_read_ms": 0.701958,
+        "round_trip_ms": 1.407166
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.114791,
+        "round_trip_ms": 0.202083
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.674875,
+        "round_trip_ms": 1.399334
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.114375,
+        "round_trip_ms": 0.193459
+      },
+      "concord": {
+        "recipient_read_ms": 0.7935,
+        "round_trip_ms": 1.696375
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.140083,
+        "round_trip_ms": 0.221875
+      },
+      "concord": {
+        "recipient_read_ms": 0.796625,
+        "round_trip_ms": 1.789084
+      },
+      "handoff": {
+        "recipient_read_ms": 0.738166,
+        "round_trip_ms": 1.415541
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.62275,
+        "round_trip_ms": 1.341834
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.133708,
+        "round_trip_ms": 0.228041
+      },
+      "concord": {
+        "recipient_read_ms": 0.776917,
+        "round_trip_ms": 1.641667
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.745667,
+        "round_trip_ms": 1.615209
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.139917,
+        "round_trip_ms": 0.225917
+      },
+      "handoff": {
+        "recipient_read_ms": 0.744208,
+        "round_trip_ms": 1.445291
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.83975,
+        "round_trip_ms": 1.633667
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.110542,
+        "round_trip_ms": 0.198459
+      },
+      "handoff": {
+        "recipient_read_ms": 0.657,
+        "round_trip_ms": 1.329334
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.597583,
+        "round_trip_ms": 1.250292
+      },
+      "concord": {
+        "recipient_read_ms": 0.746792,
+        "round_trip_ms": 1.592083
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.156292,
+        "round_trip_ms": 0.24925
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.682834,
+        "round_trip_ms": 1.437292
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.144708,
+        "round_trip_ms": 0.237666
+      },
+      "concord": {
+        "recipient_read_ms": 0.959292,
+        "round_trip_ms": 1.866333
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.156458,
+        "round_trip_ms": 0.263208
+      },
+      "concord": {
+        "recipient_read_ms": 0.768875,
+        "round_trip_ms": 1.576167
+      },
+      "handoff": {
+        "recipient_read_ms": 0.762458,
+        "round_trip_ms": 1.5045
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.907917,
+        "round_trip_ms": 1.612125
+      },
+      "concord": {
+        "recipient_read_ms": 0.735792,
+        "round_trip_ms": 1.524125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.12975,
+        "round_trip_ms": 0.221958
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.810959,
+        "round_trip_ms": 1.656834
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.115584,
+        "round_trip_ms": 0.195542
+      },
+      "handoff": {
+        "recipient_read_ms": 0.748584,
+        "round_trip_ms": 1.461709
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.100375,
+        "round_trip_ms": 0.170334
+      },
+      "handoff": {
+        "recipient_read_ms": 0.695708,
+        "round_trip_ms": 1.395333
+      },
+      "concord": {
+        "recipient_read_ms": 0.786875,
+        "round_trip_ms": 1.621959
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.137584,
+        "round_trip_ms": 0.229125
+      },
+      "concord": {
+        "recipient_read_ms": 0.742584,
+        "round_trip_ms": 1.534792
+      },
+      "handoff": {
+        "recipient_read_ms": 0.72675,
+        "round_trip_ms": 1.432375
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.676084,
+        "round_trip_ms": 1.418917
+      },
+      "concord": {
+        "recipient_read_ms": 0.789333,
+        "round_trip_ms": 1.684416
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.141125,
+        "round_trip_ms": 0.231541
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "shared_sqlite",
+        "handoff"
+      ],
+      "concord": {
+        "recipient_read_ms": 1.756291,
+        "round_trip_ms": 2.542583
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.138375,
+        "round_trip_ms": 0.242875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.72575,
+        "round_trip_ms": 1.402667
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.670042,
+        "round_trip_ms": 1.326375
+      },
+      "concord": {
+        "recipient_read_ms": 0.740666,
+        "round_trip_ms": 1.607458
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.148083,
+        "round_trip_ms": 0.234667
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.717958,
+        "round_trip_ms": 1.424042
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.12,
+        "round_trip_ms": 0.218958
+      },
+      "concord": {
+        "recipient_read_ms": 0.769459,
+        "round_trip_ms": 1.583209
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.925167,
+        "round_trip_ms": 1.632709
+      },
+      "concord": {
+        "recipient_read_ms": 0.70025,
+        "round_trip_ms": 1.579041
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.137541,
+        "round_trip_ms": 0.228708
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.783375,
+        "round_trip_ms": 1.561459
+      },
+      "handoff": {
+        "recipient_read_ms": 0.982625,
+        "round_trip_ms": 1.735125
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.16225,
+        "round_trip_ms": 0.244666
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.719166,
+        "round_trip_ms": 1.440083
+      },
+      "concord": {
+        "recipient_read_ms": 0.884334,
+        "round_trip_ms": 1.746292
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.166375,
+        "round_trip_ms": 0.281917
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.792083,
+        "round_trip_ms": 1.60825
+      },
+      "handoff": {
+        "recipient_read_ms": 0.715166,
+        "round_trip_ms": 1.384458
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.122791,
+        "round_trip_ms": 0.207416
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.718458,
+        "round_trip_ms": 1.469542
+      },
+      "handoff": {
+        "recipient_read_ms": 0.660791,
+        "round_trip_ms": 1.300333
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.120958,
+        "round_trip_ms": 0.196292
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.6205,
+        "round_trip_ms": 1.857834
+      },
+      "concord": {
+        "recipient_read_ms": 0.704125,
+        "round_trip_ms": 1.516375
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.128708,
+        "round_trip_ms": 0.210167
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.10625,
+        "round_trip_ms": 0.1785
+      },
+      "concord": {
+        "recipient_read_ms": 0.766041,
+        "round_trip_ms": 1.669208
+      },
+      "handoff": {
+        "recipient_read_ms": 0.663458,
+        "round_trip_ms": 1.359083
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.74125,
+        "round_trip_ms": 1.742625
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.120041,
+        "round_trip_ms": 0.206791
+      },
+      "concord": {
+        "recipient_read_ms": 0.853375,
+        "round_trip_ms": 1.681917
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.140041,
+        "round_trip_ms": 0.23
+      },
+      "concord": {
+        "recipient_read_ms": 0.795959,
+        "round_trip_ms": 1.647584
+      },
+      "handoff": {
+        "recipient_read_ms": 0.654,
+        "round_trip_ms": 1.271958
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.135833,
+        "round_trip_ms": 0.233208
+      },
+      "handoff": {
+        "recipient_read_ms": 0.595417,
+        "round_trip_ms": 1.190042
+      },
+      "concord": {
+        "recipient_read_ms": 0.78525,
+        "round_trip_ms": 1.596958
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.146667,
+        "round_trip_ms": 0.237209
+      },
+      "concord": {
+        "recipient_read_ms": 0.752792,
+        "round_trip_ms": 1.543125
+      },
+      "handoff": {
+        "recipient_read_ms": 0.567416,
+        "round_trip_ms": 1.10425
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.142875,
+        "round_trip_ms": 0.250042
+      },
+      "handoff": {
+        "recipient_read_ms": 0.555,
+        "round_trip_ms": 1.113375
+      },
+      "concord": {
+        "recipient_read_ms": 0.814333,
+        "round_trip_ms": 1.693292
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "concord",
+        "shared_sqlite"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.606,
+        "round_trip_ms": 1.166291
+      },
+      "concord": {
+        "recipient_read_ms": 0.842709,
+        "round_trip_ms": 1.768459
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.147791,
+        "round_trip_ms": 0.243375
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "concord",
+        "handoff",
+        "shared_sqlite"
+      ],
+      "concord": {
+        "recipient_read_ms": 0.785583,
+        "round_trip_ms": 1.708875
+      },
+      "handoff": {
+        "recipient_read_ms": 0.636459,
+        "round_trip_ms": 1.294334
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.140667,
+        "round_trip_ms": 0.233125
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "concord",
+        "handoff"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.096916,
+        "round_trip_ms": 0.186375
+      },
+      "concord": {
+        "recipient_read_ms": 0.694167,
+        "round_trip_ms": 1.452292
+      },
+      "handoff": {
+        "recipient_read_ms": 0.616083,
+        "round_trip_ms": 1.208541
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "handoff",
+        "shared_sqlite",
+        "concord"
+      ],
+      "handoff": {
+        "recipient_read_ms": 0.513417,
+        "round_trip_ms": 1.069875
+      },
+      "shared_sqlite": {
+        "recipient_read_ms": 0.12375,
+        "round_trip_ms": 0.200333
+      },
+      "concord": {
+        "recipient_read_ms": 0.696208,
+        "round_trip_ms": 1.437833
+      }
+    },
+    {
+      "replicate": 3,
+      "order": [
+        "shared_sqlite",
+        "handoff",
+        "concord"
+      ],
+      "shared_sqlite": {
+        "recipient_read_ms": 0.1175,
+        "round_trip_ms": 0.200791
+      },
+      "handoff": {
+        "recipient_read_ms": 0.529125,
+        "round_trip_ms": 1.057166
+      },
+      "concord": {
+        "recipient_read_ms": 0.763375,
+        "round_trip_ms": 2.708584
+      }
+    }
+  ],
+  "summary": {
+    "handoff": {
+      "recipient_read_ms": {
+        "p50": 0.67,
+        "p95": 0.898
+      },
+      "round_trip_ms": {
+        "p50": 1.362,
+        "p95": 1.665
+      }
+    },
+    "concord": {
+      "recipient_read_ms": {
+        "p50": 0.769,
+        "p95": 0.955
+      },
+      "round_trip_ms": {
+        "p50": 1.615,
+        "p95": 2.543
+      }
+    },
+    "shared_sqlite": {
+      "recipient_read_ms": {
+        "p50": 0.128,
+        "p95": 0.168
+      },
+      "round_trip_ms": {
+        "p50": 0.215,
+        "p95": 0.274
+      }
+    }
+  }
+}

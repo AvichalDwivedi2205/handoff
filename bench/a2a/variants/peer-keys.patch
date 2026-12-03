@@ -1,0 +1,287 @@
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -13,7 +13,7 @@
+ 
+ pub struct Store {
+     pub db: Connection,
+-    pub secret: String,
++    pub identity: Identity,
+     pub home: PathBuf,
+ }
+ pub fn init(
+@@ -77,7 +77,7 @@
+         ],
+     )?;
+     db.execute_batch("COMMIT")?;
+-    Ok(json!({"public_key":public(&secret)?,"host":host,"thread":thread}))
++    Ok(json!({"public_key":Identity::load(&secret)?.public,"host":host,"thread":thread}))
+ }
+ pub fn receipt_id(peer: &str, id: &str) -> String {
+     Uuid::new_v5(
+@@ -125,26 +125,26 @@
+         )?;
+         db.busy_timeout(Duration::from_secs(5))?;
+         db.execute_batch("PRAGMA synchronous=FULL")?;
+-        let secret = db.query_row("SELECT secret FROM config", [], |r| r.get(0))?;
++        let secret: String = db.query_row("SELECT secret FROM config", [], |r| r.get(0))?;
+         Ok(Self {
+             db,
+-            secret,
++            identity: Identity::load(&secret)?,
+             home: home.into(),
+         })
+     }
+     pub fn card(&self) -> Result<Value> {
+-        Ok(json!({"public_key":public(&self.secret)?,"version":1}))
++        Ok(json!({"public_key":self.identity.public,"version":1}))
+     }
+     pub fn pair(&self, name: &str, pk: &str, route: &str) -> Result<()> {
+         ensure!(
+-            !name.is_empty() && name.len() <= 80 && pk != public(&self.secret)?,
++            !name.is_empty() && name.len() <= 80 && pk != self.identity.public,
+             "invalid peer"
+         );
+         ensure!(
+             pk == pk.to_ascii_lowercase(),
+             "use the public key exactly as displayed"
+         );
+-        validate_peer(&self.secret, pk)?;
++        self.identity.validate_peer(pk)?;
+         if route.starts_with("ssh:") {
+             crate::transport::ssh_target(route)?;
+         } else if route != "return-only" {
+@@ -196,7 +196,7 @@
+             );
+             return Ok(());
+         }
+-        let packet = serde_json::to_string(&seal(&self.secret, peer, &m)?)?;
++        let packet = serde_json::to_string(&seal(&self.identity, peer, &m)?)?;
+         db.execute(
+             "INSERT INTO outgoing(id,peer,body,packet,digest,state,issued) VALUES(?,?,?,?,?,'queued',?)",
+             params![
+@@ -237,7 +237,7 @@
+             |r| r.get(0),
+         )?;
+         ensure!(allowed, "unpaired sender");
+-        let m = open(&self.secret, p)?;
++        let m = open(&self.identity, p)?;
+         ensure!(
+             !matches!(m.body, Body::Collect { .. }),
+             "collection requires a query frame"
+@@ -311,7 +311,7 @@
+             None
+         } else {
+             Some(seal(
+-                &self.secret,
++                &self.identity,
+                 &p.from,
+                 &Message {
+                     id: ack_id,
+@@ -331,7 +331,7 @@
+         Ok(response)
+     }
+     pub fn answer_collection(&self, packet: &Packet) -> Result<Option<Packet>> {
+-        let Body::Collect { request } = open(&self.secret, packet)?.body else {
++        let Body::Collect { request } = open(&self.identity, packet)?.body else {
+             bail!("expected collection request");
+         };
+         // Authorization and selection share a database snapshot. The caller supplies no return address.
+@@ -538,11 +538,11 @@
+             })
+             .collect::<Result<_>>()?;
+         let (a, b, c) = (&profiles[0], &profiles[1], &profiles[2]);
+-        let pk_a = public(&a.secret)?;
+-        let pk_b = public(&b.secret)?;
+-        b.pair("origin", &pk_a, "return-only")?;
+-        b.pair("other", &public(&c.secret)?, "return-only")?;
+-        a.pair("dest", &pk_b, "socket:/tmp/unused.sock")?;
++        let pk_a = &a.identity.public;
++        let pk_b = &b.identity.public;
++        b.pair("origin", pk_a, "return-only")?;
++        b.pair("other", &c.identity.public, "return-only")?;
++        a.pair("dest", pk_b, "socket:/tmp/unused.sock")?;
+         let id = Uuid::new_v4().to_string();
+         a.ask(
+             "dest",
+@@ -562,8 +562,8 @@
+         b.reply("origin", &id, "answer", None)?;
+         let query = |st: &Store, req: &str| {
+             seal(
+-                &st.secret,
+-                &pk_b,
++                &st.identity,
++                pk_b,
+                 &Message {
+                     id: Uuid::new_v4().to_string(),
+                     issued: now(),
+@@ -581,7 +581,7 @@
+         let own = query(a, &id)?;
+         let found = b.answer_collection(&own)?.unwrap();
+         assert!(
+-            matches!(open(&a.secret,&found)?.body,Body::Reply{request,answer,..} if request==id && answer=="answer")
++            matches!(open(&a.identity,&found)?.body,Body::Reply{request,answer,..} if request==id && answer=="answer")
+         );
+         assert!(b.receive(&own, false).is_err());
+         b.db.execute("UPDATE peers SET enabled=0 WHERE name='origin'", [])?;
+--- a/src/wire.rs
++++ b/src/wire.rs
+@@ -5,7 +5,10 @@
+ };
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+-use std::time::{SystemTime, UNIX_EPOCH};
++use std::{
++    cell::{RefCell, RefMut},
++    time::{SystemTime, UNIX_EPOCH},
++};
+ use uuid::Uuid;
+ 
+ pub const MAX_FILE: usize = 128 * 1024;
+@@ -29,10 +32,42 @@
+ pub fn new_secret() -> String {
+     hex::encode(SecretKey::generate(&mut OsRng).to_bytes())
+ }
+-pub fn public(secret: &str) -> Result<String> {
+-    Ok(hex::encode(
+-        SecretKey::from(key(secret)?).public_key().as_bytes(),
+-    ))
++pub struct Identity {
++    private: SecretKey,
++    pub public: String,
++    last_peer: RefCell<Option<(String, SalsaBox)>>,
++}
++
++impl Identity {
++    pub fn load(secret: &str) -> Result<Self> {
++        let private = SecretKey::from(key(secret)?);
++        Ok(Self {
++            public: hex::encode(private.public_key().as_bytes()),
++            private,
++            last_peer: RefCell::new(None),
++        })
++    }
++
++    // Keep one derived key per connection, even for profiles with many peers.
++    // Permission to use a route is still checked against SQLite.
++    fn cipher(&self, other: &str) -> Result<RefMut<'_, SalsaBox>> {
++        let mut last = self.last_peer.borrow_mut();
++        if last.as_ref().is_none_or(|(peer, _)| peer != other) {
++            let peer = key(other)?;
++            let dh = x25519_dalek::x25519(self.private.to_bytes(), peer);
++            ensure!(dh != [0u8; 32], "invalid low-order peer key");
++            let cipher = SalsaBox::new(&PublicKey::from(peer), &self.private);
++            *last = Some((other.to_owned(), cipher));
++        }
++        Ok(RefMut::map(last, |entry| {
++            &mut entry.as_mut().expect("peer key initialized").1
++        }))
++    }
++
++    pub fn validate_peer(&self, other: &str) -> Result<()> {
++        self.cipher(other)?;
++        Ok(())
++    }
+ }
+ #[derive(Clone, Serialize, Deserialize, PartialEq)]
+ #[serde(deny_unknown_fields)]
+@@ -156,42 +191,32 @@
+     pub nonce: String,
+     pub sealed: String,
+ }
+-fn cipher(secret: &str, other: &str) -> Result<SalsaBox> {
+-    let peer = key(other)?;
+-    // Reject non-contributory keys at pair time as well as on use.
+-    let own = SecretKey::from(key(secret)?);
+-    let dh = x25519_dalek::x25519(own.to_bytes(), peer);
+-    ensure!(dh != [0u8; 32], "invalid low-order peer key");
+-    Ok(SalsaBox::new(&PublicKey::from(peer), &own))
+-}
+-pub fn validate_peer(secret: &str, other: &str) -> Result<()> {
+-    cipher(secret, other)?;
+-    Ok(())
+-}
+-pub fn seal(secret: &str, to: &str, m: &Message) -> Result<Packet> {
+-    let from = public(secret)?;
++pub fn seal(identity: &Identity, to: &str, m: &Message) -> Result<Packet> {
++    let from = &identity.public;
+     let nonce = SalsaBox::generate_nonce(&mut OsRng);
+     let plaintext = serde_json::to_vec(&(1u8, &from, to, m))?;
+-    let sealed = cipher(secret, to)?
++    let sealed = identity
++        .cipher(to)?
+         .encrypt(&nonce, plaintext.as_ref())
+         .context("encrypt")?;
+     Ok(Packet {
+         version: 1,
+-        from,
++        from: from.clone(),
+         to: to.into(),
+         nonce: hex::encode(nonce),
+         sealed: hex::encode(sealed),
+     })
+ }
+-pub fn open(secret: &str, p: &Packet) -> Result<Message> {
++pub fn open(identity: &Identity, p: &Packet) -> Result<Message> {
+     ensure!(
+-        p.version == 1 && p.to == public(secret)?,
++        p.version == 1 && p.to == identity.public,
+         "wrong recipient or version"
+     );
+     let nonce: [u8; 24] = hex::decode(&p.nonce)?
+         .try_into()
+         .map_err(|_| anyhow::anyhow!("invalid nonce"))?;
+-    let bytes = cipher(secret, &p.from)?
++    let bytes = identity
++        .cipher(&p.from)?
+         .decrypt((&nonce).into(), hex::decode(&p.sealed)?.as_ref())
+         .context("invalid authentication")?;
+     let (v, from, to, m): (u8, String, String, Message) = serde_json::from_slice(&bytes)?;
+--- a/src/transport.rs
++++ b/src/transport.rs
+@@ -146,7 +146,7 @@
+         "collection requires an SSH or socket route"
+     );
+     let query = seal(
+-        &st.secret,
++        &st.identity,
+         &peer,
+         &Message {
+             id: uuid::Uuid::new_v4().to_string(),
+@@ -162,7 +162,7 @@
+     if !response["reply"].is_null() {
+         let packet: Packet = serde_json::from_value(response["reply"].clone())?;
+         ensure!(packet.from == peer, "unexpected return peer");
+-        let m = open(&st.secret, &packet)?;
++        let m = open(&st.identity, &packet)?;
+         ensure!(
+             matches!(m.body,Body::Reply{ref request,..} if request==id),
+             "unexpected return request"
+@@ -202,7 +202,7 @@
+         } else {
+             let ack: Packet = serde_json::from_value(value["ack"].clone())
+                 .context("peer did not return authenticated receipt")?;
+-            let m = open(&st.secret, &ack)?;
++            let m = open(&st.identity, &ack)?;
+             ensure!(
+                 matches!(m.body,Body::Receipt{message,..} if message==id),
+                 "unexpected receipt"
+--- a/src/worker.rs
++++ b/src/worker.rs
+@@ -307,14 +307,13 @@
+         let home = tmp.path().join("profile");
+         store::init(&home, "manual", "worker", tmp.path(), None)?;
+         let st = Store::load(&home)?;
+-        let source = wire::new_secret();
+-        let pk = wire::public(&source)?;
+-        st.pair("source", &pk, "return-only")?;
++        let source = wire::Identity::load(&wire::new_secret())?;
++        st.pair("source", &source.public, "return-only")?;
+         let id = Uuid::new_v4().to_string();
+         st.receive(
+             &wire::seal(
+                 &source,
+-                &wire::public(&st.secret)?,
++                &st.identity.public,
+                 &Message {
+                     id: id.clone(),
+                     issued: wire::now(),

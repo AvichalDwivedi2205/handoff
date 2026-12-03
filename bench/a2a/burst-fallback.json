@@ -1,0 +1,641 @@
+{
+  "seed": 782918,
+  "connection_pools": "one per arm",
+  "concurrencies": [
+    1,
+    8
+  ],
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "node": null,
+  "httpx": "0.29.0",
+  "sdk_versions": {},
+  "binaries": {
+    "poll fallback": "0e3ef7dbbdcfe929d964d009ddb005c5ce83fd113ff62081762f744887db0676"
+  },
+  "blocks": [
+    {
+      "samples": [
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 1,
+          "ms": 760.797125,
+          "worker_claim_ms": 269.239834
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1265.81575,
+          "worker_claim_ms": 587.233875
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1267.71275,
+          "worker_claim_ms": 589.340708
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1268.025083,
+          "worker_claim_ms": 591.081333
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1269.18925,
+          "worker_claim_ms": 592.866125
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1265.760041,
+          "worker_claim_ms": 594.617458
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1268.803166,
+          "worker_claim_ms": 596.144958
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1268.805708,
+          "worker_claim_ms": 597.593792
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1268.900125,
+          "worker_claim_ms": 598.585667
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 1,
+          "ms": 762.454583,
+          "worker_claim_ms": 259.071833
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1269.46025,
+          "worker_claim_ms": 573.211458
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1269.803458,
+          "worker_claim_ms": 575.400708
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1271.810375,
+          "worker_claim_ms": 582.015125
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1273.192041,
+          "worker_claim_ms": 579.637208
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1271.434125,
+          "worker_claim_ms": 575.822458
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1270.116,
+          "worker_claim_ms": 583.361042
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1270.309083,
+          "worker_claim_ms": 581.755708
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1270.543333,
+          "worker_claim_ms": 576.041791
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 1,
+          "ms": 764.720916,
+          "worker_claim_ms": 228.483375
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1267.805417,
+          "worker_claim_ms": 546.004042
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1267.466167,
+          "worker_claim_ms": 547.25925
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1271.763584,
+          "worker_claim_ms": 552.393667
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1267.535417,
+          "worker_claim_ms": 550.492459
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1267.206208,
+          "worker_claim_ms": 547.140625
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1269.218,
+          "worker_claim_ms": 553.652209
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1269.252417,
+          "worker_claim_ms": 551.611042
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1265.398791,
+          "worker_claim_ms": 547.103583
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 1,
+          "ms": 760.870292,
+          "worker_claim_ms": 209.370084
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.2515,
+          "worker_claim_ms": 532.973459
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.216084,
+          "worker_claim_ms": 534.868084
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.352875,
+          "worker_claim_ms": 536.876833
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1260.861583,
+          "worker_claim_ms": 536.150916
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1261.543875,
+          "worker_claim_ms": 534.952833
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.163042,
+          "worker_claim_ms": 537.204584
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.141459,
+          "worker_claim_ms": 536.61575
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1260.777541,
+          "worker_claim_ms": 534.993458
+        }
+      ],
+      "batches": [
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 1,
+          "ms": 760.952959
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1271.705583
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 1,
+          "ms": 762.621125
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1274.900125
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 1,
+          "ms": 764.921958
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1273.583833
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 1,
+          "ms": 760.967416
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1263.407416
+        }
+      ],
+      "reconnect": {
+        "poll fallback": {
+          "client_reconnected": true,
+          "completed_task_recovered_after_server_restart": true
+        }
+      }
+    },
+    {
+      "samples": [
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 1,
+          "ms": 761.03225,
+          "worker_claim_ms": 271.313541
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1269.7145,
+          "worker_claim_ms": 590.375625
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1270.099292,
+          "worker_claim_ms": 592.031917
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1272.140667,
+          "worker_claim_ms": 593.401042
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1272.066875,
+          "worker_claim_ms": 594.642834
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1270.860125,
+          "worker_claim_ms": 596.193875
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1272.902083,
+          "worker_claim_ms": 597.297333
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1270.633541,
+          "worker_claim_ms": 598.464458
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1271.401334,
+          "worker_claim_ms": 598.839334
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 1,
+          "ms": 765.644417,
+          "worker_claim_ms": 257.960708
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1268.056875,
+          "worker_claim_ms": 565.645209
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1267.519416,
+          "worker_claim_ms": 568.30625
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1270.262125,
+          "worker_claim_ms": 576.03475
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1266.998875,
+          "worker_claim_ms": 573.680125
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1266.840625,
+          "worker_claim_ms": 569.167333
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1268.649167,
+          "worker_claim_ms": 578.041583
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1267.650417,
+          "worker_claim_ms": 575.902
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1264.61075,
+          "worker_claim_ms": 569.120416
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 1,
+          "ms": 759.243583,
+          "worker_claim_ms": 236.585375
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1263.735792,
+          "worker_claim_ms": 562.047125
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1262.078458,
+          "worker_claim_ms": 562.434708
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1262.468708,
+          "worker_claim_ms": 564.293708
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1262.03875,
+          "worker_claim_ms": 563.582917
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1262.926167,
+          "worker_claim_ms": 562.267625
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1262.327958,
+          "worker_claim_ms": 564.467917
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1262.365416,
+          "worker_claim_ms": 563.830291
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1261.283167,
+          "worker_claim_ms": 562.221458
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 1,
+          "ms": 759.617834,
+          "worker_claim_ms": 229.9305
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.914833,
+          "worker_claim_ms": 550.134333
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1264.424083,
+          "worker_claim_ms": 550.667375
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.940875,
+          "worker_claim_ms": 553.07
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1263.842625,
+          "worker_claim_ms": 551.920167
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1263.48925,
+          "worker_claim_ms": 550.642084
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.352208,
+          "worker_claim_ms": 554.092708
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1262.367458,
+          "worker_claim_ms": 553.057792
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1261.960791,
+          "worker_claim_ms": 550.43175
+        }
+      ],
+      "batches": [
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 1,
+          "ms": 761.162125
+        },
+        {
+          "arm": "poll fallback",
+          "round": 0,
+          "concurrency": 8,
+          "ms": 1275.07325
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 1,
+          "ms": 765.860875
+        },
+        {
+          "arm": "poll fallback",
+          "round": 1,
+          "concurrency": 8,
+          "ms": 1271.881291
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 1,
+          "ms": 759.3465
+        },
+        {
+          "arm": "poll fallback",
+          "round": 2,
+          "concurrency": 8,
+          "ms": 1264.101667
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 1,
+          "ms": 759.724459
+        },
+        {
+          "arm": "poll fallback",
+          "round": 3,
+          "concurrency": 8,
+          "ms": 1264.902875
+        }
+      ],
+      "reconnect": {
+        "poll fallback": {
+          "client_reconnected": true,
+          "completed_task_recovered_after_server_restart": true
+        }
+      }
+    }
+  ]
+}

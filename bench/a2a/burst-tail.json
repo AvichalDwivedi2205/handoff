@@ -1,0 +1,114 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "binary_sha256": "0e3ef7dbbdcfe929d964d009ddb005c5ce83fd113ff62081762f744887db0676",
+  "seed": 782917,
+  "threshold_ms": 250,
+  "rounds_per_start": 200,
+  "gated_control": {
+    "verified": 8,
+    "max_request_ms": 270.386334,
+    "snapshots": [
+      {
+        "round": 0,
+        "elapsed_ms": 251.15887500578538,
+        "unix_seconds": 1796219624.021194,
+        "states": [
+          {
+            "origin": "received",
+            "origin_next_attempt": 0,
+            "at_worker_profile": true,
+            "claim": "held",
+            "reply_custody": null,
+            "reply_next_attempt": null,
+            "answer_at_origin": false
+          },
+          {
+            "origin": "received",
+            "origin_next_attempt": 0,
+            "at_worker_profile": true,
+            "claim": null,
+            "reply_custody": null,
+            "reply_next_attempt": null,
+            "answer_at_origin": false
+          },
+          {
+            "origin": "received",
+            "origin_next_attempt": 0,
+            "at_worker_profile": true,
+            "claim": null,
+            "reply_custody": null,
+            "reply_next_attempt": null,
+            "answer_at_origin": false
+          },
+          {
+            "origin": "received",
+            "origin_next_attempt": 0,
+            "at_worker_profile": true,
+            "claim": null,
+            "reply_custody": null,
+            "reply_next_attempt": null,
+            "answer_at_origin": false
+          },
+          {
+            "origin": "received",
+            "origin_next_attempt": 0,
+            "at_worker_profile": true,
+            "claim": null,
+            "reply_custody": null,
+            "reply_next_attempt": null,
+            "answer_at_origin": false
+          },
+          {
+            "origin": "received",
+            "origin_next_attempt": 0,
+            "at_worker_profile": true,
+            "claim": null,
+            "reply_custody": null,
+            "reply_next_attempt": null,
+            "answer_at_origin": false
+          },
+          {
+            "origin": "received",
+            "origin_next_attempt": 0,
+            "at_worker_profile": true,
+            "claim": null,
+            "reply_custody": null,
+            "reply_next_attempt": null,
+            "answer_at_origin": false
+          },
+          {
+            "origin": "received",
+            "origin_next_attempt": 0,
+            "at_worker_profile": true,
+            "claim": null,
+            "reply_custody": null,
+            "reply_next_attempt": null,
+            "answer_at_origin": false
+          }
+        ]
+      }
+    ]
+  },
+  "starts": [
+    {
+      "verified": 1600,
+      "max_request_ms": 16.011958,
+      "snapshots": []
+    },
+    {
+      "verified": 1600,
+      "max_request_ms": 17.510792,
+      "snapshots": []
+    },
+    {
+      "verified": 1600,
+      "max_request_ms": 16.128708,
+      "snapshots": []
+    },
+    {
+      "verified": 1600,
+      "max_request_ms": 18.344541,
+      "snapshots": []
+    }
+  ]
+}

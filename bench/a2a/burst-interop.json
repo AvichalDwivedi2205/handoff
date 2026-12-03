@@ -1,0 +1,72 @@
+[
+  {
+    "origin_build": "0.6",
+    "linux_peer_build": "0.5",
+    "outcomes": [
+      {
+        "outbound_only": true,
+        "simple_ssh_cmp_correct": true,
+        "remote_os": "Linux 7.0.0-34-generic aarch64",
+        "case": "match",
+        "authenticated_receipt": true,
+        "returned_correct_verdict": true
+      },
+      {
+        "outbound_only": true,
+        "simple_ssh_cmp_correct": true,
+        "remote_os": "Linux 7.0.0-34-generic aarch64",
+        "case": "different",
+        "authenticated_receipt": true,
+        "returned_correct_verdict": true
+      }
+    ]
+  },
+  {
+    "origin_build": "0.5",
+    "linux_peer_build": "0.6",
+    "outcomes": [
+      {
+        "outbound_only": true,
+        "simple_ssh_cmp_correct": true,
+        "remote_os": "Linux 7.0.0-34-generic aarch64",
+        "case": "match",
+        "authenticated_receipt": true,
+        "returned_correct_verdict": true
+      },
+      {
+        "outbound_only": true,
+        "simple_ssh_cmp_correct": true,
+        "remote_os": "Linux 7.0.0-34-generic aarch64",
+        "case": "different",
+        "authenticated_receipt": true,
+        "returned_correct_verdict": true
+      }
+    ]
+  },
+  {
+    "sdk_mixed_version_checks": {
+      "new_origin": [
+        "PASS blocking offline send timed out with the original recoverable task ID",
+        "PASS Python A2A SDK, offline send, eight concurrent replays, restart, scoped access, exact reply and one wake",
+        "PASS portable MCP-to-A2A bridge, discovery, ask and status through official Python clients",
+        "PASS JavaScript A2A SDK, resumed Python task and completed a separate blocking send",
+        "PASS MCP bridge called a separate HTTP+JSON JavaScript SDK agent, receiving a direct message",
+        "PASS running gateway observed peer revocation on reads and sends"
+      ],
+      "old_origin": [
+        "PASS Python A2A SDK, offline send, eight concurrent replays, restart, scoped access, exact reply and one wake",
+        "PASS portable MCP-to-A2A bridge, discovery, ask and status through official Python clients",
+        "PASS JavaScript A2A SDK, resumed Python task and completed a separate blocking send",
+        "PASS MCP bridge called a separate HTTP+JSON JavaScript SDK agent, receiving a direct message",
+        "PASS running gateway observed peer revocation on reads and sends"
+      ]
+    },
+    "worker_checks": [
+      "PASS lost claim response, renewal, expired and released worker fencing, completion replay after reconnect",
+      "PASS dropped both MCP acknowledgements, killed the worker, recovered the original committed reply",
+      "PASS sender listener offline throughout processing; 1024 queued replies arrived after restart",
+      "PASS 1024/1024 distinct exact replies with 16 concurrent MCP workers; oldest item recovered beyond the 100-item display",
+      "PASS peer isolation, attachment exclusion, owner override, selective suspension, re-enable fencing and peer revocation"
+    ]
+  }
+]

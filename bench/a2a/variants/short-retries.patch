@@ -1,0 +1,57 @@
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -3,11 +3,12 @@
+ use rusqlite::{Connection, OptionalExtension, params};
+ use serde_json::{Value, json};
+ use std::{
++    cell::Cell,
+     fs,
+     io::Read,
+     os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt},
+     path::{Path, PathBuf},
+-    time::Duration,
++    time::{Duration, Instant},
+ };
+ use uuid::Uuid;
+ 
+@@ -15,6 +16,31 @@
+     pub db: Connection,
+     pub secret: String,
+     pub home: PathBuf,
++}
++
++// Profile writes are short and originate in several processes. Give a waiting
++// writer another chance promptly, then back off when a lock is long-lived.
++fn retry_busy(attempt: i32) -> bool {
++    thread_local! { static START: Cell<Option<Instant>> = const { Cell::new(None) }; }
++    let now = Instant::now();
++    let start = START.with(|slot| {
++        if attempt == 0 {
++            slot.set(Some(now));
++        }
++        slot.get().unwrap_or(now)
++    });
++    let remaining = Duration::from_secs(5).saturating_sub(now.duration_since(start));
++    if remaining.is_zero() {
++        return false;
++    }
++    let micros = match attempt {
++        0..=7 => 150,
++        8..=15 => 500,
++        16..=23 => 2_000,
++        _ => 25_000,
++    };
++    std::thread::sleep(remaining.min(Duration::from_micros(micros)));
++    true
+ }
+ pub fn init(
+     home: &Path,
+@@ -123,7 +149,7 @@
+             home.join("state.db"),
+             rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE,
+         )?;
+-        db.busy_timeout(Duration::from_secs(5))?;
++        db.busy_handler(Some(retry_busy))?;
+         db.execute_batch("PRAGMA synchronous=FULL")?;
+         let secret = db.query_row("SELECT secret FROM config", [], |r| r.get(0))?;
+         Ok(Self {
