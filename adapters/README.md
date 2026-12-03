@@ -69,7 +69,7 @@ Register this command in an MCP host that can launch a stdio process. Point `HAN
   "mcpServers": {
     "handoff": {
       "command": "uv",
-      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/a718f84185690bd14e753b7670adcd92f5f56cd0/adapters/remote_mcp.py"],
+      "args": ["run", "--script", "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/1660767f75bb198ce3a8cab3c7978e174061240c/adapters/remote_mcp.py"],
       "env": {
         "HANDOFF_AGENT_URL": "http://127.0.0.1:8731",
         "HANDOFF_A2A_TOKEN": "<gateway credential>"
@@ -79,7 +79,7 @@ Register this command in an MCP host that can launch a stdio process. Point `HAN
 }
 ~~~
 
-The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. On one Apple Silicon Mac with uv and Python already installed, a scripted MCP client in an empty directory started this public bridge and received the exact reply from an independent local JS agent in 4.90 seconds from launching uv with an empty uv cache. A second launch using the populated cache took 0.56 seconds. These two observations exclude installation of uv, Python and the measuring client. [Measured startup path and source digest](../bench/a2a/portable-start-repeat.json) · [Reproduction](../bench/a2a/portable_start.py) The same configuration shape works with a third-party JSON-RPC or HTTP+JSON service that provides a compatible Agent Card. An unauthenticated service can omit the token. The bridge restricts discovery and credentials to the configured HTTPS origin or an HTTP loopback tunnel. Every new bridge process discovers the agent on its first call.
+The bridge needs uv, Python 3.11 or later, and access to the configured endpoint. A checked-out script also works. Replace the pinned URL with its absolute local path, using the local Windows path on Windows. The bridge connects to a compatible third-party JSON-RPC or HTTP+JSON service and restricts discovery and optional bearer credentials to the configured HTTPS origin or HTTP loopback tunnel. Every new bridge process discovers the agent on its first call. On one Apple Silicon Mac with uv and Python already installed, the pinned command returned an independent local JavaScript agent’s exact reply in 5.37 seconds from launching uv with an empty cache and 0.53 seconds with a warm cache. [Startup observations and source digest](../bench/a2a/stream-install-bridge.json) · [Reproduction](../bench/a2a/portable_start.py)
 
 Call `a2a_ask(text, message_id)` to send a new request or `a2a_status(task_id)` to read an existing task. By default both return the first observation. Store the message ID before sending and keep any returned task ID. Retry semantics for third-party agents depend on that service.
 
@@ -87,7 +87,11 @@ When a task returns `TASK_STATE_INPUT_REQUIRED`, show the user the question in `
 
 If several people or agents may answer the same task, also pass `expected_question_id` from the exact `status.message.messageId` the user saw. On a supporting endpoint, the gateway checks the open question while committing the new turn. Repeating an already accepted message remains safe even after the task moves on. The bridge checks the Agent Card and confirms activation with a read before sending the guarded decision. If the question has changed, read the new question and seek a fresh decision. Standard calls without the optional field remain available across A2A endpoints. [Question binding extension](../extensions/question-binding-v1.md)
 
-For a caller that needs the answer in the current conversation, add `"wait_seconds": 30` to either tool. The bridge follows an accepted task through submitted and working states for up to 45 seconds, using that task ID for status reads. A direct message, a completed task, or a request for input or authorization returns immediately. If the observation window expires, the caller gets the last confirmed task snapshot with its ID. It can resume with `a2a_status` without resending the request. The wait begins after the initial submission or status read has returned. If the connection drops during that wait, the bridge retries only the status read within the same deadline. If a client already saves task IDs and knows when connectivity returns, it can use one status call at reconnection. [Native and disconnect measurements](../bench/a2a/native-effect.md)
+For an answer in the current conversation, add `"wait_seconds": 30` to either tool. By default the wait starts after the first send or status read and can last up to 45 seconds. A direct message, completed task or question returns immediately. If time runs out, the caller gets the last verified full task snapshot and can resume with `a2a_status`.
+
+On a streaming endpoint the bridge subscribes after acceptance. Following a terminal status update, it reads the complete task so the caller receives the full artifact or current question. After a broken stream it checks the task and can subscribe once more. A silent stream gets a final read shortly before the deadline. Endpoints without streaming use bounded polling. [Device results for delayed answers and dropped streams](../bench/a2a/stream-observation.md)
+
+**To reduce requests on a streaming endpoint**, set `"HANDOFF_A2A_STREAM_SEND": "1"` in the ordinary bridge’s MCP `env` and supply a positive `wait_seconds` to `a2a_ask`. The call starts its wait budget with the streaming submission. It sends once and can recover using task reads after receiving a task ID. If the first response is lost, the tool reports uncertainty with the original message ID. Check the destination before retrying. Guarded decisions, the confirmed-choice server, immediate sends and non-streaming endpoints use ordinary submission. [Matched two-device comparison](../bench/a2a/stream-submit-device.md)
 
 ### Show the question in the host
 
@@ -104,7 +108,7 @@ For a role that needs fresh owner input on every paused task, register this conn
       "command": "uv",
       "args": [
         "tool", "run", "--from",
-        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@a718f84185690bd14e753b7670adcd92f5f56cd0#subdirectory=adapters",
+        "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@1660767f75bb198ce3a8cab3c7978e174061240c#subdirectory=adapters",
         "handoff-confirmed-choices"
       ],
       "env": {
@@ -129,7 +133,7 @@ In a trusted Codex project, save the following in `.codex/config.toml`. Start Co
 command = "uv"
 args = [
   "tool", "run", "--from",
-  "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@a718f84185690bd14e753b7670adcd92f5f56cd0#subdirectory=adapters",
+  "handoff-confirmed-choices @ git+https://github.com/AvichalDwivedi2205/handoff.git@1660767f75bb198ce3a8cab3c7978e174061240c#subdirectory=adapters",
   "handoff-confirmed-choices",
 ]
 env_vars = ["HANDOFF_AGENT_URL", "HANDOFF_CHOICES_JSON", "HANDOFF_A2A_TOKEN"]
