@@ -1,0 +1,65 @@
+{
+  "sdk_commit": "c746bfd5e4db3806d423d0cea15dbf0919f9bbfa",
+  "go_compiler": "go1.27.4",
+  "go_build_dependencies": [
+    "dep\tgithub.com/a2aproject/a2a-go/v2\tv2.9.0\th1:BmpIVxF1UrB6mmWj1Mg3nFujvLDPWhs8rGEf9QqGbUk=",
+    "dep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=",
+    "dep\tgolang.org/x/mod\tv0.41.0\th1:qJmnOUb4YB+FsEuM3HcWucdZASCPGhsX6uljO6pog0c="
+  ],
+  "python_sdk": "1.4.0",
+  "go_client_sha256": "252dc45db25ae5970655ac288e03b882f57f8e88c407f286b7e179609ef9a2e0",
+  "mac_gateway_sha256": "801403afb9c3adf238d79551db0d7c44ef73672e0a34c23922af14d609174955",
+  "receiver_source_sha256": "03accfa5553d532c13c915d64acef5fc0b43239a5e995c1cb417385925f4b43c",
+  "fixture_sha256": {
+    "main.go": "b4b9c8d3228674d6f705804867cb660da6649031be3005b47ea411aafcd74895",
+    "go.mod": "dc7a97564d31e225e7f559028c493a6c6644336bdd0c00f02b842d7257846dff",
+    "go.sum": "3d875f85c3f710284d12866358942eb9d0cd265f214cf5245d3f2e62e0237777",
+    "plan.md": "e3b8e4fb51d2e500ad2b40b288377a569870abc6e080425c235c537316972b69",
+    "run.py": "121281ec45fee9faff78f648731a6b4a00585871ba972c3c98d3061c40120443"
+  },
+  "arms": [
+    {
+      "arm": "go",
+      "stage": "complete",
+      "passed": true,
+      "question_events": [
+        "task",
+        "status"
+      ],
+      "answer_events": [
+        "task",
+        "artifact",
+        "status"
+      ],
+      "typed_terminal_error": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "receipt_matches": true,
+      "model_calls": 1,
+      "committed_selections": 1
+    },
+    {
+      "arm": "python",
+      "stage": "complete",
+      "passed": true,
+      "question_events": [
+        "task",
+        "status"
+      ],
+      "answer_events": [
+        "task",
+        "artifact",
+        "status"
+      ],
+      "typed_terminal_error": true,
+      "application_rows": 1,
+      "ledger_root_matches": true,
+      "choice_matches": true,
+      "receipt_matches": true,
+      "model_calls": 1,
+      "committed_selections": 1
+    }
+  ],
+  "linux_binary_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df"
+}
