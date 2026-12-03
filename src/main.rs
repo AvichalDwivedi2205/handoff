@@ -114,6 +114,8 @@ enum Cmd {
         peer: String,
         id: String,
         answer: String,
+        #[arg(long, value_enum)]
+        state: Option<wire::TurnState>,
     },
     Check {
         peer: String,
@@ -421,7 +423,15 @@ fn run() -> Result<()> {
         )?,
         Cmd::Inbox { id } => st.inbox(id.as_deref())?,
         Cmd::Read { peer, id } => st.read(&peer, &id)?,
-        Cmd::Reply { peer, id, answer } => deliver(&st, st.reply(&peer, &id, &answer, None)?)?,
+        Cmd::Reply {
+            peer,
+            id,
+            answer,
+            state,
+        } => deliver(
+            &st,
+            st.respond(&peer, &worker::Response::new(state, &answer).body(&id))?,
+        )?,
         Cmd::Check { peer, id } => deliver(&st, st.check(&peer, &id)?)?,
         Cmd::ObservationAccess { peer, access } => {
             observation::set_access(&st, &peer, matches!(access, Access::Enable))?
@@ -490,9 +500,7 @@ fn run() -> Result<()> {
                         answer,
                         state,
                     } => {
-                        let response = state.map_or(worker::Response::Answer(&answer), |s| {
-                            worker::Response::Status(s, &answer)
-                        });
+                        let response = worker::Response::new(state, &answer);
                         worker.respond(&st, &claim_id.to_string(), response, false)?
                     }
                 }

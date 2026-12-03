@@ -20,7 +20,14 @@ pub enum Response<'a> {
     Status(wire::TurnState, &'a str),
 }
 
-impl Response<'_> {
+impl<'a> Response<'a> {
+    pub fn new(state: Option<wire::TurnState>, text: &'a str) -> Self {
+        match state {
+            Some(state) => Self::Status(state, text),
+            None => Self::Answer(text),
+        }
+    }
+
     fn fingerprint(self) -> String {
         match self {
             Self::Answer(text) => wire::hash(text.as_bytes()),
@@ -29,7 +36,7 @@ impl Response<'_> {
             }
         }
     }
-    fn body(self, request: &str) -> wire::Body {
+    pub fn body(self, request: &str) -> wire::Body {
         match self {
             Self::Answer(text) => wire::Body::Reply {
                 request: request.into(),
@@ -591,9 +598,6 @@ impl Worker {
         Ok(json!({"completed":completed,"next":next}))
     }
 
-    pub fn complete(&self, st: &Store, id: &str, answer: &str, claim_next: bool) -> Result<Value> {
-        self.respond(st, id, Response::Answer(answer), claim_next)
-    }
     pub fn respond(
         &self,
         st: &Store,
@@ -729,7 +733,10 @@ mod tests {
             "CREATE TEMP TRIGGER fault BEFORE UPDATE OF state ON worker_claims
             WHEN NEW.state='completed' BEGIN SELECT RAISE(ABORT,'simulated commit failure'); END;",
         )?;
-        assert!(w.complete(&st, &claim_id, "answer", false).is_err());
+        assert!(
+            w.respond(&st, &claim_id, Response::Answer("answer"), false)
+                .is_err()
+        );
         let queued = || {
             st.db.query_row(
                 "SELECT count(*) FROM outgoing WHERE json_extract(body,'$.kind')='reply'",
@@ -748,7 +755,10 @@ mod tests {
             "CREATE TEMP TRIGGER fault BEFORE INSERT ON worker_successors
              BEGIN SELECT RAISE(ABORT,'simulated successor failure'); END;",
         )?;
-        assert!(w.complete(&st, &claim_id, "answer", true).is_err());
+        assert!(
+            w.respond(&st, &claim_id, Response::Answer("answer"), true)
+                .is_err()
+        );
         assert_eq!(queued()?, 0);
         assert_eq!(
             w.claim_once(&st, &claim_id, None)?.unwrap()["state"],
@@ -795,9 +805,15 @@ mod tests {
         )?;
         assert_eq!(count, 0);
         st.db.execute_batch("DROP TRIGGER fault")?;
-        let done = w.complete(&st, &claim_id, "answer", false)?;
-        assert_eq!(w.complete(&st, &claim_id, "answer", false)?, done);
-        assert!(w.complete(&st, &claim_id, "answer", true).is_err());
+        let done = w.respond(&st, &claim_id, Response::Answer("answer"), false)?;
+        assert_eq!(
+            w.respond(&st, &claim_id, Response::Answer("answer"), false)?,
+            done
+        );
+        assert!(
+            w.respond(&st, &claim_id, Response::Answer("answer"), true)
+                .is_err()
+        );
         assert_eq!(queued()?, 1);
         Ok(())
     }

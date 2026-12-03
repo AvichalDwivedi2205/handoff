@@ -23,9 +23,9 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
             ),
             (
                 "handoff_answer_notice",
-                "Return an answer to this session's open request.",
+                "Answer the open request, request input, or report cancellation.",
                 &["answer"],
-                &[],
+                &["state"],
             ),
         ]
     } else if worker.is_some() {
@@ -96,9 +96,9 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
             ),
             (
                 "handoff_reply",
-                "Return a response to the pinned origin. It will be labeled as a peer report.",
+                "Answer the pinned origin. Set state to input_required to ask for input or canceled to report cancellation.",
                 &["peer", "id", "answer"],
-                &[],
+                &["state"],
             ),
             (
                 "handoff_check",
@@ -151,6 +151,13 @@ fn call(
             .as_str()
             .with_context(|| format!("expected string: {key}"))
     };
+    let response = || -> Result<crate::worker::Response<'_>> {
+        let state = args
+            .get("state")
+            .map(|v| serde_json::from_value(v.clone()))
+            .transpose()?;
+        Ok(crate::worker::Response::new(state, s("answer")?))
+    };
     let wait = args
         .get("wait_seconds")
         .map(|v| {
@@ -167,8 +174,12 @@ fn call(
                 "handoff_open_notice" if fields.is_empty() => {
                     worker.claim(st, &claim_id, Some(rid), 0, cancelled)
                 }
-                "handoff_answer_notice" if fields.len() == 1 => {
-                    worker.complete(st, &claim_id, s("answer")?, false)
+                "handoff_answer_notice"
+                    if fields
+                        .keys()
+                        .all(|k| matches!(k.as_str(), "answer" | "state")) =>
+                {
+                    worker.respond(st, &claim_id, response()?, false)
                 }
                 _ => bail!("operation outside the bound notice"),
             };
@@ -228,14 +239,7 @@ fn call(
                     .map(|v| v.as_bool().context("claim_next must be a boolean"))
                     .transpose()?
                     .unwrap_or(false);
-                let text = s("answer")?;
-                let response = match args.get("state") {
-                    None => crate::worker::Response::Answer(text),
-                    Some(v) => {
-                        crate::worker::Response::Status(serde_json::from_value(v.clone())?, text)
-                    }
-                };
-                worker.respond(st, &claim_id, response, next)
+                worker.respond(st, &claim_id, response()?, next)
             }
             _ => bail!("unknown worker tool"),
         };
@@ -276,7 +280,7 @@ fn call(
         ),
         "handoff_inbox" => st.inbox(args.get("id").map(|_| s("id")).transpose()?),
         "handoff_read" => st.read(s("peer")?, s("id")?),
-        "handoff_reply" => deliver(st, st.reply(s("peer")?, s("id")?, s("answer")?, None)?),
+        "handoff_reply" => deliver(st, st.respond(s("peer")?, &response()?.body(s("id")?))?),
         "handoff_check" => deliver(st, st.check(s("peer")?, s("id")?)?),
         "handoff_collect" => crate::transport::collect(st, s("id")?),
         "handoff_status"

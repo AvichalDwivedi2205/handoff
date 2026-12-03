@@ -446,24 +446,7 @@ impl Store {
         answer: &str,
         evidence: Option<Value>,
     ) -> Result<Value> {
-        let tx = rusqlite::Transaction::new_unchecked(
-            &self.db,
-            rusqlite::TransactionBehavior::Immediate,
-        )?;
-        let result = self.queue_reply(&tx, peer, id, answer, evidence)?;
-        tx.commit()?;
-        Ok(result)
-    }
-    pub(crate) fn queue_reply(
-        &self,
-        tx: &rusqlite::Transaction<'_>,
-        peer: &str,
-        id: &str,
-        answer: &str,
-        evidence: Option<Value>,
-    ) -> Result<Value> {
-        self.queue_response(
-            tx,
+        self.respond(
             peer,
             &Body::Reply {
                 request: id.into(),
@@ -471,6 +454,15 @@ impl Store {
                 evidence,
             },
         )
+    }
+    pub fn respond(&self, peer: &str, body: &Body) -> Result<Value> {
+        let tx = rusqlite::Transaction::new_unchecked(
+            &self.db,
+            rusqlite::TransactionBehavior::Immediate,
+        )?;
+        let result = self.queue_response(&tx, peer, body)?;
+        tx.commit()?;
+        Ok(result)
     }
     pub(crate) fn queue_response(
         &self,
