@@ -1,0 +1,38 @@
+{
+  "url": "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/b4bf802915cfd92731ca366aef20c106c8fd03fc/adapters/remote_mcp.py",
+  "download_sha256": "ea637436e3bc58054d31eb2daacaf6ab5ef3d19470b761a0398f35368625da50",
+  "assignments": [
+    {
+      "selection": "records",
+      "result": {
+        "scope": "agent_card_discovery",
+        "status": "selected",
+        "execution_requests": 0
+      },
+      "exit_code": 0,
+      "observed_requests": [
+        [
+          "card",
+          "/.well-known/agent-card.json"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "selection": "recrods",
+      "result": {
+        "scope": "agent_card_discovery",
+        "status": "missing",
+        "execution_requests": 0
+      },
+      "exit_code": 1,
+      "observed_requests": [
+        [
+          "card",
+          "/.well-known/agent-card.json"
+        ]
+      ],
+      "passed": true
+    }
+  ]
+}

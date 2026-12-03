@@ -1,0 +1,90 @@
+{
+  "topology": "one machine, local synthetic worker and three separate stdio client and bridge processes",
+  "url": "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/b4bf802915cfd92731ca366aef20c106c8fd03fc/adapters/remote_mcp.py",
+  "source_sha256": "ea637436e3bc58054d31eb2daacaf6ab5ef3d19470b761a0398f35368625da50",
+  "binary_sha256": "f378b1d5a5d95652dd562eeae65ceac53b546cb5e9684387913af33afc0b2f41",
+  "os": "Darwin",
+  "python": "Python 3.12.15",
+  "uv": "uv 0.13.5 (Homebrew 2026-10-22 aarch64-apple-darwin)",
+  "hosts": [
+    {
+      "stage": "start",
+      "passed": true,
+      "empty_cwd": true,
+      "empty_uv_cache": true,
+      "mcp_revision": "2026-07-28",
+      "live_public_source_sha256_matches": true,
+      "tool_calls": [
+        "a2a_ask"
+      ]
+    },
+    {
+      "stage": "reopen",
+      "passed": true,
+      "empty_cwd": true,
+      "empty_uv_cache": false,
+      "mcp_revision": "2026-07-28",
+      "live_public_source_sha256_matches": true,
+      "tool_calls": [
+        "a2a_status",
+        "a2a_ask"
+      ],
+      "history_ids": [
+        "69a11995-8511-41b0-99e4-3b26ba21dc25",
+        "40120cbd-c8da-4a42-a21f-68b31a430fc1"
+      ]
+    },
+    {
+      "stage": "read",
+      "passed": true,
+      "empty_cwd": true,
+      "empty_uv_cache": false,
+      "mcp_revision": "2026-07-28",
+      "live_public_source_sha256_matches": true,
+      "tool_calls": [
+        "a2a_status",
+        "a2a_status",
+        "a2a_status",
+        "a2a_status"
+      ],
+      "limits": [
+        0,
+        1,
+        3,
+        null
+      ],
+      "history_ids": [
+        [],
+        [
+          "564e7a3d-b4a8-47ef-8149-60bcfccf4ce9"
+        ],
+        [
+          "69a11995-8511-41b0-99e4-3b26ba21dc25",
+          "40120cbd-c8da-4a42-a21f-68b31a430fc1",
+          "564e7a3d-b4a8-47ef-8149-60bcfccf4ce9"
+        ],
+        []
+      ],
+      "exact_terminal_artifacts": 4
+    }
+  ],
+  "passed": true,
+  "task_id": "8232c774-8764-4fb7-aa3b-05662ba6c264",
+  "context_id": "06b6ac6a-5e93-4904-bd65-a3787e87bb90",
+  "original_user_id": "69a11995-8511-41b0-99e4-3b26ba21dc25",
+  "original_question_id": "40120cbd-c8da-4a42-a21f-68b31a430fc1",
+  "original_answer_id": "564e7a3d-b4a8-47ef-8149-60bcfccf4ce9",
+  "artifact_sha256": "516b64d0edb6234dbda9b2037ae0b81caebf3f49021da71d214b164596fe97b9",
+  "receiver_before": {
+    "asks": 2,
+    "completed_claims": 2,
+    "responses": 2
+  },
+  "receiver_after": {
+    "asks": 2,
+    "completed_claims": 2,
+    "responses": 2
+  },
+  "receiver_data_version_unchanged": true,
+  "gateway_restarted_before_terminal_reads": true
+}
