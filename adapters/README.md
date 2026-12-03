@@ -8,6 +8,35 @@ A native handoff notice carries a message ID. In a local profile, call `handoff_
 
 Configure the recipient session's local MCP server or give the operator access to the bound profile's CLI. If the host asks the operator to approve opening a request, the task remains pending until they act. A successful wake means the launcher accepted the notice. It cannot tell the sender that the agent opened the task. [Live session measurements](../bench/LIVE-0.8.md)
 
+## Connect a receiving session
+
+For a paired profile, generate the MCP configuration on the receiving machine. It contains absolute paths to the installed executable and profile. Register it with the **receiving** harness, then call `handoff_ready` from inside that session. Compare its `receiver_key` and `peer_key` to the two profile cards. This checks the tools actually running in the session and the current peer grant. It leaves every request unread. The first answered request checks the return path.
+
+```sh
+handoff --home "$PROFILE" worker --peer teammate --name reviewer --print-config
+```
+
+For users of a CLI-only harness, the equivalent scoped commands are `worker --peer teammate --name reviewer ready`, `open REQUEST --claim-id CLAIM` and `complete CLAIM ANSWER`. Use the same worker prefix for each command and retain the claim UUID across retries. A held claim opens only the selected text request. Another peer's request or a request containing attachments is ineligible. In MCP, pass `request_id` to `handoff_claim` to select it.
+
+### Wake a dedicated Claude Code CLI session on arrival
+
+The receiver can wait on the local mailbox while Claude is idle. On the receiving machine, bind the profile to an existing Claude Code session dedicated to answering this peer's text requests. Choose its actual session UUID and project path. Give that session the instructions and context it may use to answer. Anyone authorized to send text to this session could ask about that context. Use a dedicated conversation containing only information appropriate for this peer.
+
+```sh
+handoff --home "$PROFILE" init --host claude --thread "$SESSION_UUID" --project "$PROJECT"
+handoff --home "$PROFILE" pair --name teammate --key "$TEAMMATE_KEY" --via "$RETURN_ROUTE"
+```
+
+Start ordinary `handoff --home "$PROFILE" serve` for delivery and start this foreground listener in another terminal. Configure the sender's paired route as usual. The listener owns the receiving session while running. Use it with the host's ordinary grant settings and an authenticated Claude Code CLI. Python 3.10 or later is required on macOS or Linux.
+
+```sh
+python3 adapters/claude_receiver.py --home "$PROFILE" --peer teammate --worker reviewer
+```
+
+Add `--once` to wait up to 45 seconds for one request and exit. The longer-running mode waits without model calls until an eligible request arrives. The native turn gets two MCP tools bound to that exact request, one to open it and one to answer. The launcher disables Claude's built-in tools for that turn. A completed local claim proves the answer was queued for return. Verify receipt and visibility at the origin separately.
+
+The reservation is durable before the native turn starts. If the launcher dies or the recipient declines, inspect the addressed session and the request's inbox entry. The `reserved_for_receiver` state records an attempt and prevents another automatic launch for that ID. A restart reports the unresolved reservation before starting another turn. Once the owner has checked the session and confirmed that its earlier turn stopped, they may handle the request by ID or run `worker --peer teammate --name reviewer park-notice REQUEST` to leave it for manual handling and allow the next request. For this profile use ordinary `serve` with the listener; `serve --notify-incoming` competes for the same notification. Only run one writer for the dedicated session. A local profile lock excludes a second copy of this listener.
+
 ## Use an A2A client with a Handoff workspace
 
 Pair a source profile with one destination. Start `handoff --home "$PROFILE" serve` in one terminal. In a second terminal on that machine, start the A2A gateway. Retain the generated bearer token in the owner’s secret store and reuse it across restarts.
