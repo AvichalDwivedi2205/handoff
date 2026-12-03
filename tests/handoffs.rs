@@ -485,3 +485,46 @@ fn failed_custom_wake_is_not_redispatched_and_inbox_remains_readable() {
         "a local test"
     );
 }
+
+#[test]
+fn t3_wakes_from_its_desktop_launcher_when_missing_from_path() {
+    use std::os::unix::fs::PermissionsExt;
+    let pair = Pair::new();
+    let db = rusqlite::Connection::open(pair.b.join("state.db")).unwrap();
+    db.execute("UPDATE config SET host='t3'", []).unwrap();
+    let fake_home = pair.root.path();
+    let dir = fake_home.join(".t3/bin");
+    fs::create_dir_all(&dir).unwrap();
+    let launcher = dir.join("t3");
+    fs::write(
+        &launcher,
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$HOME/wakes\"\n",
+    )
+    .unwrap();
+    fs::set_permissions(&launcher, fs::Permissions::from_mode(0o700)).unwrap();
+    let id = cmd(&pair.a, &["ask", "bob", "private test task"])["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    pair.drain_b();
+    let notify = || {
+        Command::new(env!("CARGO_BIN_EXE_handoff"))
+            .arg("--home")
+            .arg(&pair.b)
+            .args(["notify", "alice", &id])
+            .env_remove("HANDOFF_WAKE_ADAPTER")
+            .env("HOME", fake_home)
+            .env("PATH", fake_home)
+            .output()
+            .unwrap()
+    };
+    assert!(notify().status.success());
+    assert!(!notify().status.success());
+    let wakes = fs::read_to_string(fake_home.join("wakes")).unwrap();
+    assert_eq!(
+        wakes.lines().take(3).collect::<Vec<_>>(),
+        ["thread", "send", "s2"]
+    );
+    assert_eq!(wakes.matches(&id).count(), 1);
+    assert!(!wakes.contains("private test task"));
+}

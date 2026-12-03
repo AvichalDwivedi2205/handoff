@@ -45,7 +45,7 @@ install -m 755 target/release/handoff "$HOME/.local/bin/handoff"
 
 1. On each device, choose one session, its host label and its project. Use one profile per session and the actual session ID and absolute repository path. The host label can identify your own runtime. For a CLI-only session use manual. Add the init option --fixture with an absolute in-project file to enroll the one supported local check.
 2. Exchange the public keys printed by init through a trusted channel. The card command prints a profile's key again. On each side, pair the other side's public key, a local alias and the route to its profile.
-3. Start serve in a terminal on each side for background retries and local socket reception. Add --notify-incoming to opt into native wake attempts. The owning T3 environment must be selected in T3CODE_HOME when using a nondefault T3 data directory. The codex or t3 executable must be on the service's PATH.
+3. Start serve in a terminal on each side for background retries and local socket reception. Add --notify-incoming to opt into native wake attempts. The owning T3 environment must be selected in T3CODE_HOME when using a nondefault T3 data directory. Codex uses the service’s PATH. For T3 the service also checks the desktop-installed launcher at `~/.t3/bin/t3` when the command is missing from PATH.
 4. Register the MCP command below in the intended session or its isolated harness configuration. The server checks the supplied thread binding and compares a harness-issued native ID when the environment provides it. A shared OS account is one trust boundary. A profile and its keys are accessible to other processes running as that user.
 
 ~~~sh

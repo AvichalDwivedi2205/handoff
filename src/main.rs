@@ -211,8 +211,20 @@ fn notify(st: &Store, peer: &str, id: &str) -> Result<Value> {
             "host":host,"session":thread,"peer":peer,"message_id":id,"request_id":request});
         wake::dispatch(&path, &event)
     } else {
-        cmd.output()
-            .map(|out| (out.status.success(), !out.stderr.is_empty()))
+        let output = cmd.output().or_else(|error| {
+            // The desktop app installs this launcher even when a service's PATH
+            // does not include it. Only retry a command that never started.
+            if host == "t3"
+                && error.kind() == std::io::ErrorKind::NotFound
+                && let Some(home) = std::env::home_dir()
+            {
+                return Command::new(home.join(".t3/bin/t3"))
+                    .args(cmd.get_args())
+                    .output();
+            }
+            Err(error)
+        });
+        output.map(|out| (out.status.success(), !out.stderr.is_empty()))
     };
     let result = match attempt {
         Ok((true, warning)) => {
