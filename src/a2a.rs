@@ -9,7 +9,7 @@ use axum::{
     Json, Router,
     body::Bytes,
     extract::{DefaultBodyLimit, State},
-    http::{HeaderMap, StatusCode, Uri},
+    http::{HeaderMap, HeaderValue, StatusCode, Uri, header},
     response::{
         IntoResponse, Response, Sse,
         sse::{Event, KeepAlive},
@@ -37,7 +37,7 @@ struct Gateway {
     peer: String,
     scope: String,
     credential: [u8; 32],
-    endpoint: String,
+    discovery: AgentCard,
     requests: Semaphore,
     waits: Semaphore,
     streams: Arc<Semaphore>,
@@ -63,9 +63,29 @@ fn field<'a>(obj: &'a Value, name: &str) -> Rpc<&'a str> {
         .ok_or(INVALID)
 }
 
+impl Fault {
+    fn envelope(self, id: &Value) -> Value {
+        let mut error = json!({"code":self.0,"message":self.1});
+        let reason = match self.0 {
+            -32001 => "TASK_NOT_FOUND",
+            -32002 => "TASK_NOT_CANCELABLE",
+            -32003 => "PUSH_NOTIFICATION_NOT_SUPPORTED",
+            -32004 => "UNSUPPORTED_OPERATION",
+            -32005 => "CONTENT_TYPE_NOT_SUPPORTED",
+            -32007 => "EXTENDED_AGENT_CARD_NOT_CONFIGURED",
+            -32009 => "VERSION_NOT_SUPPORTED",
+            _ => return json!({"jsonrpc":"2.0","id":id,"error":error}),
+        };
+        error["data"] = json!([{
+            "@type":"type.googleapis.com/google.rpc.ErrorInfo",
+            "domain":"a2a-protocol.org","reason":reason
+        }]);
+        json!({"jsonrpc":"2.0","id":id,"error":error})
+    }
+}
+
 fn rpc_error(id: &Value, fault: Fault) -> Response {
-    Json(json!({"jsonrpc":"2.0","id":id,"error":{"code":fault.0,"message":fault.1}}))
-        .into_response()
+    Json(fault.envelope(id)).into_response()
 }
 
 const QUESTION_BINDING: &str =
@@ -110,19 +130,60 @@ fn question_binding(msg: &Value, active: bool) -> Rpc<()> {
     Ok(())
 }
 
-async fn card(State(g): State<Arc<Gateway>>) -> Json<Value> {
-    Json(json!({
-        "name":"Handoff", "description":"Send a text task to the paired workspace, answer requests for input, and retrieve its result.",
-        "version":env!("CARGO_PKG_VERSION"),
-        "supportedInterfaces":[{"url":g.endpoint,"protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
-        "defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],
-        "capabilities":{"streaming":true,"pushNotifications":false,"extensions":[{
-            "uri":QUESTION_BINDING,"required":false,"description":"Condition a follow-up on the open question message ID."
-        }]},
-        "securitySchemes":{"access":{"httpAuthSecurityScheme":{"scheme":"Bearer"}}},
-        "securityRequirements":[{"schemes":{"access":{"list":[]}}}],
-        "skills":[{"id":"text-handoff","name":"Text handoff","description":"Submit one text part and read the paired recipient's reply.","tags":["handoff"]}]
-    }))
+struct AgentCard {
+    body: Bytes,
+    etag: HeaderValue,
+}
+
+impl AgentCard {
+    fn new(endpoint: &str) -> Self {
+        let card = json!({
+            "name":"Handoff", "description":"Send a text task to the paired workspace, answer requests for input, and retrieve its result.",
+            "version":env!("CARGO_PKG_VERSION"),
+            "supportedInterfaces":[{"url":endpoint,"protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
+            "defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],
+            "capabilities":{"streaming":true,"pushNotifications":false,"extensions":[{
+                "uri":QUESTION_BINDING,"required":false,"description":"Condition a follow-up on the open question message ID."
+            }]},
+            "securitySchemes":{"access":{"httpAuthSecurityScheme":{"scheme":"Bearer"}}},
+            "securityRequirements":[{"schemes":{"access":{"list":[]}}}],
+            "skills":[{"id":"text-handoff","name":"Text handoff","description":"Submit one text part and read the paired recipient's reply.","tags":["handoff"]}]
+        });
+        let body = Bytes::from(card.to_string());
+        let etag = format!("\"{}\"", wire::hash(&body))
+            .parse()
+            .expect("SHA-256 is a valid entity tag");
+        Self { body, etag }
+    }
+}
+
+async fn card(State(g): State<Arc<Gateway>>, request: HeaderMap) -> Response {
+    let card = &g.discovery;
+    // GET and HEAD use weak comparison. A wildcard is valid only as the whole condition.
+    let unchanged = request.get_all(header::IF_NONE_MATCH).iter().any(|value| {
+        let list = value.as_bytes().trim_ascii();
+        list == b"*"
+            || list
+                .split(|&c| c == b',')
+                .map(<[u8]>::trim_ascii)
+                .any(|tag| tag.strip_prefix(b"W/").unwrap_or(tag) == card.etag.as_bytes())
+    });
+    let mut response = if unchanged {
+        StatusCode::NOT_MODIFIED.into_response()
+    } else {
+        (
+            [(header::CONTENT_TYPE, "application/json")],
+            card.body.clone(),
+        )
+            .into_response()
+    };
+    let headers = response.headers_mut();
+    headers.insert(header::ETAG, card.etag.clone());
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("public, max-age=300"),
+    );
+    response
 }
 
 fn task(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapshot> {
@@ -432,7 +493,7 @@ fn reply_notifications(g: &Gateway) -> Option<tokio::sync::watch::Receiver<()>> 
 fn rpc_event(id: &Value, result: Rpc<Value>) -> Event {
     let data = match result {
         Ok(value) => json!({"jsonrpc":"2.0","id":id,"result":value}),
-        Err(fault) => json!({"jsonrpc":"2.0","id":id,"error":{"code":fault.0,"message":fault.1}}),
+        Err(fault) => fault.envelope(id),
     };
     Event::default().data(data.to_string())
 }
@@ -705,7 +766,7 @@ pub async fn serve(
             peer,
             scope,
             credential,
-            endpoint,
+            discovery: AgentCard::new(&endpoint),
             requests: Semaphore::new(64),
             waits: Semaphore::new(32),
             streams: Arc::new(Semaphore::new(32)),
@@ -734,7 +795,7 @@ mod tests {
             peer: "dest".into(),
             scope: "scope".into(),
             credential: [0; 32],
-            endpoint: "unused".into(),
+            discovery: AgentCard::new("http://127.0.0.1/a2a"),
             requests: Semaphore::new(1),
             waits: Semaphore::new(1),
             streams: Arc::new(Semaphore::new(1)),

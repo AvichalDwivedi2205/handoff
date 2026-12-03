@@ -1,6 +1,7 @@
 """Exercise A2A streaming with the released JavaScript SDK and independent Rust gateways."""
 
 import argparse
+import hashlib
 import json
 import os
 import secrets
@@ -23,6 +24,43 @@ def run(binary, fixture, tmp, cleanup):
     pair = local_pair(binary, None, tmp, cleanup)
     gateway, origin = pair.gateway(binary)
     _, writer = pair.gateway(binary)
+
+    def discover(endpoint, validator=None, method="GET"):
+        url = endpoint[0].removesuffix("/a2a") + "/.well-known/agent-card.json"
+        headers = {"If-None-Match": validator} if validator else {}
+        try:
+            response = urlopen(Request(url, headers=headers, method=method), timeout=8)
+        except HTTPError as error:
+            if error.code != 304:
+                raise
+            response = error
+        with response:
+            return response.status, response.headers, response.read()
+
+    status, headers, body = discover(origin)
+    tag = headers["ETag"]
+    assert status == 200 and json.loads(body)["capabilities"]["streaming"]
+    assert tag == '"' + hashlib.sha256(body).hexdigest() + '"'
+    for validator in (tag, f"W/{tag}", f'"older", W/{tag}', "*"):
+        status, cached, empty = discover(origin, validator)
+        assert status == 304 and empty == b""
+        assert cached["ETag"] == tag and "max-age=" in cached["Cache-Control"]
+    assert discover(origin, '"some, *, other"')[0] == 200
+    assert discover(origin, method="HEAD")[2] == b""
+    status, other_headers, changed = discover(writer, tag)
+    assert status == 200 and other_headers["ETag"] != tag and changed != body
+    missing = get(origin, uid())["error"]
+    assert missing["code"] == -32001 and missing["data"] == [
+        {
+            "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+            "domain": "a2a-protocol.org",
+            "reason": "TASK_NOT_FOUND",
+        }
+    ]
+    print(
+        "PASS cached discovery revalidates against the actual endpoint and missing tasks return typed details",
+        flush=True,
+    )
 
     def sdk(endpoint, operation, msg_id):
         base, token = endpoint
