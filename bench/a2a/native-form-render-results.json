@@ -1,0 +1,57 @@
+{
+  "registered": 1,
+  "assignments": [
+    {
+      "host": "codex-cli 0.172.0",
+      "terminal": "detached GNU Screen; no keyboard input",
+      "native_model": "gpt-6.2-sol",
+      "destination": "local synthetic HTTP receiver; no receiver model",
+      "connector_sha256": {
+        "confirmed_choices.py": "ced78761d0b050560287f55945aae4995cc0a2a40b01e34d8ae98999e2a8a93e",
+        "remote_picker.py": "325a8353c9afb2accf4272365deefba50a00e7711582106572c39374358ded12",
+        "remote_mcp.py": "b347500dda41c0040f641154b05c4efd4d0fb98e5585b3ed0f0f6dc36a6161ac"
+      },
+      "question_or_option_in_startup_prompt": false,
+      "before": {
+        "guarded_task_reads": 0,
+        "task_starts": 0,
+        "continuation_sends": 0,
+        "recorded_selections": 0,
+        "same_pending_question": true
+      },
+      "outcome": "native_process_exited",
+      "screen_snapshots": 1,
+      "observed_across_frames": {
+        "question": false,
+        "option_rows": [
+          null,
+          null
+        ],
+        "submit_control": false,
+        "cancel_control": false,
+        "startup_or_tool_trust_prompt": false,
+        "login_prompt": false,
+        "update_prompt": false,
+        "native_banner": false,
+        "observed_nonempty_screen": false
+      },
+      "during": {
+        "guarded_task_reads": 0,
+        "task_starts": 0,
+        "continuation_sends": 0,
+        "recorded_selections": 0,
+        "same_pending_question": true
+      },
+      "isolated_terminal_closed": true,
+      "after": {
+        "guarded_task_reads": 0,
+        "task_starts": 0,
+        "continuation_sends": 0,
+        "recorded_selections": 0,
+        "same_pending_question": true
+      },
+      "elapsed_seconds": 1.259,
+      "passed": false
+    }
+  ]
+}
