@@ -1,0 +1,42 @@
+{
+  "assignments": [
+    {
+      "product": "agent_bridge",
+      "passed": false,
+      "block": 1,
+      "stage": "receiver_seed",
+      "error": "codex exit 1: invalid transport"
+    },
+    {
+      "product": "handoff",
+      "passed": false,
+      "block": 1,
+      "stage": "receiver_seed",
+      "error": "codex exit 1: invalid transport"
+    },
+    {
+      "product": "handoff",
+      "passed": false,
+      "block": 2,
+      "stage": "receiver_seed",
+      "error": "codex exit 1: invalid transport"
+    },
+    {
+      "product": "agent_bridge",
+      "passed": false,
+      "block": 2,
+      "stage": "receiver_seed",
+      "error": "codex exit 1: invalid transport"
+    }
+  ],
+  "source_model": "claude-haiku-5-5",
+  "receiver_model": "gpt-6.2-sol",
+  "agent_bridge": "5b57cdfcf3361df9d2db9c67e99b608c841586e0",
+  "handoff_sha256": "801403afb9c3adf238d79551db0d7c44ef73672e0a34c23922af14d609174955",
+  "topology": "two native sessions on one physical Mac",
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "codex": "codex-cli 0.172.0",
+    "node": "v22.23.4"
+  }
+}

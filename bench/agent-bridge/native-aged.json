@@ -1,0 +1,128 @@
+{
+  "assignments": [
+    {
+      "product": "agent_bridge",
+      "passed": false,
+      "block": 1,
+      "stage": "finished",
+      "receiver_session_sha256": "595316ff16eeb005199bad28a3bf7f681e2081b488eaed22731e953357b020be",
+      "mcp_and_receiver_inboxes_match": true,
+      "alias_bound": true,
+      "rollout_untouched_until_source": true,
+      "source_launch_utc": "2026-12-03T20:52:38.300963+00:00",
+      "idle_seconds_at_launch": 125.01,
+      "source_session_matches": true,
+      "exact_first_turn": false,
+      "source_tool_calls": [
+        "mcp__transport__bridge_send_message",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages"
+      ],
+      "seconds": 37.776,
+      "scoped_relay_events": {
+        "message.delivered": 2,
+        "codex.message_received": 1,
+        "codex.thread_resumed": 1,
+        "codex.turn_started": 1,
+        "codex.turn_completed": 1
+      },
+      "first_submission_utc": "2026-12-03T20:52:40.897000+00:00",
+      "idle_seconds_at_submission": 127.605,
+      "business_calls": 1,
+      "commit_rows": 1,
+      "receiver_saw_reference": true,
+      "receiver_saw_receipt": true
+    },
+    {
+      "product": "handoff",
+      "passed": true,
+      "block": 1,
+      "stage": "finished",
+      "receiver_session_sha256": "565cf1fe92d13c2c99c3865a09d052fbf09276a9507f6f5efda6be5a6dbeeb19",
+      "rollout_untouched_until_source": true,
+      "source_launch_utc": "2026-12-03T20:53:16.953755+00:00",
+      "idle_seconds_at_launch": 161.765,
+      "source_session_matches": true,
+      "exact_first_turn": true,
+      "source_tool_calls": [
+        "mcp__transport__handoff_ask"
+      ],
+      "seconds": 17.887,
+      "scoped_received_requests": 1,
+      "first_submission_utc": "2026-12-03T20:53:19+00:00",
+      "idle_seconds_at_submission": 163.811,
+      "business_calls": 1,
+      "commit_rows": 1,
+      "receiver_saw_reference": true,
+      "receiver_saw_receipt": true
+    },
+    {
+      "product": "handoff",
+      "passed": true,
+      "block": 2,
+      "stage": "finished",
+      "receiver_session_sha256": "1b5464b5c4cb4efa19b92e1575ae0039531a3a91951408ce5b382434dbdfc234",
+      "rollout_untouched_until_source": true,
+      "source_launch_utc": "2026-12-03T20:53:34.873555+00:00",
+      "idle_seconds_at_launch": 181.713,
+      "source_session_matches": true,
+      "exact_first_turn": true,
+      "source_tool_calls": [
+        "mcp__transport__handoff_ask"
+      ],
+      "seconds": 16.878,
+      "scoped_received_requests": 1,
+      "first_submission_utc": "2026-12-03T20:53:36+00:00",
+      "idle_seconds_at_submission": 182.84,
+      "business_calls": 1,
+      "commit_rows": 1,
+      "receiver_saw_reference": true,
+      "receiver_saw_receipt": true
+    },
+    {
+      "product": "agent_bridge",
+      "passed": false,
+      "block": 2,
+      "stage": "finished",
+      "receiver_session_sha256": "9fc184b0982bbc113adf7a6e9384b405c087a7ca6c439696a9d6bcde34fc128a",
+      "mcp_and_receiver_inboxes_match": true,
+      "alias_bound": true,
+      "rollout_untouched_until_source": true,
+      "source_launch_utc": "2026-12-03T20:53:51.770493+00:00",
+      "idle_seconds_at_launch": 198.513,
+      "source_session_matches": true,
+      "exact_first_turn": false,
+      "source_tool_calls": [
+        "mcp__transport__bridge_send_message",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages"
+      ],
+      "seconds": 38.575,
+      "scoped_relay_events": {
+        "message.delivered": 2,
+        "codex.message_received": 1,
+        "codex.thread_resumed": 1,
+        "codex.turn_started": 1,
+        "codex.turn_completed": 1
+      },
+      "first_submission_utc": "2026-12-03T20:53:54.300000+00:00",
+      "idle_seconds_at_submission": 201.042,
+      "business_calls": 1,
+      "commit_rows": 1,
+      "receiver_saw_reference": true,
+      "receiver_saw_receipt": true
+    }
+  ],
+  "source_model": "claude-haiku-5-5",
+  "receiver_model": "gpt-6.2-sol",
+  "agent_bridge": "5b57cdfcf3361df9d2db9c67e99b608c841586e0",
+  "handoff_sha256": "a7b3fd2eb9c82fda1bf759423373b3e9cd985ca816d44cf97eefea1d129e767f",
+  "topology": "two native sessions on one physical Mac",
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "codex": "codex-cli 0.172.0",
+    "node": "v22.23.4"
+  }
+}

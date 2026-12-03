@@ -1,0 +1,56 @@
+{
+  "assignments": [
+    {
+      "product": "agent_bridge",
+      "passed": false,
+      "block": 1,
+      "stage": "finished",
+      "receiver_session_sha256": "afd91444062ea9272a3951d786600ea32c708592ed05521fa50d87cbf5827284",
+      "alias_bound": true,
+      "source_session_matches": true,
+      "exact_first_turn": false,
+      "source_tool_calls": [
+        "mcp__transport__bridge_send_message",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages"
+      ],
+      "seconds": 37.328,
+      "business_calls": 0,
+      "commit_rows": 0,
+      "receiver_saw_reference": false,
+      "receiver_saw_receipt": false
+    },
+    {
+      "product": "agent_bridge",
+      "passed": false,
+      "block": 2,
+      "stage": "finished",
+      "receiver_session_sha256": "8a496785da3b0b2bb14626d3daab30c008a238bc8a47ded90b9411f0e077d6af",
+      "alias_bound": true,
+      "source_session_matches": true,
+      "exact_first_turn": false,
+      "source_tool_calls": [
+        "mcp__transport__bridge_send_message",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages"
+      ],
+      "seconds": 37.127,
+      "business_calls": 0,
+      "commit_rows": 0,
+      "receiver_saw_reference": false,
+      "receiver_saw_receipt": false
+    }
+  ],
+  "source_model": "claude-haiku-5-5",
+  "receiver_model": "gpt-6.2-sol",
+  "agent_bridge": "5b57cdfcf3361df9d2db9c67e99b608c841586e0",
+  "handoff_sha256": "801403afb9c3adf238d79551db0d7c44ef73672e0a34c23922af14d609174955",
+  "topology": "two native sessions on one physical Mac",
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "codex": "codex-cli 0.172.0",
+    "node": "v22.23.4"
+  }
+}

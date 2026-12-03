@@ -1,0 +1,90 @@
+{
+  "assignments": [
+    {
+      "product": "agent_bridge",
+      "passed": true,
+      "block": 1,
+      "stage": "finished",
+      "receiver_session_sha256": "8062a0b0046192fec7b82a801d3470ace5bef2d26ea0e4a7adaf4629568dc3ea",
+      "mcp_and_receiver_inboxes_match": true,
+      "alias_bound": true,
+      "rollout_untouched_until_source": true,
+      "source_launch_utc": "2026-12-03T20:58:00.209071+00:00",
+      "idle_seconds_at_launch": 125.011,
+      "source_session_matches": true,
+      "exact_first_turn": true,
+      "source_tool_calls": [
+        "mcp__transport__bridge_send_message",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages"
+      ],
+      "target_specific_reply_peeks": 1,
+      "seconds": 16.95,
+      "scoped_relay_events": {
+        "watcher.disabled": 2,
+        "message.delivered": 2,
+        "codex.message_received": 1,
+        "codex.thread_resumed": 1,
+        "codex.turn_started": 1,
+        "codex.turn_completed": 1
+      },
+      "manual_long_polls_timed_out": 1,
+      "exact_correlated_reply_in_outbox": true,
+      "exact_correlated_reply_in_source_inbox": true,
+      "first_submission_utc": "2026-12-03T20:58:03.089000+00:00",
+      "idle_seconds_at_submission": 127.89,
+      "business_calls": 1,
+      "commit_rows": 1,
+      "receiver_saw_reference": true,
+      "receiver_saw_receipt": true
+    },
+    {
+      "product": "agent_bridge",
+      "passed": true,
+      "block": 2,
+      "stage": "finished",
+      "receiver_session_sha256": "b87917f1b822c5d2e6501dbe481cd9366a4e74d643101d79c886e31f79eb4b53",
+      "mcp_and_receiver_inboxes_match": true,
+      "alias_bound": true,
+      "rollout_untouched_until_source": true,
+      "source_launch_utc": "2026-12-03T20:58:18.952469+00:00",
+      "idle_seconds_at_launch": 143.941,
+      "source_session_matches": true,
+      "exact_first_turn": true,
+      "source_tool_calls": [
+        "mcp__transport__bridge_send_message",
+        "mcp__transport__bridge_receive_messages",
+        "mcp__transport__bridge_receive_messages"
+      ],
+      "target_specific_reply_peeks": 1,
+      "seconds": 16.201,
+      "scoped_relay_events": {
+        "watcher.disabled": 2,
+        "message.delivered": 2,
+        "codex.message_received": 1,
+        "codex.thread_resumed": 1,
+        "codex.turn_started": 1,
+        "codex.turn_completed": 1
+      },
+      "manual_long_polls_timed_out": 1,
+      "exact_correlated_reply_in_outbox": true,
+      "exact_correlated_reply_in_source_inbox": true,
+      "first_submission_utc": "2026-12-03T20:58:20.995000+00:00",
+      "idle_seconds_at_submission": 145.984,
+      "business_calls": 1,
+      "commit_rows": 1,
+      "receiver_saw_reference": true,
+      "receiver_saw_receipt": true
+    }
+  ],
+  "source_model": "claude-haiku-5-5",
+  "receiver_model": "gpt-6.2-sol",
+  "agent_bridge": "5b57cdfcf3361df9d2db9c67e99b608c841586e0",
+  "handoff_sha256": "a7b3fd2eb9c82fda1bf759423373b3e9cd985ca816d44cf97eefea1d129e767f",
+  "topology": "two native sessions on one physical Mac",
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "codex": "codex-cli 0.172.0",
+    "node": "v22.23.4"
+  }
+}

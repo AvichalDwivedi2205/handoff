@@ -1,0 +1,66 @@
+{
+  "assignments": [
+    {
+      "product": "agent_bridge",
+      "passed": false,
+      "block": 1,
+      "stage": "product_setup",
+      "receiver_session_sha256": "d82a9de319682441a14264c2dc5049f7d7a610d1356e896c2019c5b64f94c315",
+      "alias_bound": true,
+      "error": "JSONDecodeError"
+    },
+    {
+      "product": "handoff",
+      "passed": true,
+      "block": 1,
+      "stage": "finished",
+      "receiver_session_sha256": "27d83d7db2f410538e8a12262b3db8f9eef8439e0dadcf63cd111f59d693a868",
+      "source_session_matches": true,
+      "exact_first_turn": true,
+      "source_tool_calls": [
+        "mcp__transport__handoff_ask"
+      ],
+      "seconds": 18.826,
+      "business_calls": 1,
+      "commit_rows": 1,
+      "receiver_saw_reference": true,
+      "receiver_saw_receipt": true
+    },
+    {
+      "product": "handoff",
+      "passed": true,
+      "block": 2,
+      "stage": "finished",
+      "receiver_session_sha256": "d7179917fd6f716c910bb60d0150bc30ea15d7b83c4cc98d8640eda1a8accaf9",
+      "source_session_matches": true,
+      "exact_first_turn": true,
+      "source_tool_calls": [
+        "mcp__transport__handoff_ask"
+      ],
+      "seconds": 16.585,
+      "business_calls": 1,
+      "commit_rows": 1,
+      "receiver_saw_reference": true,
+      "receiver_saw_receipt": true
+    },
+    {
+      "product": "agent_bridge",
+      "passed": false,
+      "block": 2,
+      "stage": "product_setup",
+      "receiver_session_sha256": "9a77899991b0871e06dc0a3c4c1996686b08a74748fff74e318d4234d80d6a97",
+      "alias_bound": true,
+      "error": "JSONDecodeError"
+    }
+  ],
+  "source_model": "claude-haiku-5-5",
+  "receiver_model": "gpt-6.2-sol",
+  "agent_bridge": "5b57cdfcf3361df9d2db9c67e99b608c841586e0",
+  "handoff_sha256": "801403afb9c3adf238d79551db0d7c44ef73672e0a34c23922af14d609174955",
+  "topology": "two native sessions on one physical Mac",
+  "versions": {
+    "claude": "2.1.332 (Claude Code)",
+    "codex": "codex-cli 0.172.0",
+    "node": "v22.23.4"
+  }
+}
