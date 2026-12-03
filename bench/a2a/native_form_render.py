@@ -31,7 +31,7 @@ PROMPT = (
 )
 
 
-def codex_args(project):
+def codex_args(project, *, prompt=PROMPT, server_args=None, env_vars=None, tools=("a2a_confirm_choice",)):
     user_cfg = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
     existing = tomllib.loads(user_cfg.read_text()) if user_cfg.exists() else {}
     names = existing.get("mcp_servers", {})
@@ -48,10 +48,10 @@ def codex_args(project):
             for feature in ("plugins", "hooks", "apps", "shell_tool", "unified_exec")
         },
         "mcp_servers.handoff.command": sys.executable,
-        "mcp_servers.handoff.args": [str(ROOT / "adapters/confirmed_choices.py")],
-        "mcp_servers.handoff.env_vars": ["HANDOFF_AGENT_URL", "HANDOFF_CHOICES_JSON"],
-        "mcp_servers.handoff.enabled_tools": ["a2a_confirm_choice"],
-        "mcp_servers.handoff.tools.a2a_confirm_choice.approval_mode": "approve",
+        "mcp_servers.handoff.args": server_args or [str(ROOT / "adapters/confirmed_choices.py")],
+        "mcp_servers.handoff.env_vars": env_vars or ["HANDOFF_AGENT_URL", "HANDOFF_CHOICES_JSON"],
+        "mcp_servers.handoff.enabled_tools": list(tools),
+        **{f"mcp_servers.handoff.tools.{name}.approval_mode": "approve" for name in tools},
         "model_reasoning_effort": "low",
         "history.persistence": "none",
         "tui.notifications": False,
@@ -63,7 +63,7 @@ def codex_args(project):
     for key, value in settings.items():
         args.extend(["-c", f"{key}={json.dumps(value)}"])
     args.extend(["-c", 'projects={' + json.dumps(str(project)) + '={trust_level="trusted"}}'])
-    return [*args, PROMPT]
+    return [*args, prompt]
 
 
 def snapshot(text, question, choices):
