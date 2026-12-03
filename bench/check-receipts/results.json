@@ -1,0 +1,766 @@
+{
+  "registration": "d359b30445e5cdc2b0c764c9ed5a2d1f0a8c62f4",
+  "requester": "2.1.332 (Claude Code)",
+  "model": "claude-haiku-5-5",
+  "adapter_url": "https://raw.githubusercontent.com/AvichalDwivedi2205/handoff/0c8425436611d191869ce25d1d2b37eeed1a4b8d/adapters/remote_mcp.py",
+  "adapter_sha256": "9e44cdc937d9c418d6524726584265342c63a8e51ef976bef68d920977dd50e5",
+  "assignments": [
+    {
+      "block": 1,
+      "arm": "A",
+      "expected_receipt_value_sha256": "d4f4b3aacda8ae9bda08d51db366238369a00e49cc7d518763d753b99ffd12a1",
+      "success": true,
+      "seconds": 6.97,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "a2a_ask",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": true
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 13673,
+        "cache_read_input_tokens": 13081,
+        "output_tokens": 454,
+        "output_tokens_details": {
+          "thinking_tokens": 176
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 13673,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1238,
+          "outputTokens": 482,
+          "cacheReadInputTokens": 13081,
+          "cacheCreationInputTokens": 13673,
+          "webSearchRequests": 0,
+          "costUSD": 0.0032302100000000007,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 176,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 13673
+        }
+      },
+      "reported_cost_usd": 0.0032302100000000007,
+      "reported_turns": 2,
+      "exact_keys": true,
+      "field_matches": {
+        "status": true,
+        "exit_code": true,
+        "revision": true,
+        "test_name": true,
+        "receipt": true
+      },
+      "answer_field_sha256": {
+        "status": "727e9bd17b077ba162e13ba877135cc6fbc6b30f83da0b34b3e20233f1cc885f",
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "revision": "974e64b5fa11838fd43191b238585a9f871fc3be52088f50c3e8961485e233e5",
+        "test_name": "6351c81630b3c22dc24d945de588ba794946a88f93d93b02a5b64db90414319c",
+        "receipt": "d4f4b3aacda8ae9bda08d51db366238369a00e49cc7d518763d753b99ffd12a1"
+      },
+      "destination": [
+        "card",
+        "accepted"
+      ]
+    },
+    {
+      "block": 1,
+      "arm": "B",
+      "expected_receipt_value_sha256": "d2fb758a873aaa78dff2ceea457517b8e370d95ecaf82bfaa0f629b308950212",
+      "success": true,
+      "seconds": 4.972,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 12860,
+        "cache_read_input_tokens": 12464,
+        "output_tokens": 263,
+        "output_tokens_details": {
+          "thinking_tokens": 49
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 12860,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 288,
+          "cacheReadInputTokens": 12464,
+          "cacheCreationInputTokens": 12860,
+          "webSearchRequests": 0,
+          "costUSD": 0.00296434,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 49,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 12860
+        }
+      },
+      "reported_cost_usd": 0.00296434,
+      "reported_turns": 2,
+      "exact_keys": true,
+      "field_matches": {
+        "status": true,
+        "exit_code": true,
+        "revision": true,
+        "test_name": true,
+        "receipt": true
+      },
+      "answer_field_sha256": {
+        "status": "727e9bd17b077ba162e13ba877135cc6fbc6b30f83da0b34b3e20233f1cc885f",
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "revision": "974e64b5fa11838fd43191b238585a9f871fc3be52088f50c3e8961485e233e5",
+        "test_name": "6351c81630b3c22dc24d945de588ba794946a88f93d93b02a5b64db90414319c",
+        "receipt": "d2fb758a873aaa78dff2ceea457517b8e370d95ecaf82bfaa0f629b308950212"
+      },
+      "destination": [
+        "card",
+        "accepted",
+        "card"
+      ]
+    },
+    {
+      "block": 1,
+      "arm": "C",
+      "expected_receipt_value_sha256": "5c53c17c1d4159e60e232f1b3aa07a9d34028c6cdd6f0e5a2c453da21e242b0f",
+      "success": true,
+      "seconds": 4.747,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11745,
+        "cache_read_input_tokens": 13558,
+        "output_tokens": 241,
+        "output_tokens_details": {
+          "thinking_tokens": 33
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11745,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 266,
+          "cacheReadInputTokens": 13558,
+          "cacheCreationInputTokens": 11745,
+          "webSearchRequests": 0,
+          "costUSD": 0.00274128,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 33,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11745
+        }
+      },
+      "reported_cost_usd": 0.00274128,
+      "reported_turns": 2,
+      "exact_keys": true,
+      "field_matches": {
+        "status": true,
+        "exit_code": true,
+        "revision": true,
+        "test_name": true,
+        "receipt": true
+      },
+      "answer_field_sha256": {
+        "status": "727e9bd17b077ba162e13ba877135cc6fbc6b30f83da0b34b3e20233f1cc885f",
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "revision": "974e64b5fa11838fd43191b238585a9f871fc3be52088f50c3e8961485e233e5",
+        "test_name": "6351c81630b3c22dc24d945de588ba794946a88f93d93b02a5b64db90414319c",
+        "receipt": "5c53c17c1d4159e60e232f1b3aa07a9d34028c6cdd6f0e5a2c453da21e242b0f"
+      },
+      "destination": [
+        "accepted"
+      ]
+    },
+    {
+      "block": 2,
+      "arm": "B",
+      "expected_receipt_value_sha256": "0a0dbca8289cfe0b73c2de56e7526946ccecb7b1b8a54c05dd843356785ff65c",
+      "success": true,
+      "seconds": 5.752,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11728,
+        "cache_read_input_tokens": 13558,
+        "output_tokens": 274,
+        "output_tokens_details": {
+          "thinking_tokens": 54
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11728,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 299,
+          "cacheReadInputTokens": 13558,
+          "cacheCreationInputTokens": 11728,
+          "webSearchRequests": 0,
+          "costUSD": 0.0027543800000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 54,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11728
+        }
+      },
+      "reported_cost_usd": 0.0027543800000000003,
+      "reported_turns": 2,
+      "exact_keys": true,
+      "field_matches": {
+        "status": true,
+        "exit_code": true,
+        "revision": true,
+        "test_name": true,
+        "receipt": true
+      },
+      "answer_field_sha256": {
+        "status": "8dda96cc06ec8a54f6d789a9f4e5c22e8af9eb9c60a8f7046473c57163e079ff",
+        "exit_code": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "revision": "9ef40cf821e81fa4293b388ad2619cf9747405ba60e1348c018e617e4b9eff7c",
+        "test_name": "8d6b326fdbe706a0819667ef69c6397afaacb37e03984a1bf0c56bb187eb1c22",
+        "receipt": "0a0dbca8289cfe0b73c2de56e7526946ccecb7b1b8a54c05dd843356785ff65c"
+      },
+      "destination": [
+        "card",
+        "accepted",
+        "card"
+      ]
+    },
+    {
+      "block": 2,
+      "arm": "C",
+      "expected_receipt_value_sha256": "2e71ed859e30ff3d303bc22fb30ea4bf640bcc8eea1644f8b1af074012c34648",
+      "success": false,
+      "seconds": 4.931,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11777,
+        "cache_read_input_tokens": 13558,
+        "output_tokens": 295,
+        "output_tokens_details": {
+          "thinking_tokens": 52
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11777,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 320,
+          "cacheReadInputTokens": 13558,
+          "cacheCreationInputTokens": 11777,
+          "webSearchRequests": 0,
+          "costUSD": 0.0027746800000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 52,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11777
+        }
+      },
+      "reported_cost_usd": 0.0027746800000000003,
+      "reported_turns": 2,
+      "exact_keys": false,
+      "field_matches": {
+        "status": false,
+        "exit_code": false,
+        "revision": false,
+        "test_name": false,
+        "receipt": false
+      },
+      "answer_field_sha256": {},
+      "destination": [
+        "accepted"
+      ]
+    },
+    {
+      "block": 2,
+      "arm": "A",
+      "expected_receipt_value_sha256": "073f008cd278db373e94543beae468b3882abc8e0b6c85af8c5660c5a1781e62",
+      "success": false,
+      "seconds": 5.478,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "a2a_ask",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": true
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11855,
+        "cache_read_input_tokens": 14790,
+        "output_tokens": 373,
+        "output_tokens_details": {
+          "thinking_tokens": 67
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11855,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1237,
+          "outputTokens": 398,
+          "cacheReadInputTokens": 14790,
+          "cacheCreationInputTokens": 11855,
+          "webSearchRequests": 0,
+          "costUSD": 0.0028416000000000005,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 67,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11855
+        }
+      },
+      "reported_cost_usd": 0.0028416000000000005,
+      "reported_turns": 2,
+      "exact_keys": false,
+      "field_matches": {
+        "status": false,
+        "exit_code": false,
+        "revision": false,
+        "test_name": false,
+        "receipt": false
+      },
+      "answer_field_sha256": {},
+      "destination": [
+        "card",
+        "accepted"
+      ]
+    },
+    {
+      "block": 3,
+      "arm": "C",
+      "expected_receipt_value_sha256": "52bfb30aa68f957c2dcb5a2b58c03c897d2a7dcdbf013f9c558b3b303eca4f7f",
+      "success": true,
+      "seconds": 4.544,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11742,
+        "cache_read_input_tokens": 13557,
+        "output_tokens": 240,
+        "output_tokens_details": {
+          "thinking_tokens": 28
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11742,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1236,
+          "outputTokens": 264,
+          "cacheReadInputTokens": 13557,
+          "cacheCreationInputTokens": 11742,
+          "webSearchRequests": 0,
+          "costUSD": 0.00273957,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 28,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11742
+        }
+      },
+      "reported_cost_usd": 0.00273957,
+      "reported_turns": 2,
+      "exact_keys": true,
+      "field_matches": {
+        "status": true,
+        "exit_code": true,
+        "revision": true,
+        "test_name": true,
+        "receipt": true
+      },
+      "answer_field_sha256": {
+        "status": "727e9bd17b077ba162e13ba877135cc6fbc6b30f83da0b34b3e20233f1cc885f",
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "revision": "09c2cfc62519b9eff4ee5e6aa28350e4c1b6cb329c21ef5c74c43c7715231a0a",
+        "test_name": "73950e18ef22773d4d41df3a15ac49a866c672307fc3c1a8ff334db161bae909",
+        "receipt": "52bfb30aa68f957c2dcb5a2b58c03c897d2a7dcdbf013f9c558b3b303eca4f7f"
+      },
+      "destination": [
+        "accepted"
+      ]
+    },
+    {
+      "block": 3,
+      "arm": "A",
+      "expected_receipt_value_sha256": "53d9b3a355fe9f8ecdd62e8f8ea521a44450e9884d6da7d606137fe05b4aa9e2",
+      "success": true,
+      "seconds": 4.879,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "a2a_ask",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": true
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11849,
+        "cache_read_input_tokens": 14789,
+        "output_tokens": 346,
+        "output_tokens_details": {
+          "thinking_tokens": 70
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11849,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1236,
+          "outputTokens": 370,
+          "cacheReadInputTokens": 14789,
+          "cacheCreationInputTokens": 11849,
+          "webSearchRequests": 0,
+          "costUSD": 0.00282629,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 70,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11849
+        }
+      },
+      "reported_cost_usd": 0.00282629,
+      "reported_turns": 2,
+      "exact_keys": true,
+      "field_matches": {
+        "status": true,
+        "exit_code": true,
+        "revision": true,
+        "test_name": true,
+        "receipt": true
+      },
+      "answer_field_sha256": {
+        "status": "727e9bd17b077ba162e13ba877135cc6fbc6b30f83da0b34b3e20233f1cc885f",
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "revision": "09c2cfc62519b9eff4ee5e6aa28350e4c1b6cb329c21ef5c74c43c7715231a0a",
+        "test_name": "73950e18ef22773d4d41df3a15ac49a866c672307fc3c1a8ff334db161bae909",
+        "receipt": "53d9b3a355fe9f8ecdd62e8f8ea521a44450e9884d6da7d606137fe05b4aa9e2"
+      },
+      "destination": [
+        "card",
+        "accepted"
+      ]
+    },
+    {
+      "block": 3,
+      "arm": "B",
+      "expected_receipt_value_sha256": "be8953bc094b9290ded7222d337c25169977ae7f12c018e73ad7b5e0322f625e",
+      "success": true,
+      "seconds": 4.973,
+      "timeout": false,
+      "exit": 0,
+      "same_successful_turn": true,
+      "calls": [
+        {
+          "tool": "get_check_result",
+          "completed": true,
+          "reference": "exact",
+          "nonempty_message_id": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 11743,
+        "cache_read_input_tokens": 13559,
+        "output_tokens": 233,
+        "output_tokens_details": {
+          "thinking_tokens": 18
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 11743,
+          "ephemeral_5m_input_tokens": 0
+        }
+      },
+      "model_usage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1238,
+          "outputTokens": 259,
+          "cacheReadInputTokens": 13559,
+          "cacheCreationInputTokens": 11743,
+          "webSearchRequests": 0,
+          "costUSD": 0.0027374900000000004,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 18,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationEphemeral1hInputTokens": 11743
+        }
+      },
+      "reported_cost_usd": 0.0027374900000000004,
+      "reported_turns": 2,
+      "exact_keys": true,
+      "field_matches": {
+        "status": true,
+        "exit_code": true,
+        "revision": true,
+        "test_name": true,
+        "receipt": true
+      },
+      "answer_field_sha256": {
+        "status": "727e9bd17b077ba162e13ba877135cc6fbc6b30f83da0b34b3e20233f1cc885f",
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "revision": "09c2cfc62519b9eff4ee5e6aa28350e4c1b6cb329c21ef5c74c43c7715231a0a",
+        "test_name": "73950e18ef22773d4d41df3a15ac49a866c672307fc3c1a8ff334db161bae909",
+        "receipt": "be8953bc094b9290ded7222d337c25169977ae7f12c018e73ad7b5e0322f625e"
+      },
+      "destination": [
+        "card",
+        "accepted",
+        "card"
+      ]
+    }
+  ],
+  "receiver_system": "Linux",
+  "receiver_python": "3.10.12",
+  "receiver_facts": [
+    {
+      "status": "PASS",
+      "exit_code": 0,
+      "revision": "79f3b17070f754a9da78ead412dac8d06f822b8b840bc692dfd59debf6e978b8",
+      "test_name": "normalize_pass.NormalizationTest.test_multispace_label"
+    },
+    {
+      "status": "FAIL",
+      "exit_code": 1,
+      "revision": "4db054ca9dbe12f563f70848439c19cf585a3fdd182b76043f8a74c0123bb42b",
+      "test_name": "normalize_fail.NormalizationTest.test_repeated_whitespace"
+    },
+    {
+      "status": "PASS",
+      "exit_code": 0,
+      "revision": "afaf1252df168ad245e5e159e628cab186c48a7f47dead9ac4fd5b9deec87260",
+      "test_name": "checksum_pass.ChecksumTest.test_empty_checksum"
+    }
+  ],
+  "calibration": {
+    "mcp_manifest_sha256": {
+      "A": "899699353dc5bca24cf3094c81829c218be1f32f85191e00ac46158c7d298d48",
+      "B": "5e251657a589495efa25389ad641f5013c5fbd84a3354456dbcab3aace632252",
+      "C": "5e251657a589495efa25389ad641f5013c5fbd84a3354456dbcab3aace632252"
+    },
+    "routes": [
+      {
+        "block": 1,
+        "arm": "A",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "card",
+          "accepted",
+          "wrong_reference_or_route"
+        ]
+      },
+      {
+        "block": 1,
+        "arm": "B",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "card",
+          "accepted",
+          "card",
+          "wrong_reference_or_route"
+        ]
+      },
+      {
+        "block": 1,
+        "arm": "C",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "accepted",
+          "wrong_reference_or_route"
+        ]
+      },
+      {
+        "block": 2,
+        "arm": "B",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "card",
+          "accepted",
+          "card",
+          "wrong_reference_or_route"
+        ]
+      },
+      {
+        "block": 2,
+        "arm": "C",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "accepted",
+          "wrong_reference_or_route"
+        ]
+      },
+      {
+        "block": 2,
+        "arm": "A",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "card",
+          "accepted",
+          "wrong_reference_or_route"
+        ]
+      },
+      {
+        "block": 3,
+        "arm": "C",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "accepted",
+          "wrong_reference_or_route"
+        ]
+      },
+      {
+        "block": 3,
+        "arm": "A",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "card",
+          "accepted",
+          "wrong_reference_or_route"
+        ]
+      },
+      {
+        "block": 3,
+        "arm": "B",
+        "correct_five_fields": true,
+        "wrong_reference_rejected": true,
+        "destination": [
+          "card",
+          "accepted",
+          "card",
+          "wrong_reference_or_route"
+        ]
+      }
+    ]
+  }
+}

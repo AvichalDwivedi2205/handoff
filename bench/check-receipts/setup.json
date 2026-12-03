@@ -1,0 +1,6 @@
+{
+  "stage": "first pre-sampling MCP calibration",
+  "native_assignments_started": 0,
+  "finding": "A successful dictionary return from the pinned bridge was encoded as MCP text content, with no structuredContent. The initial calibration reader assumed structuredContent was always populated.",
+  "correction": "Use structuredContent when present and otherwise decode the single MCP text result as JSON. The benchmark-only typed shim uses the same decoding. No change to fixture effects, schedule, or grading."
+}
