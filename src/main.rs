@@ -181,11 +181,11 @@ fn notify(st: &Store, peer: &str, id: &str) -> Result<Value> {
         .optional()?;
     let note = if let Some(request) = &request {
         format!(
-            "A paired peer returned a result for your local request {request}. Use handoff_status with that request ID to read the answer and report it in this conversation."
+            "A paired peer returned a result for your local request {request}. Read it in the Handoff profile bound to this session using CLI `status {request}` or MCP `handoff_status` with this request ID, and report the answer in this conversation."
         )
     } else {
         format!(
-            "A paired handoff is available in your local handoff inbox (ID {id}). Use handoff_inbox with this id to inspect the sender before opening it."
+            "A paired handoff is available in your local inbox (ID {id}). In the Handoff profile bound to this session, inspect its sender using CLI `inbox --id {id}` or MCP `handoff_inbox` with this ID. Use the returned peer and ID to open the request."
         )
     };
     let mut cmd = Command::new(if host == "codex" { "codex" } else { "t3" });

@@ -525,7 +525,8 @@ fn t3_wakes_from_its_desktop_launcher_when_missing_from_path() {
         wakes.lines().take(3).collect::<Vec<_>>(),
         ["thread", "send", "s2"]
     );
-    assert_eq!(wakes.matches(&id).count(), 1);
+    assert_eq!(wakes.lines().count(), 4);
+    assert!(wakes.contains(&format!("inbox --id {id}")));
     assert!(!wakes.contains("private test task"));
 }
 
