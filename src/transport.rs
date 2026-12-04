@@ -61,21 +61,68 @@ pub fn ssh_target(route: &str) -> Result<(&str, &str)> {
     }
     Ok((host, profile))
 }
-pub fn accept_frame(st: &Store, input: impl Read) -> Result<Value> {
-    #[derive(Deserialize)]
-    #[serde(untagged, deny_unknown_fields)]
-    enum Input {
-        Message(Packet),
-        Query { collect: Packet },
-        Observe { observe: Packet },
-    }
-    match serde_json::from_slice(&frame(input)?)? {
-        Input::Message(packet) => Ok(json!({"ok":true,"ack":st.receive(&packet,false)?})),
+#[derive(Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum Input {
+    Message(Packet),
+    Query { collect: Packet },
+    Observe { observe: Packet },
+}
+
+fn accept_message(st: &Store, packet: &Packet) -> Result<Value> {
+    Ok(json!({"ok":true,"ack":st.receive(packet,false)?}))
+}
+
+fn accept_input(st: &Store, input: Input) -> Result<Value> {
+    match input {
+        Input::Message(packet) => accept_message(st, &packet),
         Input::Observe { observe } => Ok(match crate::observation::respond(st, &observe) {
             Ok(snapshot) => json!({"ok":true,"observation":snapshot}),
             Err(_) => json!({"ok":false}),
         }),
         Input::Query { collect } => Ok(json!({"ok":true,"reply":st.answer_collection(&collect)?})),
+    }
+}
+
+pub fn accept_frame(st: &Store, input: impl Read) -> Result<Value> {
+    accept_input(st, serde_json::from_slice(&frame(input)?)?)
+}
+
+const SOCKET_BATCH_COUNT: usize = 8;
+const SOCKET_BATCH_BYTES: usize = 32 * 1024;
+const BATCH_CAPABILITY: &str = "socket_batch_v1";
+const BATCH_PREFIX: &str = r#"{"socket_batch_v1":["#;
+
+fn accept_socket_frame(st: &Store, input: impl Read) -> Result<Value> {
+    #[derive(Deserialize)]
+    #[serde(untagged, deny_unknown_fields)]
+    enum SocketInput {
+        Batch { socket_batch_v1: Vec<Packet> },
+        Single(Input),
+    }
+    let bytes = frame(input)?;
+    match serde_json::from_slice(&bytes)? {
+        SocketInput::Batch { socket_batch_v1 } => {
+            ensure!(
+                bytes.len() <= SOCKET_BATCH_BYTES
+                    && (2..=SOCKET_BATCH_COUNT).contains(&socket_batch_v1.len()),
+                "invalid socket batch size"
+            );
+            // Each message follows the ordinary authenticated receive path. A
+            // rejected message does not suppress receipts for other commits.
+            let results: Vec<_> = socket_batch_v1
+                .iter()
+                .map(|packet| accept_message(st, packet).unwrap_or_else(|_| json!({"ok":false})))
+                .collect();
+            Ok(json!({"ok":true,"results":results}))
+        }
+        SocketInput::Single(input) => {
+            let mut response = accept_input(st, input)?;
+            if response["ack"].is_object() {
+                response[BATCH_CAPABILITY] = true.into();
+            }
+            Ok(response)
+        }
     }
 }
 fn ssh_exchange(route: &str, packet: &str) -> Result<Value> {
@@ -239,14 +286,53 @@ fn collect_due(st: &Store, peer: &str) -> Result<()> {
     }
     Ok(())
 }
-fn send_one(st: &Store, id: &str, body: &str, packet: &str, route: &str) -> Result<()> {
+struct Outbound {
+    id: String,
+    body: String,
+    packet: String,
+    route: String,
+}
+
+impl Outbound {
+    fn can_batch(&self) -> bool {
+        matches!(
+            serde_json::from_str(&self.body),
+            Ok(Body::Ask {
+                continuation: None,
+                ..
+            } | Body::Reply { .. }
+                | Body::TurnStatus { .. })
+        )
+    }
+}
+
+fn accept_receipt(st: &Store, id: &str, mut envelope: Value) -> Result<()> {
+    let ack = envelope.get_mut("ack").map(Value::take).unwrap_or_default();
+    let ack: Packet =
+        serde_json::from_value(ack).context("peer did not return authenticated receipt")?;
+    let m = open(&st.identity, &ack)?;
+    ensure!(
+        matches!(m.body,Body::Receipt{message,..} if message==id),
+        "unexpected receipt"
+    );
+    st.receive(&ack, false)?;
+    Ok(())
+}
+
+fn send_one(st: &Store, row: &Outbound) -> Result<bool> {
+    let Outbound {
+        id,
+        body,
+        packet,
+        route,
+    } = row;
     let kind: Body = serde_json::from_str(body)?;
     let state = if let Some(path) = route.strip_prefix("drop:") {
         stage(Path::new(path), packet)?;
         "staged"
     } else {
         let timing = match &kind {
-            Body::Ask { .. } => Some((id, false)),
+            Body::Ask { .. } => Some((id.as_str(), false)),
             other => other.response_to().map(|request| (request, true)),
         };
         let value = exchange_timed(route, packet, timing)?;
@@ -254,15 +340,9 @@ fn send_one(st: &Store, id: &str, body: &str, packet: &str, route: &str) -> Resu
             ensure!(value["ok"] == true, "peer did not accept receipt");
             "forwarded"
         } else {
-            let ack: Packet = serde_json::from_value(value["ack"].clone())
-                .context("peer did not return authenticated receipt")?;
-            let m = open(&st.identity, &ack)?;
-            ensure!(
-                matches!(m.body,Body::Receipt{message,..} if message==id),
-                "unexpected receipt"
-            );
-            st.receive(&ack, false)?;
-            return Ok(());
+            let supports_batch = value[BATCH_CAPABILITY] == true;
+            accept_receipt(st, id, value)?;
+            return Ok(supports_batch);
         }
     };
     let retry_at = if matches!(kind, Body::Receipt { .. }) {
@@ -274,38 +354,131 @@ fn send_one(st: &Store, id: &str, body: &str, packet: &str, route: &str) -> Resu
         "UPDATE outgoing SET state=?,next_attempt=? WHERE id=? AND state IN ('queued','staged')",
         params![state, retry_at, id],
     )?;
-    Ok(())
+    Ok(false)
 }
-pub fn flush(st: &Store, only: Option<&str>) -> Result<Value> {
-    let mut q=st.db.prepare("SELECT o.id,o.body,o.packet,p.route FROM outgoing o JOIN peers p ON o.peer=p.pk WHERE o.state IN ('queued','staged') AND p.route!='return-only' AND p.enabled=1 AND o.issued>=? AND ((? IS NULL AND o.next_attempt<=?) OR o.id=?) ORDER BY o.next_attempt,o.rowid LIMIT 64")?;
-    let rows = q
-        .query_map(params![now() - TTL, only, now(), only], |r| {
-            Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, String>(1)?,
-                r.get::<_, String>(2)?,
-                r.get::<_, String>(3)?,
-            ))
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    drop(q);
-    let mut sent = 0;
-    let mut errors = Vec::new();
-    for (id, b, p, route) in rows {
-        match send_one(st, &id, &b, &p, &route) {
-            Ok(()) => sent += 1,
+
+fn batch_len(rows: &[Outbound]) -> usize {
+    // Two closing characters, and one comma or final newline per packet.
+    let mut bytes = BATCH_PREFIX.len() + 2;
+    let first = &rows[0];
+    rows.iter()
+        .take(SOCKET_BATCH_COUNT)
+        .take_while(|row| {
+            bytes += row.packet.len() + 1;
+            row.route == first.route && bytes <= SOCKET_BATCH_BYTES && row.can_batch()
+        })
+        .count()
+}
+
+fn send_batch(path: &str, rows: &[Outbound]) -> Result<Vec<Value>> {
+    let mut request = String::from(BATCH_PREFIX);
+    for (i, row) in rows.iter().enumerate() {
+        if i != 0 {
+            request.push(',');
+        }
+        request.push_str(&row.packet);
+    }
+    request.push_str("]}");
+    let mut response = socket_exchange(path, &request, None)?;
+    ensure!(response["ok"] == true, "socket batch rejected");
+    let Value::Array(results) = response["results"].take() else {
+        anyhow::bail!("missing socket batch receipts");
+    };
+    ensure!(
+        results.len() == rows.len(),
+        "socket batch receipt count mismatch"
+    );
+    Ok(results)
+}
+
+#[derive(Default)]
+struct SendReport {
+    sent: usize,
+    errors: Vec<Value>,
+}
+
+impl SendReport {
+    fn add(&mut self, st: &Store, id: &str, result: Result<()>) -> Result<()> {
+        match result {
+            Ok(()) => self.sent += 1,
             Err(e) => {
                 st.db.execute(
                     "UPDATE outgoing SET next_attempt=? WHERE id=?",
                     params![now() + 2, id],
                 )?;
-                errors.push(json!({"id":id,"reason":e.to_string()}));
+                self.errors.push(json!({"id":id,"reason":e.to_string()}));
             }
         }
+        Ok(())
     }
-    Ok(json!({"sent":sent,"pending_errors":errors}))
 }
+
+pub fn flush(st: &Store, only: Option<&str>) -> Result<Value> {
+    flush_pending(st, only, &mut HashSet::new())
+}
+
+fn flush_pending(
+    st: &Store,
+    only: Option<&str>,
+    batch_routes: &mut HashSet<String>,
+) -> Result<Value> {
+    let mut q=st.db.prepare("SELECT o.id,o.body,o.packet,p.route FROM outgoing o JOIN peers p ON o.peer=p.pk WHERE o.state IN ('queued','staged') AND p.route!='return-only' AND p.enabled=1 AND o.issued>=? AND ((? IS NULL AND o.next_attempt<=?) OR o.id=?) ORDER BY o.next_attempt,o.rowid LIMIT 64")?;
+    let rows = q
+        .query_map(params![now() - TTL, only, now(), only], |r| {
+            Ok(Outbound {
+                id: r.get(0)?,
+                body: r.get(1)?,
+                packet: r.get(2)?,
+                route: r.get(3)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    drop(q);
+    let mut report = SendReport::default();
+    let mut remaining = rows.as_slice();
+    let mut serial = 0usize;
+    while let Some(row) = remaining.first() {
+        let socket = row.route.strip_prefix("socket:");
+        if serial == 0
+            && let Some(path) = socket
+            && batch_routes.contains(&row.route)
+        {
+            let count = batch_len(remaining);
+            if count > 1 {
+                let (batch, rest) = remaining.split_at(count);
+                if let Ok(replies) = send_batch(path, batch) {
+                    for (message, reply) in batch.iter().zip(replies) {
+                        report.add(st, &message.id, accept_receipt(st, &message.id, reply))?;
+                    }
+                    remaining = rest;
+                    continue;
+                }
+                // The remote may have committed part or all of the batch.
+                // Old receivers and interrupted exchanges use the usual replay path.
+                batch_routes.remove(&row.route);
+                serial = count;
+            }
+        }
+        let result = send_one(st, row);
+        if socket.is_some() && matches!(result, Ok(true)) {
+            batch_routes.insert(row.route.clone());
+        }
+        report.add(st, &row.id, result.map(|_| ()))?;
+        remaining = &remaining[1..];
+        serial = serial.saturating_sub(1);
+    }
+    Ok(json!({"sent":report.sent,"pending_errors":report.errors}))
+}
+
 pub fn sync(st: &Store, drop_dir: Option<&Path>) -> Result<Value> {
+    sync_pending(st, drop_dir, &mut HashSet::new())
+}
+
+fn sync_pending(
+    st: &Store,
+    drop_dir: Option<&Path>,
+    batch_routes: &mut HashSet<String>,
+) -> Result<Value> {
     let mut received = 0;
     let mut rejected = 0;
     if let Some(dir) = drop_dir {
@@ -348,7 +521,9 @@ pub fn sync(st: &Store, drop_dir: Option<&Path>) -> Result<Value> {
             }
         }
     }
-    Ok(json!({"received":received,"rejected":rejected,"outbox":flush(st,None)?}))
+    Ok(
+        json!({"received":received,"rejected":rejected,"outbox":flush_pending(st,None,batch_routes)?}),
+    )
 }
 fn notify_next(st: &Store, check_peers: &str) -> Result<()> {
     use rusqlite::OptionalExtension;
@@ -448,12 +623,13 @@ pub fn serve(
     let outbox = crate::pulse::Pulse::new(&home, crate::pulse::Topic::Outbox);
     std::thread::spawn(move || {
         let mut missing = HashSet::new();
+        let mut batch_routes = HashSet::new();
         loop {
             let seen = outbox.version();
             if let Err(e) = reconnect_sockets(&st, &mut missing) {
                 eprintln!("socket reconnect: {e}");
             }
-            if let Err(e) = sync(&st, drop_dir.as_deref()) {
+            if let Err(e) = sync_pending(&st, drop_dir.as_deref(), &mut batch_routes) {
                 eprintln!("sync: {e}")
             }
             outbox.wait(seen, Duration::from_millis(500));
@@ -530,7 +706,7 @@ pub fn serve(
         let mut stream = incoming?;
         stream.set_read_timeout(Some(Duration::from_secs(2)))?;
         stream.set_write_timeout(Some(Duration::from_secs(2)))?;
-        let reply = accept_frame(&inbound, &stream).unwrap_or_else(|_| json!({"ok":false}));
+        let reply = accept_socket_frame(&inbound, &stream).unwrap_or_else(|_| json!({"ok":false}));
         let _ = writeln!(stream, "{reply}");
     }
     Ok(())
@@ -539,6 +715,100 @@ pub fn serve(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn test_ask(goal: &str) -> Body {
+        Body::Ask {
+            continuation: None,
+            goal: goal.into(),
+            revision: None,
+            artifact: None,
+            request_check: false,
+        }
+    }
+
+    #[test]
+    fn socket_batch_receipts_are_independent_correlated_and_durable() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let origin = dir.path().join("origin");
+        let receiver = dir.path().join("receiver");
+        for profile in [&origin, &receiver] {
+            crate::store::init(profile, "manual", "session", dir.path(), None)?;
+        }
+        let origin = Store::load(&origin)?;
+        let inbound = Store::load(&receiver)?;
+        origin.pair("peer", &inbound.identity.public, "socket:/tmp/unused.sock")?;
+        inbound.pair("peer", &origin.identity.public, "return-only")?;
+
+        let queued = |id: &str| -> Result<Packet> {
+            origin.ask("peer", id, test_ask("queued"))?;
+            let value: String =
+                origin
+                    .db
+                    .query_row("SELECT packet FROM outgoing WHERE id=?", [id], |row| {
+                        row.get(0)
+                    })?;
+            Ok(serde_json::from_str(&value)?)
+        };
+        let id1 = uuid::Uuid::new_v4().to_string();
+        let id2 = uuid::Uuid::new_v4().to_string();
+        let packet1 = queued(&id1)?;
+        let packet2 = queued(&id2)?;
+        let conflicting = seal(
+            &origin.identity,
+            &inbound.identity.public,
+            &Message {
+                id: id1.clone(),
+                issued: now(),
+                body: test_ask("conflicting replay"),
+            },
+        )?;
+        let unpaired = Identity::load(&new_secret())?;
+        let unauthorized = seal(
+            &unpaired,
+            &inbound.identity.public,
+            &Message {
+                id: uuid::Uuid::new_v4().to_string(),
+                issued: now(),
+                body: test_ask("unpaired"),
+            },
+        )?;
+
+        let first = serde_json::to_vec(&packet1)?;
+        let legacy = accept_frame(&inbound, first.as_slice())?;
+        assert!(legacy.get(BATCH_CAPABILITY).is_none());
+        let negotiation = accept_socket_frame(&inbound, first.as_slice())?;
+        assert_eq!(negotiation[BATCH_CAPABILITY], true);
+        accept_receipt(&origin, &id1, negotiation)?;
+
+        let batch = serde_json::to_vec(
+            &json!({"socket_batch_v1":[packet1, conflicting, unauthorized, packet2]}),
+        )?;
+        assert!(accept_frame(&inbound, batch.as_slice()).is_err());
+        for _ in 0..2 {
+            let response = accept_socket_frame(&inbound, batch.as_slice())?;
+            let replies = response["results"].as_array().unwrap();
+            assert_eq!(replies.len(), 4);
+            assert_eq!(replies[1], json!({"ok":false}));
+            assert_eq!(replies[2], json!({"ok":false}));
+            assert!(accept_receipt(&origin, &id2, replies[0].clone()).is_err());
+            assert!(accept_receipt(&origin, &id2, Value::Bool(false)).is_err());
+            accept_receipt(&origin, &id1, replies[0].clone())?;
+            accept_receipt(&origin, &id2, replies[3].clone())?;
+        }
+        drop(inbound);
+        let inbound = Store::load(&receiver)?;
+        let durable: usize = inbound
+            .db
+            .query_row("SELECT COUNT(*) FROM incoming", [], |row| row.get(0))?;
+        assert_eq!(durable, 2);
+        let received: usize = origin.db.query_row(
+            "SELECT COUNT(*) FROM outgoing WHERE state='received'",
+            [],
+            |row| row.get(0),
+        )?;
+        assert_eq!(received, 2);
+        Ok(())
+    }
 
     #[test]
     fn only_a_restored_socket_with_an_enabled_peer_shortens_a_retry() -> Result<()> {
