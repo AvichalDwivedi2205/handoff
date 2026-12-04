@@ -56,9 +56,22 @@ def verify(path):
                 )
             rate = len(samples) * 1000 / sum(b["ms"] for b in batches)
             p95 = sorted(s["ms"] for s in samples)[math.ceil(0.95 * len(samples)) - 1]
-            arms[a].append({"completed": len(samples), "tasks_s": rate, "p95_ms": p95})
+            arms[a].append(
+                {
+                    "completed": len(samples),
+                    "tasks_s": rate,
+                    "p95_ms": p95,
+                    "to_claim_p50_ms": median(s["worker_claim_ms"] for s in samples),
+                    "after_claim_p50_ms": median(
+                        s["ms"] - s["worker_claim_ms"] for s in samples
+                    ),
+                }
+            )
     summary = {
-        a: {m: median(v[m] for v in runs) for m in ("tasks_s", "p95_ms")}
+        a: {
+            m: median(v[m] for v in runs)
+            for m in ("tasks_s", "p95_ms", "to_claim_p50_ms", "after_claim_p50_ms")
+        }
         for a, runs in arms.items()
     }
     wins = {}
