@@ -1,0 +1,74 @@
+[
+  {
+    "case": "present",
+    "task_id": "01a24166-fd71-7e9b-8366-f8dc1a98dfa7",
+    "submitted_state": "TASK_STATE_SUBMITTED",
+    "accepted_ms": 115,
+    "disconnected": true,
+    "link_reestablished_ms": 293,
+    "states_after_reconnect": [
+      "TASK_STATE_SUBMITTED",
+      "TASK_STATE_WORKING",
+      "TASK_STATE_COMPLETED"
+    ],
+    "observed_state": "TASK_STATE_COMPLETED",
+    "observed_answer": "The contents of `receipt.txt` are:\n\n```\n1: receipt-4a7dce8eefb119352c85bbf0971d573f\n```",
+    "terminal": true,
+    "same_task_fresh_read": true,
+    "task_ms": 6967,
+    "artifacts": [
+      "The contents of `receipt.txt` are:\n\n```\n1: receipt-4a7dce8eefb119352c85bbf0971d573f\n```"
+    ],
+    "observer": {
+      "receipt": "receipt-4a7dce8eefb119352c85bbf0971d573f",
+      "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+      "opencode_tool_records": [
+        {
+          "tool": "read",
+          "status": "completed",
+          "file": "receipt.txt"
+        }
+      ],
+      "linux_log_times": {
+        "serve_task_received_utc": "2026-12-04T14:13:18.325+00:00",
+        "first_model_runtime_selected_utc": "2026-12-04T14:13:19.935+00:00"
+      }
+    }
+  },
+  {
+    "case": "missing",
+    "task_id": "01a24167-27f1-7240-8a1a-b0a2f1b6cf2d",
+    "submitted_state": "TASK_STATE_SUBMITTED",
+    "accepted_ms": 50,
+    "disconnected": true,
+    "link_reestablished_ms": 274,
+    "states_after_reconnect": [
+      "TASK_STATE_SUBMITTED",
+      "TASK_STATE_WORKING",
+      "TASK_STATE_COMPLETED"
+    ],
+    "observed_state": "TASK_STATE_COMPLETED",
+    "observed_answer": "The file absent.txt does not exist in the workspace.",
+    "terminal": true,
+    "same_task_fresh_read": true,
+    "task_ms": 7227,
+    "artifacts": [
+      "The file absent.txt does not exist in the workspace."
+    ],
+    "observer": {
+      "receipt": "receipt-9bb4f6a3bc7a2f4c09e8943dc9aaf506",
+      "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+      "opencode_tool_records": [
+        {
+          "tool": "read",
+          "status": "error",
+          "file": "other"
+        }
+      ],
+      "linux_log_times": {
+        "serve_task_received_utc": "2026-12-04T14:13:29.202+00:00",
+        "first_model_runtime_selected_utc": "2026-12-04T14:13:30.895+00:00"
+      }
+    }
+  }
+]

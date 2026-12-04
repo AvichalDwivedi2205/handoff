@@ -1,0 +1,132 @@
+[
+  {
+    "case": "present",
+    "task_id": "0cb03c3a-7593-405a-902e-309c2451c618",
+    "submitted": "TASK_STATE_SUBMITTED",
+    "disconnected": true,
+    "state": "COMPLETED",
+    "stable": true,
+    "artifacts": [
+      "receipt-063c31cc2d16d2806d60cc7d5265d5e4"
+    ],
+    "message": [],
+    "observer": {
+      "receipt": "receipt-063c31cc2d16d2806d60cc7d5265d5e4",
+      "reads": [
+        {
+          "file": "receipt.txt",
+          "status": "completed"
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "tool_use",
+        "step_finish",
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "session_hashes": [
+        "4735db4990a0b92ebc857b61a3beb13485cd2ac99db30ee4a80a7443a5ec82e0"
+      ],
+      "instance_used_workspace": true,
+      "old_rule_state": "COMPLETED",
+      "old_rule_has_receipt": true
+    }
+  },
+  {
+    "case": "missing",
+    "task_id": "5636a868-f81f-40ef-913b-d2878d28c404",
+    "submitted": "TASK_STATE_SUBMITTED",
+    "disconnected": true,
+    "state": "INPUT_REQUIRED",
+    "stable": true,
+    "artifacts": [],
+    "message": [
+      "The required workspace read did not succeed. Supply a readable workspace file path and repeat the question."
+    ],
+    "observer": {
+      "receipt": "receipt-063c31cc2d16d2806d60cc7d5265d5e4",
+      "reads": [
+        {
+          "file": "absent.txt",
+          "status": "error"
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "tool_use",
+        "step_finish",
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "session_hashes": [
+        "2979940ea3c27ace31d832a76ea8f00af68cf1667352533cb546dee6ce519d32"
+      ],
+      "instance_used_workspace": true,
+      "old_rule_state": "COMPLETED",
+      "old_rule_has_receipt": false
+    }
+  },
+  {
+    "case": "corrected",
+    "task_id": "5636a868-f81f-40ef-913b-d2878d28c404",
+    "submitted": "TASK_STATE_SUBMITTED",
+    "disconnected": true,
+    "state": "COMPLETED",
+    "stable": true,
+    "artifacts": [
+      "receipt-063c31cc2d16d2806d60cc7d5265d5e4"
+    ],
+    "message": [],
+    "observer": {
+      "receipt": "receipt-063c31cc2d16d2806d60cc7d5265d5e4",
+      "reads": [
+        {
+          "file": "receipt.txt",
+          "status": "completed"
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "tool_use",
+        "step_finish",
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "session_hashes": [
+        "6fbe01c9271ca681734ea867d99342f20e09de69bb55c812c298e26405d875c7"
+      ],
+      "instance_used_workspace": true,
+      "old_rule_state": "COMPLETED",
+      "old_rule_has_receipt": true
+    }
+  },
+  {
+    "case": "unavailable",
+    "task_id": "108f7d5d-95a1-4c3f-a4df-ba0c769d52f9",
+    "submitted": "TASK_STATE_SUBMITTED",
+    "disconnected": true,
+    "state": "FAILED",
+    "stable": true,
+    "artifacts": [],
+    "message": [
+      "OpenCode exited without completing the review."
+    ],
+    "observer": {
+      "receipt": "receipt-23db288bae9978b5c0e29303ee77f5dc",
+      "reads": [],
+      "event_types": [
+        "error"
+      ],
+      "session_hashes": [
+        "dc281961ecfa72e4adf010d08e836f7ac75b661aa8c09da7e8edd7683ae9ce78"
+      ],
+      "instance_used_workspace": true,
+      "old_rule_state": "COMPLETED",
+      "old_rule_has_receipt": false
+    }
+  }
+]

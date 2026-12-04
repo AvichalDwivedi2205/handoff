@@ -111,6 +111,8 @@ Pairwise envelopes use RustCrypto crypto_box and fresh nonces. Public routing ke
 
 ## Measured results
 
+A Mac A2A caller received the exact Linux receipt from Handoff's OpenCode reader. A missing file produced INPUT_REQUIRED without an artifact, and the corrected request completed under the original task ID. A2A Serve returned the healthy receipt and marked its missing-file explanation COMPLETED. Each product saw one request per shared condition. [Two-device results and the initial worker failures](bench/opencode-outcomes/README.md)
+
 On a Mac-to-Linux project review, Codex retrieved the exact result after reconnecting through both Handoff and A2A Serve v0.1.0. Each passed one assignment with stock OpenCode reading the files on Linux. A separate pair of Claude sessions reached a provider usage limit before dispatch. [Two-device product comparison](bench/a2a-serve/README.md)
 
 The comparison table covers verified completion, caller tool use and latency against scoped SSH, A2A Serve, Agent Bridge, Toli, official A2A SDK implementations and Concord. It also records the Cloudflare Code Mode restart benchmark. [Compare by workflow](bench/COMPARISONS.md)
