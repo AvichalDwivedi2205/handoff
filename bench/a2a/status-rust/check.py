@@ -44,6 +44,24 @@ def verify(path, cal_path):
             name
         )
     arms = {k: [] for k in "HRAG"}
+    expected_scope = {
+        "wrong_bearer_http": 401,
+        "foreign_http": 200,
+        "foreign_error": -32001,
+        "foreign_has_result": False,
+    }
+    (qualification,) = cal["blocks"]
+    assert (
+        qualification["order"]
+        == "".join(row["arm"] for row in qualification["servers"])
+        == "HRAG"
+    )
+    eligible = set()
+    for row in qualification["servers"]:
+        if row.get("qualified") and not row.get("error"):
+            assert row["scope_checks"] == expected_scope
+            checks.check_probes(qualification["tasks"], row)
+            eligible.add(row["arm"])
     failures = []
     sizes = {k: [] for k in arms}
     assert [b["order"] for b in d["blocks"]] == ["HRAG", "RGHA", "GARH", "AHGR"]
@@ -63,12 +81,11 @@ def verify(path, cal_path):
             if row.get("error"):
                 failures.append((b["order"], a, row["error"]))
                 continue
-            assert row["qualified"] and row["scope_checks"] == {
-                "wrong_bearer_http": 401,
-                "foreign_http": 200,
-                "foreign_error": -32001,
-                "foreign_has_result": False,
-            }
+            assert (
+                a in eligible
+                and row["qualified"]
+                and row["scope_checks"] == expected_scope
+            )
             sizes[a].append(checks.check_probes(tasks, row))
             arms[a].append(checks.measured(row["measurement"]))
     counts = {k: sum(v["attempted"] for v in bs) for k, bs in arms.items()}
