@@ -93,6 +93,28 @@ def run(binary, tmp, stack):
     params = {"id": root, "historyLength": 8}
     result = rpc(view, "GetTask", params)["result"]
     assert result == rpc(owner, "GetTask", params)["result"]
+    for request_id in (17, 'another "caller"', 0):
+        packet = {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "method": "GetTask",
+            "params": params,
+        }
+        request = Request(
+            owner[0],
+            json.dumps(packet).encode(),
+            headers={
+                "Authorization": "Bearer " + reader,
+                "A2A-Version": "1.0",
+                "Content-Type": "application/json",
+            },
+        )
+        with urlopen(request, timeout=10) as response:
+            assert json.load(response) == {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": result,
+            }
     assert result["artifacts"][0]["parts"] == [{"text": "receipt-amber"}]
     assert [m["messageId"] for m in result["history"]] == [
         initial["messageId"],
