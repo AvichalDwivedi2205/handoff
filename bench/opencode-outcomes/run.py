@@ -114,6 +114,9 @@ def main():
                     def call(method, params, token=token):
                         return exchange(dev["url"] + "/a2a", token, method, params)
 
+                    dev["remote"](
+                        shlex.join(["rm", "-f", "--", str(dev["root"] / "trace.jsonl")])
+                    )
                     task = call(
                         "SendMessage",
                         {"message": msg, "configuration": {"returnImmediately": True}},
@@ -134,12 +137,10 @@ def main():
                             break
                         time.sleep(0.2)
                     again = call("GetTask", {"id": ident, "historyLength": 0})
-                    witness = dev["command"]("observe")
                     state = task["status"]["state"].removeprefix("TASK_STATE_")
                     row.update(
                         state=state,
                         stable=(task == again and task["id"] == ident),
-                        observer=witness,
                         artifacts=[
                             part["text"]
                             for art in task.get("artifacts", [])
@@ -152,6 +153,7 @@ def main():
                             .get("parts", [])
                         ],
                     )
+                    row["observer"] = dev["command"]("observe")
                     if case == "missing" and state == "INPUT_REQUIRED":
                         paused = ident
                 except (

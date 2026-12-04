@@ -107,11 +107,24 @@ def reader_environment(workspace, required):
         "mode": "primary",
         "permission": permissions,
     }
-    return {**os.environ, "OPENCODE_CONFIG_CONTENT": json.dumps(settings)}
+    return {
+        **os.environ,
+        "PWD": str(workspace),
+        "OPENCODE_CONFIG_CONTENT": json.dumps(settings),
+    }
 
 
 def review(executable, model, workspace, required, goal, timeout, env):
-    args = [executable, "run", "--format", "json", "--agent", "handoff-reader"]
+    args = [
+        executable,
+        "run",
+        "--dir",
+        str(workspace),
+        "--format",
+        "json",
+        "--agent",
+        "handoff-reader",
+    ]
     if model:
         args.extend(["--model", model])
     prompt = f"Your workspace is {workspace}. Use the read tool with absolute paths inside it.\n\n{goal}"

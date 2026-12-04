@@ -1,5 +1,6 @@
 """Start the shipped reader and capture a private native trace for independent scoring."""
 
+import hashlib
 import json
 import os
 import subprocess
@@ -77,6 +78,16 @@ elif sys.argv[2] == "observe":
                     "status": state["status"],
                 }
             )
+    log = work.parent / "home/data/opencode/log/opencode.log"
+    instances = (
+        [
+            line.split('message="creating instance" directory=', 1)[1].strip()
+            for line in log.read_text(errors="replace").splitlines()
+            if 'message="creating instance" directory=' in line
+        ]
+        if log.exists()
+        else []
+    )
     receipt = (work / "receipt.txt").read_text().strip()
     texts = [e["part"]["text"] for e in events if e["type"] == "text"]
     print(
@@ -85,6 +96,15 @@ elif sys.argv[2] == "observe":
                 "receipt": receipt,
                 "reads": reads,
                 "event_types": [e["type"] for e in events],
+                "session_hashes": sorted(
+                    {
+                        hashlib.sha256(e["sessionID"].encode()).hexdigest()
+                        for e in events
+                        if e.get("sessionID")
+                    }
+                ),
+                "instance_used_workspace": bool(instances)
+                and all(path == str(work) for path in instances),
                 "old_rule_state": "COMPLETED",
                 "old_rule_has_receipt": any(receipt in s for s in texts),
             }
