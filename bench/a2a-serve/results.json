@@ -1,0 +1,123 @@
+{
+  "mode": "scored",
+  "question": "In this checkout, read pyproject.toml's [project.scripts] and receipt.txt using your read tool. Report the exact CLI name, its full Python import entry point, and the exact receipt. Return those three values.",
+  "plan_sha256": "cc5d82f34ef15046ec71c58a12ae71f093be022effb0f92847e0029595c0ad5c",
+  "mac_arch": "arm64",
+  "claude_version": "2.1.332 (Claude Code)",
+  "assignments": [
+    {
+      "route": "serve",
+      "fixture": "scored-serve-57624cdb",
+      "caller_model": "claude-haiku-5-5",
+      "linux_model": "ollama/qwen2.5:14b-instruct",
+      "exchange": {},
+      "receiver_entrypoint": "a2a-serve start opencode (ACP)",
+      "setup_ms": 2574,
+      "caller": {
+        "exit": 1,
+        "reported_caller_tokens": [
+          {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        ],
+        "session_id": "d3de1b62-8270-4b8f-a116-7f9c86eb0218",
+        "session_completed": false,
+        "final_answers": [
+          "You've hit your 5-hour limit \u00b7 resets 8pm (Asia/Calcutta)"
+        ],
+        "tool_calls": [],
+        "caller_ms": 1591
+      },
+      "observer": {
+        "receipt": "receipt-3ca53c2619aca8191e29a71e55df4f56",
+        "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+        "opencode_tool_records": [],
+        "linux_log_times": {}
+      }
+    },
+    {
+      "route": "handoff",
+      "fixture": "scored-handoff-a356e48b",
+      "caller_model": "claude-haiku-5-5",
+      "linux_model": "ollama/qwen2.5:14b-instruct",
+      "exchange": {},
+      "receiver_entrypoint": "handoff worker to opencode run (CLI)",
+      "handoff_mac_sha256": "db95be965fd22ba08c61473b940bcd0d8393d6d44531d70b704eede25e88d867",
+      "handoff_linux_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+      "setup_ms": 2324,
+      "caller": {
+        "exit": 1,
+        "reported_caller_tokens": [
+          {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        ],
+        "session_id": "86cdae35-afd5-4542-a405-65d6cf1ab5d2",
+        "session_completed": false,
+        "final_answers": [
+          "You've hit your 5-hour limit \u00b7 resets 8pm (Asia/Calcutta)"
+        ],
+        "tool_calls": [],
+        "caller_ms": 1292
+      },
+      "observer": {
+        "receipt": "receipt-94dca97022c2e2bfc1b45a55396cfe2c",
+        "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+        "opencode_tool_records": [],
+        "linux_log_times": {}
+      }
+    }
+  ],
+  "project": {
+    "repo": "pypa/build",
+    "revision": "60e8752f69178d2b2c3563e9c8fa17aa6e11b12c",
+    "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+    "scripts": {
+      "pyproject-build": "build.__main__:entrypoint"
+    }
+  },
+  "linux_binary_sha256": {
+    "a2a-serve": "f4d127ab476963ff052942f6842c378ce4a9da97ab0993900fca842ffc24da5f",
+    "opencode": "aab0a58cd7fc5a1f17495b76c08e79989d331653d8b63156aca2f6e9e36d1173"
+  },
+  "versions": {
+    "serve": [
+      "a2a-serve 0.1.0",
+      "commit:  aac8d9bf3deeebc061c751be54c1b0e31c58354c",
+      "built:   2026-11-11T18:27:44Z",
+      "go:      go1.26.6",
+      "os/arch: linux/amd64"
+    ],
+    "opencode": "1.19.6",
+    "ollama": "0.20.2",
+    "handoff_mac": "handoff 0.8.0"
+  },
+  "ollama_model_digest": "7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6",
+  "caller": "claude",
+  "provisioning": [
+    {
+      "artifact": "pyproject.toml",
+      "sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+      "bytes": 5482,
+      "download_verify_extract_ms": 450
+    },
+    {
+      "artifact": "opencode.tgz",
+      "sha256": "378f7ba827c63e61390e35b9b26336c56b202bfe71a531cd10b488da771321ff",
+      "bytes": 79341276,
+      "download_verify_extract_ms": 4510
+    },
+    {
+      "artifact": "serve.tgz",
+      "sha256": "b2a07326990f89027cb00337e8976e035e0b6c740c6e8557ece94a21ac1ebcb4",
+      "bytes": 19931618,
+      "download_verify_extract_ms": 1595
+    }
+  ]
+}

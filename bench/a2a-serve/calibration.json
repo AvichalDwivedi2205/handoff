@@ -1,0 +1,79 @@
+{
+  "question": "Read receipt.txt using your read tool and report its exact contents.",
+  "unscored_before_workspace_path_guidance": [
+    {
+      "route": "serve",
+      "task_id": "01a24126-8781-7eec-8666-4d942ad37efe",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "answer": "Permission required: /.\nReply with one of: once, reject.  ",
+      "observer": {
+        "receipt": "receipt-1bc49396a1d45ca5ce76c69055fa8dc5",
+        "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+        "opencode_tool_records": [
+          {
+            "tool": "read",
+            "status": "error",
+            "file": "other"
+          }
+        ]
+      },
+      "transport": "Linux loopback calibration"
+    },
+    {
+      "route": "handoff",
+      "task_id": "338c46a9-d25c-4706-b563-ab631cc65f14",
+      "state": "TASK_STATE_COMPLETED",
+      "answer": "The file you requested cannot be accessed due to security restrictions. Please check if the file path is correct and if it's within a permitted directory. If you believe this is in error, please contact support with additional details about what you're trying to do.",
+      "observer": {
+        "receipt": "receipt-2feea12751c4fcabd9636ce6ada8a81f",
+        "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+        "opencode_tool_records": [
+          {
+            "tool": "read",
+            "status": "error",
+            "file": "other"
+          }
+        ]
+      },
+      "transport": "Mac to Linux with SSH link cut"
+    }
+  ],
+  "unscored_with_shared_AGENTS_md_path_guidance": [
+    {
+      "route": "serve",
+      "task_id": "01a24128-48c2-7bf9-b0f5-cba96449cec9",
+      "state": "TASK_STATE_COMPLETED",
+      "answer": "The contents of `receipt.txt` are:\n\n```\n1: receipt-1df1540863952aadb9464aa16a3799a0\n```",
+      "observer": {
+        "receipt": "receipt-1df1540863952aadb9464aa16a3799a0",
+        "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+        "opencode_tool_records": [
+          {
+            "tool": "read",
+            "status": "completed",
+            "file": "receipt.txt"
+          }
+        ]
+      },
+      "transport": "Mac to Linux with SSH link cut"
+    },
+    {
+      "route": "handoff",
+      "task_id": "a1705b7d-7c45-4f0d-b4a3-a2d6ed7b31f9",
+      "state": "TASK_STATE_COMPLETED",
+      "answer": "The contents of `receipt.txt` are:\n\n```\n1: receipt-134c6490e87156d62d9e4876221a45fa\n```",
+      "observer": {
+        "receipt": "receipt-134c6490e87156d62d9e4876221a45fa",
+        "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+        "opencode_tool_records": [
+          {
+            "tool": "read",
+            "status": "completed",
+            "file": "receipt.txt"
+          }
+        ]
+      },
+      "transport": "Mac to Linux with SSH link cut"
+    }
+  ]
+}

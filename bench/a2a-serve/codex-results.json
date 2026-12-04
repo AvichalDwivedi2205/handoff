@@ -1,0 +1,189 @@
+{
+  "mode": "scored",
+  "question": "In this checkout, read pyproject.toml's [project.scripts] and receipt.txt using your read tool. Report the exact CLI name, its full Python import entry point, and the exact receipt. Return those three values.",
+  "plan_sha256": "cc5d82f34ef15046ec71c58a12ae71f093be022effb0f92847e0029595c0ad5c",
+  "mac_arch": "arm64",
+  "claude_version": "2.1.332 (Claude Code)",
+  "assignments": [
+    {
+      "route": "serve",
+      "fixture": "scored-serve-bbb92836",
+      "caller_model": "gpt-6.2-sol",
+      "linux_model": "ollama/qwen2.5:14b-instruct",
+      "exchange": {
+        "question": "In this checkout, read pyproject.toml's [project.scripts] and receipt.txt using your read tool. Report the exact CLI name, its full Python import entry point, and the exact receipt. Return those three values.",
+        "task_id": "01a2412f-731a-71cf-ae78-4e887014470a",
+        "submitted_state": "TASK_STATE_SUBMITTED",
+        "accepted_ms": 18,
+        "private_data_route_closed": true,
+        "link_reestablished_ms": 188,
+        "states_after_reconnect": [
+          "TASK_STATE_SUBMITTED",
+          "TASK_STATE_WORKING",
+          "TASK_STATE_COMPLETED"
+        ],
+        "observed_state": "TASK_STATE_COMPLETED",
+        "observed_answer": "The exact CLI name from pyproject.toml is `pyproject-build`, and its full Python import entry point is `\"build.__main__:entrypoint\"`. The exact receipt from receipt.txt is `receipt-c48254502071797ffef7542b0b2b7b81`.",
+        "terminal": true,
+        "same_task_fresh_read": true,
+        "task_ms": 92878
+      },
+      "receiver_entrypoint": "a2a-serve start opencode (ACP)",
+      "setup_ms": 2403,
+      "caller": {
+        "exit": 0,
+        "reported_caller_tokens": [
+          {
+            "input_tokens": 151832,
+            "output_tokens": 233
+          }
+        ],
+        "session_id": "01a2412f-53e6-7473-91d3-4a9e69a0d219",
+        "session_completed": true,
+        "final_answers": [
+          "I\u2019ll locate the `delegate_review` tool and send your text verbatim.",
+          "- CLI name `pyproject-build`\n- Python entry point `build.__main__:entrypoint`\n- Receipt `receipt-c48254502071797ffef7542b0b2b7b81`"
+        ],
+        "tool_calls": [
+          {
+            "tool": "delegate_review",
+            "result_error": false
+          }
+        ],
+        "caller_ms": 104956
+      },
+      "observer": {
+        "receipt": "receipt-c48254502071797ffef7542b0b2b7b81",
+        "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+        "opencode_tool_records": [
+          {
+            "tool": "read",
+            "status": "completed",
+            "file": "pyproject.toml"
+          },
+          {
+            "tool": "read",
+            "status": "completed",
+            "file": "receipt.txt"
+          }
+        ],
+        "linux_log_times": {
+          "serve_task_received_utc": "2026-12-04T13:12:38.427+00:00",
+          "first_model_runtime_selected_utc": "2026-12-04T13:13:58.197+00:00"
+        }
+      }
+    },
+    {
+      "route": "handoff",
+      "fixture": "scored-handoff-a1fba52a",
+      "caller_model": "gpt-6.2-sol",
+      "linux_model": "ollama/qwen2.5:14b-instruct",
+      "exchange": {
+        "question": "In this checkout, read pyproject.toml's [project.scripts] and receipt.txt using your read tool. Report the exact CLI name, its full Python import entry point, and the exact receipt. Return those three values.",
+        "task_id": "181185d5-5ba0-4119-8d3d-dbc8ac070201",
+        "submitted_state": "TASK_STATE_SUBMITTED",
+        "accepted_ms": 2,
+        "private_data_route_closed": true,
+        "link_reestablished_ms": 318,
+        "states_after_reconnect": [
+          "TASK_STATE_SUBMITTED",
+          "TASK_STATE_COMPLETED"
+        ],
+        "observed_state": "TASK_STATE_COMPLETED",
+        "observed_answer": "pyproject-build, build.__main__:entrypoint, receipt-919f68d37b758375968c346201d36d26",
+        "terminal": true,
+        "same_task_fresh_read": true,
+        "task_ms": 11019
+      },
+      "receiver_entrypoint": "handoff worker to opencode run (CLI)",
+      "handoff_mac_sha256": "db95be965fd22ba08c61473b940bcd0d8393d6d44531d70b704eede25e88d867",
+      "handoff_linux_sha256": "964d3ba2541d5344226dcd0a5bf07e52733b65decb00f5d9cfa698b3a030a4df",
+      "setup_ms": 2349,
+      "caller": {
+        "exit": 0,
+        "reported_caller_tokens": [
+          {
+            "input_tokens": 75590,
+            "output_tokens": 165
+          }
+        ],
+        "session_id": "01a24130-fd31-7761-b386-3bcf00d26e62",
+        "session_completed": true,
+        "final_answers": [
+          "I\u2019ll locate `delegate_review`, then send your exact text in a single call.",
+          "- CLI name `pyproject-build`\n- Python entry point `build.__main__:entrypoint`\n- Receipt `receipt-919f68d37b758375968c346201d36d26`"
+        ],
+        "tool_calls": [
+          {
+            "tool": "delegate_review",
+            "result_error": false
+          }
+        ],
+        "caller_ms": 23033
+      },
+      "receiver_witness": {
+        "exit_code": 0,
+        "tools": [
+          "read",
+          "read"
+        ],
+        "event_types": [
+          "step_start",
+          "tool_use",
+          "tool_use",
+          "step_finish",
+          "step_start",
+          "text",
+          "step_finish"
+        ]
+      },
+      "observer": {
+        "receipt": "receipt-919f68d37b758375968c346201d36d26",
+        "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+        "opencode_tool_records": [
+          {
+            "tool": "read",
+            "status": "completed",
+            "file": "pyproject.toml"
+          },
+          {
+            "tool": "read",
+            "status": "completed",
+            "file": "receipt.txt"
+          }
+        ],
+        "linux_log_times": {
+          "first_model_runtime_selected_utc": "2026-12-04T13:14:32.773+00:00"
+        }
+      }
+    }
+  ],
+  "caller": "codex",
+  "followup_plan_sha256": "4e91e2e4401e61db806820843edbf86cdb24c21a65b89036bd1fca748b071422",
+  "codex_version": "codex-cli 0.172.0",
+  "project": {
+    "repo": "pypa/build",
+    "revision": "60e8752f69178d2b2c3563e9c8fa17aa6e11b12c",
+    "pyproject_sha256": "9fe741aa945d7a827ffcb413be6f046ec8a534f6ad4bc1db9121b2b516e7f904",
+    "scripts": {
+      "pyproject-build": "build.__main__:entrypoint"
+    }
+  },
+  "linux_binary_sha256": {
+    "a2a-serve": "f4d127ab476963ff052942f6842c378ce4a9da97ab0993900fca842ffc24da5f",
+    "opencode": "aab0a58cd7fc5a1f17495b76c08e79989d331653d8b63156aca2f6e9e36d1173"
+  },
+  "versions": {
+    "serve": [
+      "a2a-serve 0.1.0",
+      "commit:  aac8d9bf3deeebc061c751be54c1b0e31c58354c",
+      "built:   2026-11-11T18:27:44Z",
+      "go:      go1.26.6",
+      "os/arch: linux/amd64"
+    ],
+    "opencode": "1.19.6",
+    "ollama": "0.20.2",
+    "handoff_mac": "handoff 0.8.0"
+  },
+  "ollama_model_digest": "7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6"
+}

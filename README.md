@@ -110,7 +110,9 @@ Pairwise envelopes use RustCrypto crypto_box and fresh nonces. Public routing ke
 
 ## Measured results
 
-The comparison table covers verified completion, caller tool use and latency against scoped SSH, Agent Bridge, Toli, the official A2A SDK and Concord. It also records the Cloudflare Code Mode restart benchmark. [Compare by workflow](bench/COMPARISONS.md)
+On a Mac-to-Linux project review, Codex retrieved the exact result after reconnecting through both Handoff and A2A Serve v0.1.0. Each passed one assignment with stock OpenCode reading the files on Linux. A separate pair of Claude sessions reached a provider usage limit before dispatch. [Two-device product comparison](bench/a2a-serve/README.md)
+
+The comparison table covers verified completion, caller tool use and latency against scoped SSH, A2A Serve, Agent Bridge, Toli, official A2A SDK implementations and Concord. It also records the Cloudflare Code Mode restart benchmark. [Compare by workflow](bench/COMPARISONS.md)
 
 In the Rust and Go comparison, ten clients on one Apple M4 read 128 durable tasks. Handoff served **25,936 verified reads/s at 0.67 ms p95**. The official Rust SDK with a SQLite store served **43,409/s at 0.36 ms**, the official Go SDK served **33,597/s at 0.56 ms**, and minimal Axum served **45,354/s at 0.34 ms**. Each comparator beat Handoff on both measures in all four rounds. [Four-server results and raw data](bench/a2a/status-rust/README.md) · [Shareable chart](bench/a2a/status-rust/rust-go-reads.png)
 
