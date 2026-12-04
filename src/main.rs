@@ -206,6 +206,12 @@ enum WorkerAction {
         #[arg(value_parser = request_uuid)]
         request_id: String,
     },
+    /// Claim the next eligible text request, or recover the assignment for the same ID.
+    Claim {
+        claim_id: Uuid,
+        #[arg(long, default_value_t=0, value_parser=clap::value_parser!(u64).range(0..=45))]
+        wait_seconds: u64,
+    },
     /// Inspect a claim without acquiring a lease or opening a message.
     ClaimStatus { claim_id: Uuid },
     /// Open only this notice under an exclusive text-request lease.
@@ -489,6 +495,16 @@ fn run() -> Result<()> {
                     WorkerAction::ParkNotice { request_id } => {
                         worker.mark_notice(&st, &request_id, true)?
                     }
+                    WorkerAction::Claim {
+                        claim_id,
+                        wait_seconds,
+                    } => worker.claim(
+                        &st,
+                        &claim_id.to_string(),
+                        None,
+                        wait_seconds,
+                        &AtomicBool::new(false),
+                    )?,
                     WorkerAction::ClaimStatus { claim_id } => {
                         worker.claim_status(&st, &claim_id.to_string())?
                     }
