@@ -103,7 +103,7 @@ class Link:
 
 
 @contextmanager
-def devices(host, binary, local, token):
+def devices(host, binary, local, token, *, prepare_receiver=None):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", host):
         raise ValueError("invalid host")
     with ExitStack() as stack:
@@ -135,6 +135,8 @@ def devices(host, binary, local, token):
         write("binary", rb)
         write("receiver.py", (HERE.parent / "receiver.py").read_text())
         write("operation.py", (HERE / "operation.py").read_text())
+        if prepare_receiver is not None:
+            prepare_receiver(write)
 
         def command(action, req=None):
             raw = remote(
