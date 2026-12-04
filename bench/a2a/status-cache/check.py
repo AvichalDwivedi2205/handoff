@@ -30,11 +30,17 @@ def read(path):
         return json.load(src)
 
 
-def verify(path):
+def verify(path, peer_pins=None):
     data = read(path)
     original = read(HERE.parent / "status-rust/calibration.json.gz")
+    pins = original["binaries"]
+    if "replication_pins_sha256" in data:
+        assert peer_pins is not None, "pass the registered replication pins"
+        encoded = peer_pins.read_bytes()
+        assert hashlib.sha256(encoded).hexdigest() == data["replication_pins_sha256"]
+        pins = json.loads(encoded)
     for key in "RAG":
-        assert data["binaries"][key] == original["binaries"][key]
+        assert data["binaries"][key] == pins[key]
     assert set(data["binaries"]) == set(ORDERS[0])
     for name, digest in data["source_sha256"].items():
         content = (ROOT / name).read_bytes()
@@ -111,4 +117,6 @@ def verify(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path, nargs="?", default=HERE / "results.json.gz")
-    print(json.dumps(verify(parser.parse_args().path), indent=2))
+    parser.add_argument("--peer-pins", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(verify(args.path, args.peer_pins), indent=2))

@@ -27,6 +27,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("before", "handoff", "rust", "go", "cached", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument(
+        "--peer-pins",
+        type=Path,
+        help="JSON object with R, A and G executable digests for a separately registered replication",
+    )
     args = parser.parse_args()
     bins = {
         key: path.resolve()
@@ -54,8 +59,13 @@ def main():
     ]
     with gzip.open(PEER / "calibration.json.gz", "rt") as f:
         frozen = json.load(f)
+    pins = (
+        json.loads(args.peer_pins.read_bytes())
+        if args.peer_pins
+        else frozen["binaries"]
+    )
     for key in "RAG":
-        assert hashes[key] == frozen["binaries"][key], key
+        assert hashes[key] == pins[key], key
     data = {
         "binaries": hashes,
         "platform": platform.platform(),
@@ -63,6 +73,8 @@ def main():
         "source_sha256": {str(p.relative_to(ROOT)): peer.peers.sha(p) for p in sources},
         "blocks": [],
     }
+    if args.peer_pins:
+        data["replication_pins_sha256"] = peer.peers.sha(args.peer_pins)
     args.out.touch(exist_ok=False)
     peer.peers.save(args.out, data)
     for order in ORDERS:
