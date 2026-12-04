@@ -41,7 +41,20 @@ On the physical Mac-to-Linux test, the profiles lived on separate computers, the
 
 The sender currently waits for each authenticated receipt before sending the next message. We tested an eight-request window for adjacent independent first-turn asks to the same socket route. Both Mac builds used the same unmodified Linux receiver. Every request still used its own socket exchange and receipt. The prototype **lost throughput in both physical trials**. In block one it delivered **55.4 vs 62.0 handoffs/s**. In block two it delivered **37.5 vs 50.7**. Its p95 climbed from 125.6 to 143.4 ms in block one and from 197.7 to 323.7 ms in block two. All 320 scored handoffs across both builds had the correct independently witnessed digest. The local five-block comparison showed a median paired throughput ratio of 1.019. The physical trials failed the advancement rule, so the production build retains sequential receipt handling. [Thresholds](window-plan.md) · [Device observations](window-device.json.gz) · [Local observations](window-local.json.gz) · [Experimental patch against f52235c](window.patch)
 
-A next experiment can isolate per-message channel setup from receiver serialization. Record sender time waiting to open the channel, time to the durable receiver acknowledgement, and time from worker completion to the verified reply. Compare one persistent channel with one channel per message across both computers, keeping the same executor, SQLite durability and recovery checks. The present experiment tested concurrent short-lived channels and cannot attribute the slowdown to a specific component.
+## Socket batches on the physical link
+
+A traced baseline found a 38.727 ms median wait from the Mac's durable queue to the start of an ask exchange. The ask exchange took a median 12.2435 ms after the local Unix connect. Linux dispatch through durable commit took 2.9532265 ms of that exchange. The reverse reply exchange had a 9.304670999999999 ms median, and the Mac took 2.583 ms from reply arrival to verified HTTP completion. The trace separates local connect from the rest of the exchange. It cannot separate OpenSSH channel setup from the remaining network time. [Phase breakdown and registered thresholds](socket-batch-plan.md) · [Raw trace](socket-phases.json.gz)
+
+A candidate amortized those exchanges by sending up to eight adjacent packets inside one socket request after the peer advertised support. Every packet used the existing authenticated format and an individual SQLite `synchronous=FULL` transaction. Each returned receipt was authenticated and correlated independently. A failed batch exchange fell back to ordinary single-packet delivery with the same message IDs. [Transport implementation](../../../src/transport.rs)
+
+| Physical trial | Baseline handoffs/s | Candidate handoffs/s | Baseline p95 | Candidate p95 |
+| --- | ---: | ---: | ---: | ---: |
+| BH | 60.7013394518422 | 90.60725548924236 | 132.433167 ms | 108.854 ms |
+| HB | 53.12188171856716 | 96.33248212145898 | 139.571667 ms | 97.33475 ms |
+
+The paired throughput gains were 49.2673% and 81.3423%. The Mac baseline was the archived `f52235c` build. The Linux baseline was the preinstalled executable used in the earlier device runs. The candidate ran on both hosts only in the candidate arms. All 320 timed digests, 32 warmup digests, all 352 independently recorded Linux claims and all 44 same-ID status checks passed. These trials use one physical link. [Raw paired physical observations](socket-batch-device.json.gz)
+
+The five-block local comparison produced a median paired candidate-to-baseline throughput ratio of 1.0320231228655852 and p95 ratio of 0.9198316152021191. Relative to the leased SDK arm, the ratios were 1.2157301181449698 and 0.707694184019311. All 2,880 scored local tasks verified and all 15 process-block restart checks recovered the completed task under its original ID. The candidate cleared both physical gates and the local regression gate. [Raw local observations](socket-batch-local.json.gz)
 
 ## Reproduce
 
