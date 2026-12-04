@@ -39,7 +39,7 @@
 @@ -306,7 +306,7 @@
      }
  }
- 
+
 -fn accept_receipt(st: &Store, id: &str, mut envelope: Value) -> Result<()> {
 +fn accept_receipt(st: &Store, id: &str, mut envelope: Value, task: &str) -> Result<()> {
      let ack = envelope.get_mut("ack").map(Value::take).unwrap_or_default();
@@ -55,7 +55,7 @@
 +    phase_timing::record("receipt_recorded", task);
      Ok(())
  }
- 
+
 @@ -341,7 +344,7 @@
              "forwarded"
          } else {
@@ -107,7 +107,7 @@
          assert_eq!(negotiation[BATCH_CAPABILITY], true);
 -        accept_receipt(&origin, &id1, negotiation)?;
 +        accept_receipt(&origin, &id1, negotiation, &id1)?;
- 
+
          let batch = serde_json::to_vec(
              &json!({"socket_batch_v1":[packet1, conflicting, unauthorized, packet2]}),
 @@ -790,10 +811,10 @@

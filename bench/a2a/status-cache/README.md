@@ -56,6 +56,8 @@ The paired throughput gains were 49.2673% and 81.3423%. The Mac baseline was the
 
 The five-block local comparison produced a median paired candidate-to-baseline throughput ratio of 1.0320231228655852 and p95 ratio of 0.9198316152021191. Relative to the leased SDK arm, the ratios were 1.2157301181449698 and 0.707694184019311. All 2,880 scored local tasks verified and all 15 process-block restart checks recovered the completed task under its original ID. The candidate cleared both physical gates and the local regression gate. [Raw local observations](socket-batch-local.json.gz)
 
+A follow-up grouped the durable receiver and sender transactions within the existing batch envelope. Throughput rose from 91.14 to 136.94 handoffs/s in BH and from 87.70 to 126.87 in HB, with lower p95 in both. The five-block local median paired throughput and p95 ratios were 1.044 and 0.963. Group commit cleared the registered gate. [Phase diagnosis and thresholds](group-commit-plan.md) · [Trial results](group-commit-results.md)
+
 ## Reproduce
 
 From the checkout, recount each published archive. The verifiers reconstruct block throughput and latency, cross-check worker claims or scope probes, and keep any failed assignments visible.
