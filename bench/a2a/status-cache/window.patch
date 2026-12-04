@@ -1,0 +1,146 @@
+diff --git a/src/transport.rs b/src/transport.rs
+index b25f087..c90c168 100644
+--- a/src/transport.rs
++++ b/src/transport.rs
+@@ -221,8 +221,46 @@ fn collect_due(st: &Store, peer: &str) -> Result<()> {
+     }
+     Ok(())
+ }
+-fn send_one(st: &Store, id: &str, body: &str, packet: &str, route: &str) -> Result<()> {
+-    let kind: Body = serde_json::from_str(body)?;
++struct QueuedSend {
++    id: String,
++    body: serde_json::Result<Body>,
++    packet: String,
++    route: String,
++}
++
++impl QueuedSend {
++    fn independent_ask(&self, route: &str) -> bool {
++        self.route == route
++            && matches!(
++                &self.body,
++                Ok(Body::Ask {
++                    continuation: None,
++                    ..
++                })
++            )
++    }
++}
++
++fn accept_ack(st: &Store, id: &str, value: &Value) -> Result<()> {
++    let ack: Packet = serde_json::from_value(value["ack"].clone())
++        .context("peer did not return authenticated receipt")?;
++    let m = open(&st.identity, &ack)?;
++    ensure!(
++        matches!(m.body,Body::Receipt{message,..} if message==id),
++        "unexpected receipt"
++    );
++    st.receive(&ack, false)?;
++    Ok(())
++}
++
++fn send_one(st: &Store, item: &QueuedSend) -> Result<()> {
++    let QueuedSend {
++        id,
++        body,
++        packet,
++        route,
++    } = item;
++    let kind = body.as_ref().map_err(|e| anyhow::anyhow!("{e}"))?;
+     let state = if let Some(path) = route.strip_prefix("drop:") {
+         stage(Path::new(path), packet)?;
+         "staged"
+@@ -232,15 +270,7 @@ fn send_one(st: &Store, id: &str, body: &str, packet: &str, route: &str) -> Resu
+             ensure!(value["ok"] == true, "peer did not accept receipt");
+             "forwarded"
+         } else {
+-            let ack: Packet = serde_json::from_value(value["ack"].clone())
+-                .context("peer did not return authenticated receipt")?;
+-            let m = open(&st.identity, &ack)?;
+-            ensure!(
+-                matches!(m.body,Body::Receipt{message,..} if message==id),
+-                "unexpected receipt"
+-            );
+-            st.receive(&ack, false)?;
+-            return Ok(());
++            return accept_ack(st, id, &value);
+         }
+     };
+     let retry_at = if matches!(kind, Body::Receipt { .. }) {
+@@ -258,19 +288,20 @@ pub fn flush(st: &Store, only: Option<&str>) -> Result<Value> {
+     let mut q=st.db.prepare("SELECT o.id,o.body,o.packet,p.route FROM outgoing o JOIN peers p ON o.peer=p.pk WHERE o.state IN ('queued','staged') AND p.route!='return-only' AND p.enabled=1 AND o.issued>=? AND ((? IS NULL AND o.next_attempt<=?) OR o.id=?) ORDER BY o.next_attempt,o.rowid LIMIT 64")?;
+     let rows = q
+         .query_map(params![now() - TTL, only, now(), only], |r| {
+-            Ok((
+-                r.get::<_, String>(0)?,
+-                r.get::<_, String>(1)?,
+-                r.get::<_, String>(2)?,
+-                r.get::<_, String>(3)?,
+-            ))
++            let body = r.get::<_, String>(1)?;
++            Ok(QueuedSend {
++                id: r.get(0)?,
++                body: serde_json::from_str(&body),
++                packet: r.get(2)?,
++                route: r.get(3)?,
++            })
+         })?
+         .collect::<rusqlite::Result<Vec<_>>>()?;
+     drop(q);
+     let mut sent = 0;
+     let mut errors = Vec::new();
+-    for (id, b, p, route) in rows {
+-        match send_one(st, &id, &b, &p, &route) {
++    let mut record = |id: &str, result: Result<()>| -> Result<()> {
++        match result {
+             Ok(()) => sent += 1,
+             Err(e) => {
+                 st.db.execute(
+@@ -280,6 +311,46 @@ pub fn flush(st: &Store, only: Option<&str>) -> Result<Value> {
+                 errors.push(json!({"id":id,"reason":e.to_string()}));
+             }
+         }
++        Ok(())
++    };
++    let mut remaining = rows.as_slice();
++    while let Some(first) = remaining.first() {
++        let count = remaining
++            .iter()
++            .take(8)
++            .take_while(|item| item.independent_ask(&first.route))
++            .count();
++        if let Some(path) = first.route.strip_prefix("socket:")
++            && count >= 2
++        {
++            // Only independent root asks can overtake one another. A later
++            // continuation or receipt is a barrier. Each item keeps its own ack.
++            let (batch, tail) = remaining.split_at(count);
++            std::thread::scope(|scope| -> Result<()> {
++                let handles: Vec<_> = batch
++                    .iter()
++                    .map(|item| {
++                        std::thread::Builder::new()
++                            .spawn_scoped(scope, move || socket_exchange(path, &item.packet))
++                    })
++                    .collect();
++                for (item, handle) in batch.iter().zip(handles) {
++                    let result = match handle {
++                        Ok(handle) => handle
++                            .join()
++                            .unwrap_or_else(|_| Err(anyhow::anyhow!("socket worker stopped")))
++                            .and_then(|value| accept_ack(st, &item.id, &value)),
++                        Err(_) => send_one(st, item),
++                    };
++                    record(&item.id, result)?;
++                }
++                Ok(())
++            })?;
++            remaining = tail;
++        } else {
++            record(&first.id, send_one(st, first))?;
++            remaining = &remaining[1..];
++        }
+     }
+     Ok(json!({"sent":sent,"pending_errors":errors}))
+ }
