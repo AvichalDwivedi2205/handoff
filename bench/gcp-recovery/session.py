@@ -8,7 +8,7 @@ from inference import infer
 from mcp import Client, StdioServerParameters
 
 
-async def requester(conf, arm, task, session_id):
+async def requester(conf, arm, task, session_id, scoped=False):
     session = []
 
     def emit(message):
@@ -17,10 +17,14 @@ async def requester(conf, arm, task, session_id):
 
     prompt = f"Run the subtotal test for project {task['project']} at Git commit {task['revision']} on the other machine. Return its verdict, actual commit, exit code and verification code."
     emit({"user": prompt})
-    args = await asyncio.to_thread(infer, "request", prompt)
+    args = await asyncio.to_thread(
+        infer, "scoped_request" if scoped else "request", prompt
+    )
     emit({"selected": args})
     if set(args) != {"project", "revision", "test"}:
         raise ValueError("invalid tool arguments")
+    if scoped and args["test"] != "subtotal":
+        raise ValueError("unregistered test")
     async with Client(StdioServerParameters(**conf)) as client:
         name = "a2a_ask" if arm == "handoff" else "run_checkout_test"
         assert name in {t.name for t in (await client.list_tools()).tools}

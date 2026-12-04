@@ -4,6 +4,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import secrets
 import shlex
 import subprocess
@@ -81,6 +82,28 @@ def save(path, obj):
     temp.replace(path)
 
 
+def replay_fixture(path, direction, manage, base):
+    original = json.loads(path.read_text())
+    fixture = original["fixture"]
+    bundle = path.with_suffix(".bundle").read_bytes()
+    if (
+        original["direction"] != direction
+        or original["calibration"]
+        or not re.fullmatch(r"ledger-[0-9a-f]{12}", fixture["project"])
+        or not re.fullmatch(r"[0-9a-f]{40}", fixture["revision"])
+        or hashlib.sha256(bundle).hexdigest() != original["bundle_sha256"]
+    ):
+        raise ValueError("source archive mismatch")
+    dest = base + "/repos/" + fixture["project"]
+    manage(f"base64 -d > {base}/source.bundle", input=base64.b64encode(bundle).decode())
+    manage(shlex.join(["git", "clone", "-q", base + "/source.bundle", dest]))
+    assert (
+        manage(shlex.join(["git", "-C", dest, "rev-parse", "HEAD"]))
+        == fixture["revision"]
+    )
+    return fixture, bundle
+
+
 def run(args):
     binary = Path.home() / ".local/bin/handoff"
     arms = ["handoff", "ssh"] if args.direction == "a-b" else ["ssh", "handoff"]
@@ -93,7 +116,10 @@ def run(args):
         "rows": rows,
         "handoff_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "calibration": args.calibration,
+        "scoped_replay": bool(args.scoped_replay),
     }
+    if args.out.with_suffix(".bundle").exists():
+        raise FileExistsError("choose an unused bundle path")
     args.out.touch(exist_ok=False)
     save(args.out, data)
 
@@ -138,18 +164,23 @@ def run(args):
                     manage = dev["remote"]
                     assert dev["linux_binary_sha256"] == data["handoff_sha256"]
                     if fixture is None:
-                        fixture = json.loads(
-                            manage(
-                                f"python3 {root}/operation.py {base} fixture",
-                                input=json.dumps({"case": case}),
+                        if args.scoped_replay:
+                            fixture, bundle = replay_fixture(
+                                args.scoped_replay, args.direction, manage, base
                             )
-                        )
-                        bundle = base64.b64decode(
-                            manage(
-                                f"git -C {base}/repos/{fixture['project']} bundle create - --all | base64 -w0"
-                            ),
-                            validate=True,
-                        )
+                        else:
+                            fixture = json.loads(
+                                manage(
+                                    f"python3 {root}/operation.py {base} fixture",
+                                    input=json.dumps({"case": case}),
+                                )
+                            )
+                            bundle = base64.b64decode(
+                                manage(
+                                    f"git -C {base}/repos/{fixture['project']} bundle create - --all | base64 -w0"
+                                ),
+                                validate=True,
+                            )
                         args.out.with_suffix(".bundle").write_bytes(bundle)
                         data.update(
                             fixture=fixture,
@@ -189,6 +220,7 @@ def run(args):
                                             arm=arm,
                                             task=fixture,
                                             session_id=row["session"],
+                                            scoped=bool(args.scoped_replay),
                                         )
                                     ),
                                     capture_output=True,
@@ -259,4 +291,9 @@ if __name__ == "__main__":
     p.add_argument("direction", choices=["a-b", "b-a"])
     p.add_argument("out", type=Path)
     p.add_argument("--calibration", action="store_true")
+    p.add_argument(
+        "--scoped-replay",
+        type=Path,
+        help="Repeat the archived checkout with the registered test name constrained at the sender.",
+    )
     run(p.parse_args())

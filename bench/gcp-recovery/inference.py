@@ -41,7 +41,8 @@ class Relay(http.server.BaseHTTPRequestHandler):
             if self.path != "/infer" or not 0 < size <= 16384:
                 return self.send_error(400)
             packet = json.loads(self.rfile.read(size))
-            system, keys = ROUTES[packet["stage"]]
+            stage = packet["stage"]
+            system, keys = ROUTES["request" if stage == "scoped_request" else stage]
             message = packet["message"]
             if not isinstance(message, str):
                 return self.send_error(400)
@@ -54,6 +55,8 @@ class Relay(http.server.BaseHTTPRequestHandler):
                 },
                 "required": keys,
             }
+            if stage == "scoped_request":
+                schema["properties"]["test"]["enum"] = ["subtotal"]
             patterns = {
                 "project": "^ledger-[0-9a-f]{12}$",
                 "revision": "^[0-9a-f]{40}$",
