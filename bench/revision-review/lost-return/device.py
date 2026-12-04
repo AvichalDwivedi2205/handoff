@@ -103,7 +103,9 @@ class Link:
 
 
 @contextmanager
-def devices(host, binary, local, token, *, prepare_receiver=None, remote_binary=None):
+def devices(
+    host, binary, local, token, *, prepare_receiver=None, remote_binary=None, trace=False
+):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", host):
         raise ValueError("invalid host")
     with ExitStack() as stack:
@@ -190,12 +192,17 @@ def devices(host, binary, local, token, *, prepare_receiver=None, remote_binary=
                 ]
             )
         )
+        env = os.environ.copy()
+        if trace:
+            env["HANDOFF_PHASE_TRACE"] = str(local / "phases")
         service = sp.Popen(
-            [*lc, "serve", "--socket", local / "in.sock"], stdout=sp.DEVNULL
+            [*lc, "serve", "--socket", local / "in.sock"], stdout=sp.DEVNULL, env=env
         )
         stack.callback(stop, service)
 
         def remote_process(args, log):
+            if trace:
+                args = ["env", f"HANDOFF_PHASE_TRACE={root}/phases", *args]
             line = shlex.join(args)
             pid = remote(f"nohup {line} >{root}/{log} 2>&1 </dev/null & echo $!")
             if not pid.isdecimal():
@@ -223,7 +230,7 @@ def devices(host, binary, local, token, *, prepare_receiver=None, remote_binary=
                 "--skills-file",
                 HERE.parent / "skill.json",
             ],
-            env=dict(os.environ, HANDOFF_A2A_TOKEN=token),
+            env=dict(env, HANDOFF_A2A_TOKEN=token),
             stderr=sp.PIPE,
             text=True,
         )

@@ -56,5 +56,8 @@ if __name__ == "__main__":
         asyncio.run(serve(root))
     elif command == "audit":
         print(json.dumps((root / "claims").read_text().splitlines()))
+    elif command == "phases":
+        path = root / "phases"
+        print(json.dumps(path.read_text().splitlines() if path.exists() else []))
     else:
         raise ValueError("unknown command")

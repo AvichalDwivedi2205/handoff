@@ -656,6 +656,7 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value, pin_new_turn: bool) -> R
         )
     };
     tx.commit().map_err(|_| INTERNAL)?;
+    crate::phase_timing::record("ask_queued", &id);
     crate::pulse::Topic::Outbox.signal(&st.home);
     task(st, &g.scope, &id, turn.as_deref(), 0)
 }
@@ -1114,9 +1115,12 @@ async fn call(g: &Arc<Gateway>, method: &str, p: &Value, id: &Value, binding: bo
                 poll = (poll * 2).min(Duration::from_millis(500));
                 state = database(g, lookup).await;
             }
-            send_result(g, state, history)
-                .await
-                .map(|t| json!({"task":t.view}))
+            send_result(g, state, history).await.map(|t| {
+                if let Some(id) = t.view["id"].as_str() {
+                    crate::phase_timing::record("gateway_result", id);
+                }
+                json!({"task":t.view})
+            })
         }
         "GetTask" => return get_task(g, p, id, history).await,
         "CancelTask" => read(g, p, 0).await.and(Err(Fault(

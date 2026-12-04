@@ -1,4 +1,5 @@
 use crate::{
+    phase_timing,
     store::{Store, read_bounded},
     wire::*,
 };
@@ -142,16 +143,33 @@ async fn ssh_frame(cmd: Command, packet: &str, budget: Duration) -> Result<Value
     }
     result.context("SSH exchange timed out")?
 }
-fn socket_exchange(path: &str, packet: &str) -> Result<Value> {
+fn socket_exchange(path: &str, packet: &str, timing: Option<(&str, bool)>) -> Result<Value> {
+    let before_connect = timing.and_then(|_| phase_timing::now());
     let mut sock = UnixStream::connect(path)?;
+    let connected = timing.and_then(|_| phase_timing::now());
     sock.set_write_timeout(Some(Duration::from_secs(2)))?;
     sock.set_read_timeout(Some(Duration::from_secs(2)))?;
     writeln!(sock, "{packet}")?;
-    Ok(serde_json::from_slice(&frame(&sock)?)?)
+    let response = serde_json::from_slice(&frame(&sock)?)?;
+    if let Some((id, reply)) = timing {
+        let (start, connect, response) = if reply {
+            ("reply_connect_start", "reply_connected", "reply_response")
+        } else {
+            ("ask_connect_start", "ask_connected", "ask_response")
+        };
+        let received = phase_timing::now();
+        phase_timing::record_at(start, id, before_connect);
+        phase_timing::record_at(connect, id, connected);
+        phase_timing::record_at(response, id, received);
+    }
+    Ok(response)
 }
 pub(crate) fn exchange(route: &str, frame: &str) -> Result<Value> {
+    exchange_timed(route, frame, None)
+}
+fn exchange_timed(route: &str, frame: &str, timing: Option<(&str, bool)>) -> Result<Value> {
     if let Some(path) = route.strip_prefix("socket:") {
-        socket_exchange(path, frame)
+        socket_exchange(path, frame, timing)
     } else {
         ssh_exchange(route, frame)
     }
@@ -227,7 +245,11 @@ fn send_one(st: &Store, id: &str, body: &str, packet: &str, route: &str) -> Resu
         stage(Path::new(path), packet)?;
         "staged"
     } else {
-        let value = exchange(route, packet)?;
+        let timing = match &kind {
+            Body::Ask { .. } => Some((id, false)),
+            other => other.response_to().map(|request| (request, true)),
+        };
+        let value = exchange_timed(route, packet, timing)?;
         if matches!(kind, Body::Receipt { .. }) {
             ensure!(value["ok"] == true, "peer did not accept receipt");
             "forwarded"

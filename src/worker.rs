@@ -252,6 +252,12 @@ impl Worker {
             self.take_available(st, &tx, &pk, id, now, request)?
         };
         tx.commit()?;
+        if let Some(id) = result
+            .as_ref()
+            .and_then(|result| result["request_id"].as_str())
+        {
+            crate::phase_timing::record("worker_claim", id);
+        }
         Ok(result)
     }
 
@@ -594,6 +600,16 @@ impl Worker {
                 params![pk,self.name,anchor,fingerprint,serde_json::to_string(&ids)?])?;
         }
         tx.commit()?;
+        for result in &completed {
+            if let Some(id) = result["request_id"].as_str() {
+                crate::phase_timing::record("worker_done", id);
+            }
+        }
+        for result in &next {
+            if let Some(id) = result["request_id"].as_str() {
+                crate::phase_timing::record("worker_claim", id);
+            }
+        }
         Topic::Outbox.signal(&st.home);
         Ok(json!({"completed":completed,"next":next}))
     }

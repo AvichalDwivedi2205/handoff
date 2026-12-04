@@ -1,6 +1,7 @@
 mod a2a;
 mod mcp;
 mod observation;
+mod phase_timing;
 mod pulse;
 mod store;
 mod transport;

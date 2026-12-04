@@ -252,6 +252,7 @@ impl Store {
         Ok(json!({"id":id,"accepted_by":"local_outbox"}))
     }
     pub fn receive(&self, p: &Packet, drop_ack: bool) -> Result<Option<Packet>> {
+        let inbound_at = crate::phase_timing::now();
         let tx = rusqlite::Transaction::new_unchecked(
             &self.db,
             rusqlite::TransactionBehavior::Immediate,
@@ -375,6 +376,19 @@ impl Store {
         };
         tx.commit()?;
         if existing.is_none() {
+            let committed_at = crate::phase_timing::now();
+            match &m.body {
+                Body::Ask { .. } => {
+                    crate::phase_timing::record_at("ask_frame", &m.id, inbound_at);
+                    crate::phase_timing::record_at("ask_durable", &m.id, committed_at);
+                }
+                body => {
+                    if let Some(request) = body.response_to() {
+                        crate::phase_timing::record_at("reply_frame", request, inbound_at);
+                        crate::phase_timing::record_at("reply_durable", request, committed_at);
+                    }
+                }
+            }
             match m.body {
                 Body::Ask { .. } => crate::pulse::Topic::Work.signal(&self.home),
                 Body::Reply { .. } | Body::TurnStatus { .. } => {
