@@ -118,16 +118,16 @@ def verify(path, cal_path):
                 for x, y in zip(bs, cs, strict=True)
             ),
         }
-    return dict(
-        summary=summary,
-        counts=counts,
-        comparisons=pairs,
-        failed_assignments=failures,
-        blocks={
+    return {
+        "summary": summary,
+        "counts": counts,
+        "comparisons": pairs,
+        "failed_assignments": failures,
+        "blocks": {
             k: [{key: b[key] for key in ("reads_s", "p95_ms", "drain")} for b in bs]
             for k, bs in arms.items()
         },
-    )
+    }
 
 
 if __name__ == "__main__":
