@@ -11,6 +11,7 @@ dependencies = ["a2a-sdk==1.4.0", "mcp==2.3.0", "httpx==0.29.0"]
 
 [project.scripts]
 handoff-confirmed-choices = "confirmed_choices:main"
+handoff-opencode-reader = "opencode_reader:main"
 
 [tool.setuptools]
-py-modules = ["confirmed_choices", "remote_mcp", "remote_picker"]
+py-modules = ["confirmed_choices", "remote_mcp", "remote_picker", "opencode_reader"]

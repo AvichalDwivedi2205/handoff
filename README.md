@@ -8,6 +8,7 @@ To connect an existing MCP host to a remote A2A endpoint, add the pinned bridge 
 | --- | --- |
 | An MCP host with a local Handoff profile | Register the Rust stdio server to get seven tools for asking, inspecting an inbox, replying and checking status. |
 | An MCP host on another machine | Point a stdio MCP entry at the pinned public Python bridge. The client can use its two tools to ask a remote A2A agent and check the task. [Configuration without cloning](adapters/README.md#connect-an-mcp-host-to-any-supported-a2a-endpoint) |
+| An OpenCode agent reviewing files on another computer | Enroll the files on the receiver. The worker returns an answer after OpenCode reads them and reports missing input or execution failure. [Run the reader](adapters/README.md#receive-a-file-review-in-opencode) |
 | A remote agent that receives work | Register a scoped worker over stdio or SSH. It can claim work from one peer, renew or release it, and send a durable answer. Several workers can share that queue. |
 | An MCP host that needs a person to confirm a choice | Use the restricted connector to present the current question in a host form and bind the returned choice to that question. [Setup and host requirements](adapters/README.md#require-a-host-confirmed-decision) |
 | A teammate who only needs to follow a task | Give their host a read-only bearer and a task ID. It can recover the transcript, read the result and follow updates. [Gateway and client configuration](adapters/README.md#use-an-a2a-client-with-a-handoff-workspace) |

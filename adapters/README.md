@@ -220,7 +220,7 @@ Give the remote harness this MCP entry. Its only local dependency for this conne
 | `handoff_complete(claim_id, answer, claim_next?, state?)` | Commits one answer and returns its durable reply ID. Repeat the same ID and answer if the acknowledgement is lost. A changed answer or an expired, released or superseded claim is refused. |
 | `handoff_exchange(completions, capacity)` | Commits 1–4 ready answers and reserves up to 0–4 new tasks in one SQLite transaction. Returns ordered arrays named `completed` and `next`. Available from 0.8. |
 
-To ask the origin for clarification, complete a worker claim with `{"claim_id":"…","answer":"Which revision should I check?","state":"input_required"}`. To report cancellation, use `"state":"canceled"` and a reason. A normal final answer omits `state`. The owner CLI supports `handoff reply PEER REQUEST_ID TEXT --state input-required`. An enrolled session can supply the same MCP state on `handoff_answer_notice` for its one opened request. A question completes that worker claim, and each later user answer arrives as a separate claim linked to the original task. Keep application state under the original task ID when another worker might receive the follow-up.
+To ask the origin for clarification, complete a worker claim with `{"claim_id":"…","answer":"Which revision should I check?","state":"input_required"}`. For an execution failure, use `"state":"failed"` with a reason. Both profiles must run a build supporting this signed turn state. For cancellation, use `"state":"canceled"` and a reason. A normal final answer omits `state`. The owner CLI supports `handoff reply PEER REQUEST_ID TEXT --state input-required`. An enrolled session can supply the same MCP state on `handoff_answer_notice` for its one opened request. A question completes that worker claim, and each later user answer arrives as a separate claim linked to the original task. Keep application state under the original task ID when another worker might receive the follow-up.
 
 A worker that is ready for another task can pass `"claim_next": true` on completion. Handoff commits the answer and reserves at most one eligible task in the same SQLite transaction. The response includes `next`. If its state is `held`, process its message using its returned claim ID. If it is `empty`, call `handoff_claim` with a fresh UUID and the desired wait. The completion call returns immediately when the queue is empty.
 
@@ -344,3 +344,22 @@ For the cross-computer test, use a dedicated paired test origin, an empty receiv
 ~~~sh
 uv run --script tests/ssh_worker.py --origin "$ORIGIN_PROFILE" --peer review --worker-host handoff-reviewer --ssh-config "$SSH_CONFIG" --claude
 ~~~
+
+## Receive a file review in OpenCode
+
+Use this receiver when a remote agent or person asks questions about a specific set of files in a workspace you control. The sender can use the regular CLI, MCP or A2A gateway. On the receiving machine, install OpenCode, configure its model, start the paired Handoff profile's delivery service and run the following from a Handoff checkout. Both paired profiles need a build containing the worker failure state. Older binaries cannot decode that new state.
+
+```sh
+python3 adapters/opencode_reader.py --home "$PROFILE" --peer source --worker review \
+  --workspace "$PROJECT" --require-read pyproject.toml
+```
+
+The script uses Python's standard library. Installing the adapters package also provides the `handoff-opencode-reader` command with the same arguments. Repeat `--require-read` for every file that must be read for each assignment. These paths are explicit grants to the dedicated OpenCode reader agent. Use an owner-controlled workspace and provider configuration. Each task starts a fresh OpenCode CLI session. Pass `--model PROVIDER/MODEL` for a specific model or `--once` for one queued request.
+
+| What the worker observes | What the sender gets |
+| --- | --- |
+| Every enrolled file has a successful native read, the final model step stops normally and provides an answer | Completed, with the answer as an artifact |
+| A native read failed, or required read evidence is absent from a normally finished session | Input required, with a request for a readable file and a new question |
+| Runtime error, timeout, unexpected tool, incomplete event stream or unusable final answer | Failed, with a reason and no success artifact |
+
+The reader checks the file access and the native finish event. The model still writes the answer and can make factual errors. A follow-up to an input-required task should restate the question with the corrected path. It starts a fresh model turn on the same A2A task. The connector uses the OpenCode 1.x JSON event format. [Upstream event emitter at the tested release](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/opencode/src/cli/cmd/run.ts#L668)
