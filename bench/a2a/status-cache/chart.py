@@ -89,7 +89,7 @@ def main():
     )
     panel(
         b,
-        "Completed handoffs / active second",
+        "Handoffs / active burst second",
         [(tlabels[k], [r["tasks_s"] for r in v]) for k, v in tasks["blocks"].items()],
         lambda v, _: f"{v:,.0f}",
     )
