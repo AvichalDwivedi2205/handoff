@@ -16,12 +16,12 @@ use axum::{
     },
     routing::{get, post},
 };
-use rusqlite::{OptionalExtension, TransactionBehavior, params};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     net::SocketAddr,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
@@ -49,6 +49,7 @@ const TASK_SCHEMA: &str = "BEGIN IMMEDIATE;
         COMMIT";
 
 struct Gateway {
+    reads: Readers,
     store: Mutex<Store>,
     peer: String,
     scope: String,
@@ -276,14 +277,7 @@ fn task(
     turn: Option<&str>,
     history: usize,
 ) -> Rpc<TaskSnapshot> {
-    let read = || -> Rpc<TaskSnapshot> {
-        let mut snapshot = task_snapshot(st, scope, id, turn)?;
-        if history > 0 {
-            snapshot.view["history"] =
-                Value::Array(task_history(st, scope, id, &snapshot, history)?);
-        }
-        Ok(snapshot)
-    };
+    let read = || read_snapshot(&st.db, scope, id, turn, history);
     let tx = st.db.unchecked_transaction().map_err(|_| INTERNAL)?;
     let snapshot = read()?;
     tx.commit().map_err(|_| INTERNAL)?;
@@ -303,6 +297,20 @@ fn task(
     Ok(snapshot)
 }
 
+fn read_snapshot(
+    db: &Connection,
+    scope: &str,
+    id: &str,
+    turn: Option<&str>,
+    history: usize,
+) -> Rpc<TaskSnapshot> {
+    let mut snapshot = task_snapshot(db, scope, id, turn)?;
+    if history > 0 {
+        snapshot.view["history"] = Value::Array(task_history(db, scope, id, &snapshot, history)?);
+    }
+    Ok(snapshot)
+}
+
 fn pin_failure(tx: &rusqlite::Transaction<'_>, id: &str) -> Rpc<()> {
     tx.execute("UPDATE a2a_tasks SET failed=1 WHERE id=?", [id])
         .map_err(|_| INTERNAL)?;
@@ -311,6 +319,7 @@ fn pin_failure(tx: &rusqlite::Transaction<'_>, id: &str) -> Rpc<()> {
 
 #[derive(Debug)]
 struct TaskSnapshot {
+    expires_at: Option<i64>,
     view: Value,
     current: String,
     needs_expiry_pin: bool,
@@ -319,13 +328,13 @@ struct TaskSnapshot {
 // Follow the linked turns backwards within the already-authorized snapshot. Each
 // turn contributes at least its user message, so at most 'limit' turns are needed.
 fn task_history(
-    st: &Store,
+    db: &Connection,
     scope: &str,
     root: &str,
     snapshot: &TaskSnapshot,
     limit: usize,
 ) -> Rpc<Vec<Value>> {
-    let mut statement = st.db.prepare_cached(
+    let mut statement = db.prepare_cached(
         "WITH RECURSIVE recent(turn, depth) AS (
             VALUES (?2, 0)
             UNION ALL
@@ -393,11 +402,11 @@ struct StoredTurn {
 }
 
 // Caller holds a SQLite transaction so scope, current turn and its result agree.
-fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapshot> {
+fn task_snapshot(db: &Connection, scope: &str, id: &str, turn: Option<&str>) -> Rpc<TaskSnapshot> {
     // Scope the root first. Submitted times are the origin's durable outbox times.
     // Every other time comes from the origin transaction that accepted the return
     // or pinned the failure. Pre-upgrade returns may have no such observation.
-    let mut lookup = st.db.prepare_cached(
+    let mut lookup = db.prepare_cached(
         "WITH scoped AS MATERIALIZED (
             SELECT a.context,a.failed,o.peer,COALESCE(
                 (SELECT turn FROM a2a_turns WHERE root=a.id ORDER BY rowid DESC LIMIT 1),a.id
@@ -436,8 +445,7 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
     if !is_latest {
         // A continuation can commit before a subscriber wakes. The previous
         // turn's reply is immutable and still belongs to that stream.
-        let belongs: bool = st
-            .db
+        let belongs: bool = db
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM a2a_turns WHERE root=? AND previous=?)",
                 params![id, current],
@@ -491,6 +499,10 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
     }
     Ok(TaskSnapshot {
         view: task,
+        expires_at: (is_latest
+            && !expired_failure
+            && (reply.is_null() || reported_state == Some("TASK_STATE_INPUT_REQUIRED")))
+        .then(|| stored.issued.saturating_add(wire::TTL)),
         current: current.to_owned(),
         needs_expiry_pin,
     })
@@ -577,7 +589,7 @@ fn submit(st: &Store, g: &Gateway, pk: &str, p: &Value, pin_new_turn: bool) -> R
     } else {
         let turn = Uuid::new_v4().to_string();
         let continuation = if let Some(root) = target {
-            let snapshot = task_snapshot(st, &g.scope, root, None)?;
+            let snapshot = task_snapshot(&st.db, &g.scope, root, None)?;
             if context.is_some_and(|cid| snapshot.view["contextId"] != cid) {
                 return Err(Fault(-32602, "Context does not match the task"));
             }
@@ -658,6 +670,152 @@ enum Operation {
         turn: Option<String>,
         history: usize,
     },
+}
+
+type TaskJson = Arc<serde_json::value::RawValue>;
+
+struct CachedTask {
+    json: TaskJson,
+    expires_at: Option<i64>,
+}
+
+struct Reader {
+    db: Connection,
+    version: i64,
+    entries: HashMap<(String, usize), CachedTask>,
+    bytes: usize,
+}
+
+impl Reader {
+    fn new(home: &Path) -> Rpc<Self> {
+        let db =
+            Connection::open_with_flags(home.join("state.db"), OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .map_err(|_| INTERNAL)?;
+        Ok(Self {
+            db,
+            version: -1,
+            entries: HashMap::new(),
+            bytes: 0,
+        })
+    }
+
+    fn clear(&mut self) {
+        self.entries.clear();
+        self.bytes = 0;
+    }
+
+    fn get(&mut self, g: &Gateway, id: String, history: usize) -> Rpc<TaskJson> {
+        // SQLite data_version is local to a connection. This connection never
+        // writes, so all committed changes (including revocations) invalidate it.
+        let version = self
+            .db
+            .prepare_cached("PRAGMA data_version")
+            .map_err(|_| INTERNAL)?
+            .query_row([], |row| row.get(0))
+            .map_err(|_| INTERNAL)?;
+        if self.version != version {
+            self.clear();
+            self.version = version;
+        }
+        let key = (id, history);
+        if let Some(entry) = self.entries.get(&key)
+            && entry
+                .expires_at
+                .is_none_or(|deadline| wire::now() <= deadline)
+        {
+            return Ok(Arc::clone(&entry.json));
+        }
+
+        let tx = self.db.transaction().map_err(|_| INTERNAL)?;
+        tx.prepare_cached("SELECT 1 FROM peers WHERE name=? AND enabled=1")
+            .map_err(|_| INTERNAL)?
+            .query_row([&g.peer], |_| Ok(()))
+            .optional()
+            .map_err(|_| INTERNAL)?
+            .ok_or(MISSING)?;
+        let mut snapshot = read_snapshot(&tx, &g.scope, &key.0, None, history)?;
+        tx.commit().map_err(|_| INTERNAL)?;
+        if snapshot.needs_expiry_pin {
+            let st = g.store.lock().map_err(|_| INTERNAL)?;
+            st.pk(&g.peer).map_err(|_| MISSING)?;
+            snapshot = task(&st, &g.scope, &key.0, None, history)?;
+        }
+        let json: TaskJson = serde_json::value::to_raw_value(&snapshot.view)
+            .map_err(|_| INTERNAL)?
+            .into();
+        let size = json.get().len();
+        if size <= 64 * 1024 {
+            if self.entries.len() >= 512 || self.bytes + size > 1024 * 1024 {
+                self.clear();
+            }
+            let old = self.entries.insert(
+                key,
+                CachedTask {
+                    json: Arc::clone(&json),
+                    expires_at: snapshot.expires_at,
+                },
+            );
+            self.bytes += size;
+            if let Some(old) = old {
+                self.bytes -= old.json.get().len();
+            }
+        }
+        Ok(json)
+    }
+}
+
+struct Readers {
+    home: PathBuf,
+    idle: Mutex<Vec<Reader>>,
+}
+impl Readers {
+    fn new(home: &Path) -> Self {
+        Self {
+            home: home.to_owned(),
+            idle: Mutex::new(Vec::new()),
+        }
+    }
+
+    fn get(&self, g: &Gateway, id: String, history: usize) -> Rpc<TaskJson> {
+        crate::store::private_dir(&self.home).map_err(|_| INTERNAL)?;
+        let available = self.idle.lock().map_err(|_| INTERNAL)?.pop();
+        let mut reader = match available {
+            Some(reader) => reader,
+            None => Reader::new(&self.home)?,
+        };
+        let result = reader.get(g, id, history);
+        let mut idle = self.idle.lock().map_err(|_| INTERNAL)?;
+        if idle.len() < 8 {
+            idle.push(reader);
+        }
+        result
+    }
+}
+
+async fn get_task(g: &Arc<Gateway>, params: &Value, id: &Value, history: usize) -> Response {
+    let task_id = match field(params, "id") {
+        Ok(value) => value.to_owned(),
+        Err(e) => return rpc_error(id, e),
+    };
+    let g = g.clone();
+    let result = tokio::task::spawn_blocking(move || g.reads.get(&g, task_id, history))
+        .await
+        .unwrap_or(Err(INTERNAL));
+    #[derive(Serialize)]
+    struct Envelope<'a> {
+        jsonrpc: &'a str,
+        id: &'a Value,
+        result: &'a serde_json::value::RawValue,
+    }
+    match result {
+        Ok(task) => Json(Envelope {
+            jsonrpc: "2.0",
+            id,
+            result: &task,
+        })
+        .into_response(),
+        Err(e) => rpc_error(id, e),
+    }
 }
 
 async fn database(g: &Arc<Gateway>, op: Operation) -> Rpc<TaskSnapshot> {
@@ -960,7 +1118,7 @@ async fn call(g: &Arc<Gateway>, method: &str, p: &Value, id: &Value, binding: bo
                 .await
                 .map(|t| json!({"task":t.view}))
         }
-        "GetTask" => read(g, p, history).await.map(|t| t.view),
+        "GetTask" => return get_task(g, p, id, history).await,
         "CancelTask" => read(g, p, 0).await.and(Err(Fault(
             -32002,
             "Dispatched handoffs cannot be cancelled",
@@ -989,7 +1147,7 @@ fn bearer_digest(token: &str) -> Result<[u8; 32]> {
     Ok(Sha256::digest(token.as_bytes()).into())
 }
 
-#[tokio::main(flavor = "multi_thread", worker_threads = 2)]
+#[tokio::main(flavor = "multi_thread")]
 pub async fn serve(
     st: Store,
     peer: String,
@@ -1039,6 +1197,7 @@ pub async fn serve(
         .route("/a2a", post(rpc))
         .layer(DefaultBodyLimit::max(80 * 1024))
         .with_state(Arc::new(Gateway {
+            reads: Readers::new(&st.home),
             store: Mutex::new(st),
             peer,
             scope,
@@ -1059,8 +1218,7 @@ pub async fn serve(
 mod tests {
     use super::*;
 
-    #[test]
-    fn expired_reads_and_refused_followups_persist_the_terminal_state() -> Result<()> {
+    fn fixture() -> Result<(tempfile::TempDir, Store, wire::Identity, Gateway)> {
         let tmp = tempfile::tempdir()?;
         let home = tmp.path().join("origin");
         crate::store::init(&home, "manual", "origin", tmp.path(), None)?;
@@ -1069,6 +1227,7 @@ mod tests {
         let dest = wire::Identity::load(&wire::new_secret())?;
         st.pair("dest", &dest.public, "socket:/tmp/unused.sock")?;
         let gateway = Gateway {
+            reads: Readers::new(&home),
             store: Mutex::new(Store::load(&home)?),
             peer: "dest".into(),
             scope: "scope".into(),
@@ -1080,6 +1239,63 @@ mod tests {
             streams: Arc::new(Semaphore::new(1)),
             replies: None,
         };
+        Ok((tmp, st, dest, gateway))
+    }
+
+    #[test]
+    fn warm_reader_checks_external_commits_permissions_and_quiet_expiry() -> Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        let (_tmp, st, dest, gateway) = fixture()?;
+        let msg = json!({"message":{"messageId":"first","role":"ROLE_USER","parts":[{"text":"confirm"}]}});
+        let snapshot = submit(&st, &gateway, &dest.public, &msg, false).unwrap();
+        let id = snapshot.view["id"].as_str().unwrap();
+        let get = |limit| gateway.reads.get(&gateway, id.to_owned(), limit);
+        let parse = |value: &TaskJson| serde_json::from_str::<Value>(value.get()).unwrap();
+        let first = get(2).unwrap();
+        assert!(Arc::ptr_eq(&first, &get(2).unwrap()));
+        assert_eq!(parse(&first)["history"].as_array().unwrap().len(), 1);
+        assert!(parse(&get(0).unwrap()).get("history").is_none());
+
+        let change = st.db.unchecked_transaction()?;
+        change.execute("UPDATE peers SET enabled=0 WHERE name='dest'", [])?;
+        assert!(Arc::ptr_eq(&first, &get(2).unwrap()));
+        change.rollback()?;
+        assert!(Arc::ptr_eq(&first, &get(2).unwrap()));
+
+        std::fs::set_permissions(&st.home, std::fs::Permissions::from_mode(0o750))?;
+        assert_eq!(get(2).unwrap_err().0, INTERNAL.0);
+        std::fs::set_permissions(&st.home, std::fs::Permissions::from_mode(0o700))?;
+        st.db
+            .execute("UPDATE peers SET enabled=0 WHERE name='dest'", [])?;
+        assert_eq!(get(2).unwrap_err().0, MISSING.0);
+        st.db
+            .execute("UPDATE peers SET enabled=1 WHERE name='dest'", [])?;
+        let deadline = wire::now() + 2;
+        st.db.execute(
+            "UPDATE outgoing SET issued=? WHERE id=?",
+            params![deadline - wire::TTL, id],
+        )?;
+        let pending = get(2).unwrap();
+        assert_eq!(parse(&pending)["status"]["state"], "TASK_STATE_SUBMITTED");
+        assert!(Arc::ptr_eq(&pending, &get(2).unwrap()));
+        while wire::now() <= deadline {
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        let expired = parse(&get(2).unwrap());
+        assert_eq!(expired["status"]["state"], "TASK_STATE_FAILED");
+        assert!(expired["status"]["timestamp"].is_string());
+        assert!(
+            st.db
+                .query_row("SELECT failed FROM a2a_tasks WHERE id=?", [id], |r| r
+                    .get::<_, bool>(0))?
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn expired_reads_and_refused_followups_persist_the_terminal_state() -> Result<()> {
+        let (_tmp, st, dest, gateway) = fixture()?;
+        let home = st.home.clone();
         let parameters = || {
             json!({"message":{"messageId":Uuid::new_v4().to_string(),"role":"ROLE_USER",
             "parts":[{"text":"request"}]}})
