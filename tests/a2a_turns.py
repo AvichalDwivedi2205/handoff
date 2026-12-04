@@ -416,6 +416,28 @@ def run(binary, previous, tmp, cleanup):
         flush=True,
     )
 
+    fail_start = message("Unavailable model")
+    failed_task = send(endpoint, fail_start)["result"]["task"]
+    failed_id = failed_task["id"]
+    rid, claim = receive("Unavailable model", root=failed_id)
+    reply = respond(rid, claim, "Model unavailable.", "failed")
+    failed = history(endpoint, failed_id, 2)["result"]
+    status_message(
+        failed,
+        failed_id,
+        failed_task["contextId"],
+        "FAILED",
+        reply,
+        "Model unavailable.",
+    )
+    assert (
+        not failed.get("artifacts")
+        and failed["history"][-1] == failed["status"]["message"]
+    )
+    assert (
+        send(endpoint, message("retry terminal", taskId=failed_id))["error"]["code"]
+        == -32004
+    )
     start = message("Expire this pause")
     root = send(endpoint, start)["result"]["task"]["id"]
     rid, claim = receive("Expire this pause", root=root)

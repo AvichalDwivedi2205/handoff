@@ -62,7 +62,7 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
             ),
             (
                 "handoff_complete",
-                "Commit one answer to the claimed request. Set state to input_required to send a question or canceled to report cancellation. Retry with the same claim ID, state and answer. Set claim_next to also claim the next available task in this commit. Replaying returns the same assignment or empty result.",
+                "Commit one answer to the claimed request. Use input_required for a question, failed for an execution failure, or canceled for cancellation. Retry with the same claim ID, state and answer. Set claim_next to also claim the next available task in this commit. Replaying returns the same assignment or empty result.",
                 &["claim_id", "answer"],
                 &["claim_next", "state"],
             ),
@@ -96,7 +96,7 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
             ),
             (
                 "handoff_reply",
-                "Answer the pinned origin. Set state to input_required to ask for input or canceled to report cancellation.",
+                "Answer the pinned origin. Use input_required for a question, failed for an execution failure, or canceled for cancellation.",
                 &["peer", "id", "answer"],
                 &["state"],
             ),
@@ -128,7 +128,7 @@ fn tools(worker: Option<&Worker>) -> Vec<Value> {
                 "completions" => json!({"type":"array","minItems":1,"maxItems":crate::worker::MAX_BATCH,
                     "items":{"type":"object","additionalProperties":false,"required":["claim_id","answer"],
                         "properties":{"claim_id":{"type":"string","format":"uuid"},"answer":{"type":"string","minLength":1,"maxLength":16384}}}}),
-                "state" => json!({"type":"string","enum":["input_required","canceled"]}),
+                "state" => json!({"type":"string","enum":["input_required","canceled","failed"]}),
                 "observe_peer" | "claim_next" => json!({"type":"boolean"}),
                 "request_check" => json!({"type":"boolean","description":"Request the recipient's enrolled fixture equality check. Requires revision, artifact_name and artifact_text."}),
                 _ => json!({"type":"string"}),

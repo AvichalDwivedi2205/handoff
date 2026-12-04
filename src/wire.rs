@@ -119,6 +119,7 @@ pub struct Continuation {
 #[serde(rename_all = "snake_case")]
 pub enum TurnState {
     InputRequired,
+    Failed,
     Canceled,
 }
 impl TurnState {
@@ -126,6 +127,7 @@ impl TurnState {
         match self {
             Self::InputRequired => "input_required",
             Self::Canceled => "canceled",
+            Self::Failed => "failed",
         }
     }
 }

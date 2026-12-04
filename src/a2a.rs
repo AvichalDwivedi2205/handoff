@@ -459,12 +459,17 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
         && !stored.failed
         && wire::expired(stored.issued)
         && (reply.is_null() || reply["state"] == "input_required");
-    let state = if (is_latest && stored.failed) || needs_expiry_pin {
+    let expired_failure = (is_latest && stored.failed) || needs_expiry_pin;
+    let reported_state = match (reply["kind"].as_str(), reply["state"].as_str()) {
+        (Some("turn_status"), Some("input_required")) => Some("TASK_STATE_INPUT_REQUIRED"),
+        (Some("turn_status"), Some("canceled")) => Some("TASK_STATE_CANCELED"),
+        (Some("turn_status"), Some("failed")) => Some("TASK_STATE_FAILED"),
+        _ => None,
+    };
+    let state = if expired_failure {
         "TASK_STATE_FAILED"
-    } else if reply["kind"] == "turn_status" && reply["state"] == "input_required" {
-        "TASK_STATE_INPUT_REQUIRED"
-    } else if reply["kind"] == "turn_status" && reply["state"] == "canceled" {
-        "TASK_STATE_CANCELED"
+    } else if let Some(state) = reported_state {
+        state
     } else if reply["answer"].is_string() {
         "TASK_STATE_COMPLETED"
     } else {
@@ -479,7 +484,7 @@ fn task_snapshot(st: &Store, scope: &str, id: &str, turn: Option<&str>) -> Rpc<T
         task["artifacts"] =
             json!([{"artifactId":id,"name":"Reply","parts":[{"text":reply["answer"]}]}]);
     }
-    if matches!(state, "TASK_STATE_INPUT_REQUIRED" | "TASK_STATE_CANCELED") {
+    if !expired_failure && reported_state.is_some() {
         let response_id = stored.response_id.ok_or(INTERNAL)?;
         task["status"]["message"] = json!({"messageId":response_id,"taskId":id,"contextId":stored.context,
             "role":"ROLE_AGENT","parts":[{"text":reply["text"]}]});
