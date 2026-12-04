@@ -810,6 +810,74 @@ mod tests {
         Ok(())
     }
 
+    #[tokio::test]
+    async fn lost_batch_receipts_replay_as_single_packets_to_a_legacy_socket() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let origin = dir.path().join("origin");
+        let receiver = dir.path().join("receiver");
+        let socket = dir.path().join("peer.sock");
+        let route = format!("socket:{}", socket.display());
+        for profile in [&origin, &receiver] {
+            crate::store::init(profile, "manual", "session", dir.path(), None)?;
+        }
+        let origin = Store::load(&origin)?;
+        let inbound = Store::load(&receiver)?;
+        origin.pair("peer", &inbound.identity.public, &route)?;
+        inbound.pair("peer", &origin.identity.public, "return-only")?;
+        for _ in 0..2 {
+            origin.ask(
+                "peer",
+                &uuid::Uuid::new_v4().to_string(),
+                test_ask("queued"),
+            )?;
+        }
+
+        let listener = tokio::net::UnixListener::bind(&socket)?;
+        let peer = async move {
+            for batch in [true, false, false] {
+                let (stream, _) =
+                    tokio::time::timeout(Duration::from_secs(3), listener.accept()).await??;
+                let mut stream = stream.into_std()?;
+                stream.set_nonblocking(false)?;
+                stream.set_read_timeout(Some(Duration::from_secs(2)))?;
+                if batch {
+                    let response = accept_socket_frame(&inbound, &stream)?;
+                    assert_eq!(response["results"].as_array().unwrap().len(), 2);
+                    // Both commits survive the connection closing before the response.
+                } else {
+                    // Simulate a legacy receiver taking over that route after disconnect.
+                    let response = accept_frame(&inbound, &stream)?;
+                    writeln!(stream, "{response}")?;
+                }
+            }
+            let durable: usize =
+                inbound
+                    .db
+                    .query_row("SELECT COUNT(*) FROM incoming", [], |row| row.get(0))?;
+            assert_eq!(durable, 2);
+            Ok::<_, anyhow::Error>(())
+        };
+        let sender = tokio::task::spawn_blocking(move || {
+            let mut caps = HashSet::from([route]);
+            assert_eq!(
+                flush_pending(&origin, None, &mut caps)?,
+                json!({"sent":2,"pending_errors":[]})
+            );
+            assert!(caps.is_empty());
+            let received: usize = origin.db.query_row(
+                "SELECT COUNT(*) FROM outgoing WHERE state='received'",
+                [],
+                |row| row.get(0),
+            )?;
+            assert_eq!(received, 2);
+            Ok::<_, anyhow::Error>(())
+        });
+        let (peer, sender) = tokio::join!(peer, sender);
+        peer?;
+        sender??;
+        Ok(())
+    }
+
     #[test]
     fn only_a_restored_socket_with_an_enabled_peer_shortens_a_retry() -> Result<()> {
         let dir = tempfile::tempdir()?;
