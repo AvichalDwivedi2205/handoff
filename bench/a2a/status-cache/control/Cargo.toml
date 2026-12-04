@@ -1,0 +1,14 @@
+[package]
+name = "cached-axum-control"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+subtle = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
