@@ -108,11 +108,13 @@ fn accept_socket_frame(st: &Store, input: impl Read) -> Result<Value> {
                     && (2..=SOCKET_BATCH_COUNT).contains(&socket_batch_v1.len()),
                 "invalid socket batch size"
             );
-            // Each message follows the ordinary authenticated receive path. A
-            // rejected message does not suppress receipts for other commits.
-            let results: Vec<_> = socket_batch_v1
-                .iter()
-                .map(|packet| accept_message(st, packet).unwrap_or_else(|_| json!({"ok":false})))
+            let results: Vec<_> = st
+                .receive_batch(&socket_batch_v1)?
+                .into_iter()
+                .map(|result| match result {
+                    Ok(ack) => json!({"ok":true,"ack":ack}),
+                    Err(_) => json!({"ok":false}),
+                })
                 .collect();
             Ok(json!({"ok":true,"results":results}))
         }
@@ -306,10 +308,13 @@ impl Outbound {
     }
 }
 
-fn accept_receipt(st: &Store, id: &str, mut envelope: Value) -> Result<()> {
+fn receipt_packet(mut envelope: Value) -> Result<Packet> {
     let ack = envelope.get_mut("ack").map(Value::take).unwrap_or_default();
-    let ack: Packet =
-        serde_json::from_value(ack).context("peer did not return authenticated receipt")?;
+    serde_json::from_value(ack).context("peer did not return authenticated receipt")
+}
+
+fn accept_receipt(st: &Store, id: &str, envelope: Value) -> Result<()> {
+    let ack = receipt_packet(envelope)?;
     let m = open(&st.identity, &ack)?;
     ensure!(
         matches!(m.body,Body::Receipt{message,..} if message==id),
@@ -317,6 +322,19 @@ fn accept_receipt(st: &Store, id: &str, mut envelope: Value) -> Result<()> {
     );
     st.receive(&ack, false)?;
     Ok(())
+}
+
+fn record_batch(st: &Store, batch: &[Outbound], replies: Vec<Value>) -> Result<Vec<bool>> {
+    let receipts = batch
+        .iter()
+        .zip(replies)
+        .map(|(row, reply)| {
+            receipt_packet(reply)
+                .and_then(|packet| st.authenticate_receipt(packet, &row.id))
+                .ok()
+        })
+        .collect();
+    st.record_receipts(receipts)
 }
 
 fn send_one(st: &Store, row: &Outbound) -> Result<bool> {
@@ -446,9 +464,16 @@ fn flush_pending(
             let count = batch_len(remaining);
             if count > 1 {
                 let (batch, rest) = remaining.split_at(count);
-                if let Ok(replies) = send_batch(path, batch) {
-                    for (message, reply) in batch.iter().zip(replies) {
-                        report.add(st, &message.id, accept_receipt(st, &message.id, reply))?;
+                if let Ok(recorded) =
+                    send_batch(path, batch).and_then(|replies| record_batch(st, batch, replies))
+                {
+                    for (message, received) in batch.iter().zip(recorded) {
+                        let result = if received {
+                            Ok(())
+                        } else {
+                            send_one(st, message).map(|_| ())
+                        };
+                        report.add(st, &message.id, result)?;
                     }
                     remaining = rest;
                     continue;
@@ -783,6 +808,20 @@ mod tests {
         let batch = serde_json::to_vec(
             &json!({"socket_batch_v1":[packet1, conflicting, unauthorized, packet2]}),
         )?;
+        let wrong_digest = || {
+            seal(
+                &inbound.identity,
+                &origin.identity.public,
+                &Message {
+                    id: uuid::Uuid::new_v4().to_string(),
+                    issued: now(),
+                    body: Body::Receipt {
+                        message: id2.clone(),
+                        digest: hash(b"different ask"),
+                    },
+                },
+            )
+        };
         assert!(accept_frame(&inbound, batch.as_slice()).is_err());
         for _ in 0..2 {
             let response = accept_socket_frame(&inbound, batch.as_slice())?;
@@ -790,10 +829,22 @@ mod tests {
             assert_eq!(replies.len(), 4);
             assert_eq!(replies[1], json!({"ok":false}));
             assert_eq!(replies[2], json!({"ok":false}));
-            assert!(accept_receipt(&origin, &id2, replies[0].clone()).is_err());
-            assert!(accept_receipt(&origin, &id2, Value::Bool(false)).is_err());
-            accept_receipt(&origin, &id1, replies[0].clone())?;
-            accept_receipt(&origin, &id2, replies[3].clone())?;
+            let authenticate = |slot: usize, id: &str| {
+                origin.authenticate_receipt(receipt_packet(replies[slot].clone())?, id)
+            };
+            assert!(authenticate(0, &id2).is_err());
+            let valid = authenticate(3, &id2)?;
+            origin.db.execute("UPDATE peers SET enabled=0", [])?;
+            assert_eq!(origin.record_receipts(vec![Some(valid)])?, [false]);
+            origin.db.execute("UPDATE peers SET enabled=1", [])?;
+            assert_eq!(
+                origin.record_receipts(vec![
+                    Some(authenticate(0, &id1)?),
+                    Some(origin.authenticate_receipt(wrong_digest()?, &id2)?),
+                    Some(authenticate(3, &id2)?),
+                ])?,
+                [true, false, true],
+            );
         }
         drop(inbound);
         let inbound = Store::load(&receiver)?;
@@ -810,6 +861,65 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn failed_batch_reply_rolls_back_its_return_binding() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let profile = dir.path().join("origin");
+        crate::store::init(&profile, "manual", "session", dir.path(), None)?;
+        let origin = Store::load(&profile)?;
+        let sender = Identity::load(&new_secret())?;
+        origin.pair("peer", &sender.public, "socket:/tmp/unused.sock")?;
+        let id = || uuid::Uuid::new_v4().to_string();
+        let request = id();
+        origin.ask("peer", &request, test_ask("queued"))?;
+        let reply = |answer: &str| Body::Reply {
+            request: request.clone(),
+            answer: answer.into(),
+            evidence: None,
+        };
+        let packet = |id, body| {
+            seal(
+                &sender,
+                &origin.identity.public,
+                &Message {
+                    id,
+                    issued: now(),
+                    body,
+                },
+            )
+        };
+        let ask = id();
+        let rejected = id();
+        let accepted = id();
+        origin.db.execute_batch(
+            "CREATE TEMP TRIGGER reject_reply BEFORE INSERT ON incoming
+             WHEN json_extract(NEW.body,'$.answer')='reject me'
+             BEGIN SELECT RAISE(ABORT, 'injected insert error'); END;",
+        )?;
+        let batch = serde_json::to_vec(&json!({"socket_batch_v1":[
+            packet(ask.clone(), test_ask("accepted first"))?,
+            packet(rejected, reply("reject me"))?,
+            packet(accepted.clone(), reply("accept me"))?,
+        ]}))?;
+        let response = accept_socket_frame(&origin, batch.as_slice())?;
+        assert_eq!(response["results"][1], json!({"ok":false}));
+        for (slot, expected) in [(0, &ask), (2, &accepted)] {
+            let ack = receipt_packet(response["results"][slot].clone())?;
+            let receipt = open(&sender, &ack)?;
+            assert!(matches!(&receipt.body, Body::Receipt {message, ..} if message == expected));
+        }
+        drop(origin);
+        let origin = Store::load(&profile)?;
+        let mut query = origin
+            .db
+            .prepare("SELECT id FROM incoming ORDER BY rowid")?;
+        let ids = query
+            .query_map([], |row| row.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        assert_eq!(ids, [ask, accepted]);
+        Ok(())
+    }
+
     #[tokio::test]
     async fn lost_batch_receipts_replay_as_single_packets_to_a_legacy_socket() -> Result<()> {
         let dir = tempfile::tempdir()?;
@@ -821,7 +931,7 @@ mod tests {
             crate::store::init(profile, "manual", "session", dir.path(), None)?;
         }
         let origin = Store::load(&origin)?;
-        let inbound = Store::load(&receiver)?;
+        let mut inbound = Store::load(&receiver)?;
         origin.pair("peer", &inbound.identity.public, &route)?;
         inbound.pair("peer", &origin.identity.public, "return-only")?;
         for _ in 0..2 {
@@ -842,8 +952,12 @@ mod tests {
                 stream.set_read_timeout(Some(Duration::from_secs(2)))?;
                 if batch {
                     let response = accept_socket_frame(&inbound, &stream)?;
-                    assert_eq!(response["results"].as_array().unwrap().len(), 2);
-                    // Both commits survive the connection closing before the response.
+                    let results = response["results"].as_array().unwrap();
+                    assert_eq!(results.len(), 2);
+                    assert!(results.iter().all(|r| r["ack"].is_object()));
+                    drop(stream);
+                    drop(inbound);
+                    inbound = Store::load(&receiver)?;
                 } else {
                     // Simulate a legacy receiver taking over that route after disconnect.
                     let response = accept_frame(&inbound, &stream)?;

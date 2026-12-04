@@ -1,4 +1,4 @@
-use crate::wire::*;
+use crate::{phase_timing, pulse::Topic, wire::*};
 use anyhow::{Context, Result, bail, ensure};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
@@ -16,6 +16,22 @@ pub struct Store {
     pub db: Connection,
     pub identity: Identity,
     pub home: PathBuf,
+}
+
+enum Arrival {
+    Ask(String),
+    Reply(String),
+}
+
+struct Received {
+    receipt: Option<Packet>,
+    arrival: Option<Arrival>,
+}
+
+pub(crate) struct AuthenticatedReceipt {
+    peer: String,
+    message: String,
+    digest: String,
 }
 
 // Competing writers normally hold the lock for less than a millisecond.
@@ -252,11 +268,100 @@ impl Store {
         Ok(json!({"id":id,"accepted_by":"local_outbox"}))
     }
     pub fn receive(&self, p: &Packet, drop_ack: bool) -> Result<Option<Packet>> {
-        let inbound_at = crate::phase_timing::now();
+        let inbound_at = phase_timing::now();
         let tx = rusqlite::Transaction::new_unchecked(
             &self.db,
             rusqlite::TransactionBehavior::Immediate,
         )?;
+        let received = self.receive_in(&tx, p, drop_ack)?;
+        tx.commit()?;
+        self.publish_arrivals(
+            received
+                .arrival
+                .into_iter()
+                .map(|arrival| (arrival, inbound_at)),
+        );
+        Ok(received.receipt)
+    }
+
+    pub(crate) fn receive_batch(&self, packets: &[Packet]) -> Result<Vec<Result<Option<Packet>>>> {
+        let mut tx = rusqlite::Transaction::new_unchecked(
+            &self.db,
+            rusqlite::TransactionBehavior::Immediate,
+        )?;
+        let mut receipts = Vec::with_capacity(packets.len());
+        let mut arrivals = Vec::new();
+        for packet in packets {
+            let inbound_at = phase_timing::now();
+            let savepoint = tx.savepoint_with_name("receive_packet")?;
+            match self.receive_in(&savepoint, packet, false) {
+                Ok(received) => {
+                    savepoint.commit()?;
+                    receipts.push(Ok(received.receipt));
+                    if let Some(arrival) = received.arrival {
+                        arrivals.push((arrival, inbound_at));
+                    }
+                }
+                Err(error) => {
+                    savepoint.finish()?;
+                    receipts.push(Err(error));
+                }
+            }
+        }
+        tx.commit()?;
+        self.publish_arrivals(arrivals);
+        Ok(receipts)
+    }
+
+    pub(crate) fn authenticate_receipt(
+        &self,
+        packet: Packet,
+        id: &str,
+    ) -> Result<AuthenticatedReceipt> {
+        let Body::Receipt { message, digest } = open(&self.identity, &packet)?.body else {
+            bail!("unexpected receipt");
+        };
+        ensure!(message == id, "unexpected receipt");
+        Ok(AuthenticatedReceipt {
+            peer: packet.from,
+            message,
+            digest,
+        })
+    }
+
+    pub(crate) fn record_receipts(
+        &self,
+        receipts: Vec<Option<AuthenticatedReceipt>>,
+    ) -> Result<Vec<bool>> {
+        let tx = rusqlite::Transaction::new_unchecked(
+            &self.db,
+            rusqlite::TransactionBehavior::Immediate,
+        )?;
+        let mut recorded = Vec::with_capacity(receipts.len());
+        for receipt in receipts {
+            let matched = match receipt {
+                Some(receipt) => {
+                    Self::record_receipt(&tx, &receipt.peer, &receipt.message, &receipt.digest)?
+                }
+                None => false,
+            };
+            recorded.push(matched);
+        }
+        tx.commit()?;
+        Ok(recorded)
+    }
+
+    fn record_receipt(db: &Connection, peer: &str, message: &str, digest: &str) -> Result<bool> {
+        let matched = db
+            .prepare_cached(
+                "UPDATE outgoing SET state='received' WHERE id=? AND peer=? AND digest=?
+             AND EXISTS(SELECT 1 FROM peers WHERE pk=outgoing.peer AND enabled=1)",
+            )?
+            .execute(params![message, peer, digest])?;
+        Ok(matched == 1)
+    }
+
+    fn receive_in(&self, tx: &Connection, p: &Packet, drop_ack: bool) -> Result<Received> {
         let allowed: bool = tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM peers WHERE pk=? AND enabled=1)",
             [&p.from],
@@ -273,13 +378,14 @@ impl Store {
         );
         let digest = hash(&serde_json::to_vec(&m)?);
         if let Body::Receipt { message, digest } = &m.body {
-            let n = tx.execute(
-                "UPDATE outgoing SET state='received' WHERE id=? AND peer=? AND digest=?",
-                params![message, p.from, digest],
-            )?;
-            ensure!(n == 1, "receipt does not match a local send");
-            tx.commit()?;
-            return Ok(None);
+            ensure!(
+                Self::record_receipt(tx, &p.from, message, digest)?,
+                "receipt does not match a local send"
+            );
+            return Ok(Received {
+                receipt: None,
+                arrival: None,
+            });
         }
         let existing: Option<String> = tx
             .query_row(
@@ -357,7 +463,7 @@ impl Store {
         // Use a deterministic receipt ID so repeated mailbox reads cannot grow the outbox.
         let ack_id = receipt_id(&p.from, &m.id);
         let response = if drop_ack {
-            self.queue(&tx, &p.from, &ack_id, &body)?;
+            self.queue(tx, &p.from, &ack_id, &body)?;
             tx.execute(
                 "UPDATE outgoing SET state='queued',next_attempt=0 WHERE id=?",
                 [&ack_id],
@@ -374,30 +480,38 @@ impl Store {
                 },
             )?)
         };
-        tx.commit()?;
-        if existing.is_none() {
-            let committed_at = crate::phase_timing::now();
-            match &m.body {
-                Body::Ask { .. } => {
-                    crate::phase_timing::record_at("ask_frame", &m.id, inbound_at);
-                    crate::phase_timing::record_at("ask_durable", &m.id, committed_at);
-                }
-                body => {
-                    if let Some(request) = body.response_to() {
-                        crate::phase_timing::record_at("reply_frame", request, inbound_at);
-                        crate::phase_timing::record_at("reply_durable", request, committed_at);
-                    }
-                }
-            }
-            match m.body {
-                Body::Ask { .. } => crate::pulse::Topic::Work.signal(&self.home),
-                Body::Reply { .. } | Body::TurnStatus { .. } => {
-                    crate::pulse::Topic::Reply.signal(&self.home)
-                }
-                _ => {}
-            }
+        let arrival = if existing.is_some() {
+            None
+        } else if matches!(m.body, Body::Ask { .. }) {
+            Some(Arrival::Ask(m.id))
+        } else {
+            m.body.response_to().map(|id| Arrival::Reply(id.to_owned()))
+        };
+        Ok(Received {
+            receipt: response,
+            arrival,
+        })
+    }
+
+    fn publish_arrivals(&self, arrivals: impl IntoIterator<Item = (Arrival, Option<u128>)>) {
+        let committed_at = phase_timing::now();
+        let mut work = false;
+        let mut reply = false;
+        for (arrival, inbound_at) in arrivals {
+            let (id, frame, durable, signal) = match arrival {
+                Arrival::Ask(id) => (id, "ask_frame", "ask_durable", &mut work),
+                Arrival::Reply(id) => (id, "reply_frame", "reply_durable", &mut reply),
+            };
+            phase_timing::record_at(frame, &id, inbound_at);
+            phase_timing::record_at(durable, &id, committed_at);
+            *signal = true;
         }
-        Ok(response)
+        if work {
+            Topic::Work.signal(&self.home);
+        }
+        if reply {
+            Topic::Reply.signal(&self.home);
+        }
     }
     pub fn answer_collection(&self, packet: &Packet) -> Result<Option<Packet>> {
         let Body::Collect { request } = open(&self.identity, packet)?.body else {
