@@ -40,8 +40,11 @@ def summarize(path):
     for host in ("mac", "linux"):
         for line in row[host + "_phases"]:
             timestamp, phase, task = line.split()
+            if phase.startswith("receipt_"):
+                phase = f"{host}_{phase}"
             assert phase not in phases[task], (task, phase)
             phases[task][phase] = int(timestamp)
+    receipt_trace = any("mac_receipt_recorded" in stamps for stamps in phases.values())
     samples = defaultdict(list)
     for burst in row["bursts"][1:]:
         for task in burst["tasks"]:
@@ -57,7 +60,16 @@ def summarize(path):
                 - samples["Mac reply dispatch through durable commit"][-1]
             )
             samples["Verified HTTP response latency"].append(task["ms"])
-    assert len(samples) == len(PHASES) + 3
+            if receipt_trace:
+                for host, direction in (("mac", "ask"), ("linux", "reply")):
+                    start = stamps[f"{host}_receipt_record_start"]
+                    end = stamps[f"{host}_receipt_recorded"]
+                    samples[f"{host.title()} {direction} receipt receive and commit"].append(
+                        (end - start) / 1e6
+                    )
+                    samples[f"{host.title()} {direction} response to local receipt commit"].append(
+                        (end - stamps[f"{direction}_response"]) / 1e6
+                    )
     result = {}
     for label, values in samples.items():
         assert len(values) == 80

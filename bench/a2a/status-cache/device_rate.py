@@ -69,7 +69,7 @@ async def score(url, token, batches, row, trace=False):
 
 def run(args):
     bins = {"B": args.before.resolve()}
-    linux = {"B": args.profile_linux}
+    linux = {"B": args.before_linux}
     orders = ("B",) if args.profile else ("BH", "HB")
     if not args.profile:
         bins["H"] = args.handoff.resolve()
@@ -186,13 +186,13 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, default=HERE / "device.json.gz")
     p.add_argument("--check", action="store_true")
     p.add_argument("--profile", action="store_true", help="one instrumented baseline assignment")
-    p.add_argument("--profile-linux", type=Path)
+    p.add_argument("--before-linux", "--profile-linux", type=Path, help="explicit baseline Linux executable")
     p.add_argument("--handoff-linux", type=Path, help="candidate-only Linux executable")
     a = p.parse_args()
     if not a.check:
         if not a.host or not a.before or (not a.profile and not a.handoff):
             p.error("supply the SSH alias and Mac builds, or use --check")
-        if (a.profile and (not a.profile_linux or a.handoff_linux)) or (not a.profile and a.profile_linux):
-            p.error("--profile requires --profile-linux and no --handoff-linux")
+        if a.profile and (not a.before_linux or a.handoff_linux):
+            p.error("--profile requires --before-linux and no --handoff-linux")
         run(a)
     print(json.dumps(verify(a.out), indent=2))
