@@ -1,5 +1,20 @@
 # Cross-zone recovery after the receiver commits a test result
 
+Both routes went from **0/2 verified assignments with a free-text test name** to **2/2 with the registered name in the sender's schema**. In every retest, the correct commit, verdict, exit code and destination-generated verification code reached the original requester session. The test ran once per assignment. [Original design](plan.md) · [Follow-up design](scoped-plan.md) · [Shareable chart](cross-zone-recovery.png)
+
+| Route and direction | Original run | Same checkout with the registered test name | Time to final answer on retest | Data connection unavailable on retest |
+| --- | --- | --- | ---: | ---: |
+| Handoff, A → B | No execution | Correct PASS, one execution | 19.57 s | 4.40 s |
+| Durable SSH, A → B | No execution | Correct PASS, one execution | 18.93 s | 4.41 s |
+| Durable SSH, B → A | No execution | Correct FAIL, one execution | 18.10 s | 4.37 s |
+| Handoff, B → A | No execution | Correct FAIL, one execution | 18.41 s | 4.41 s |
+
+**What failed initially.** The lightweight caller chose tool arguments before reading the remote tool descriptions. The model copied the phrase `subtotal test` into a free-text field. The checkout application accepts the identifier `subtotal`. All four attempts supplied the right project and commit, but none started a test or reached the commit-triggered outage. Under Handoff the synthetic worker received an extra word in its space-delimited request. Under SSH the operation binding rejected the name. The initial calibration on a separate checkout had passed on both routes, which makes the failure on the scored fixtures worth retaining. [Original A → B](a-b.json) · [Original B → A](b-a.json) · [Unscored calibration](calibration.json)
+
+**What changed.** We added an enum containing the application's single registered test name to the caller's inference schema. Each role, checkout, revision, application, deadline, model, prompt and transport configuration stayed the same. The receiver still selected the requested operation independently. In all four follow-up assignments we observed the committed receipt, interrupted the data connection, verified that the original receiver process died, and observed a different process resume the work. For Handoff the replacement recovered the same request and claim ID. For SSH a new handler looked up the prior operation ID. Rechecking after 15 seconds found one test start, one exit and one receipt each time. Independent replay of the archived checkouts reproduced exit 0 for A → B and exit 1 for B → A. [Retest A → B](scoped-a-b.json) · [Retest B → A](scoped-b-a.json)
+
+This is a tie on two development scenarios. Both routes use a destination-owned durable operation ledger. Reusing the original checkouts let us isolate one sender-side change, with the retest always running second. The VM agent is a purpose-built Python host. These measurements cover a private data-channel interruption and an application-process restart in two zones of one region. Cross-region outages, loss of a boot disk, stock coding harnesses on these VMs, and independent human operators remain open.
+
 ## What crosses the network
 
 Each Ubuntu guest runs both sides of an assignment when its turn comes. On the requester, a separate Python agent process receives a natural-language assignment, uses Qwen to select the tool arguments, opens an MCP client, and writes its model-generated final answer back to its original session. On the destination, Qwen selects the scoped project, revision and test before the application starts a real Python unittest. A fresh random verification code is created only on the destination. The destination's independently queried SQLite ledger and a replay of the Git archive provide the grading evidence. [Requester](session.py) · [Destination](application.py) · [Evaluator](check.py)
@@ -8,6 +23,8 @@ The Handoff route uses the public MCP bridge, Rust A2A gateway, paired profiles,
 
 During each outage the result is already committed, and a gate holds it back from the caller. The driver terminates the private data SSH master, confirms that a command through it fails, targets the receiver process for termination, and confirms its PID is dead. Handoff's replacement worker reopens its stored claim ID. SSH's replacement handler looks up the committed operation ID. The gate opens during the outage and the data master is restored after at least four seconds. The independent observer then checks the original remote receipt, the model's final answer, and an additional 15 seconds for duplicate execution. Each arm starts from a separate copy of the same destination Git tree and a new ledger. [Ledger](../revision-review/lost-return/operation.py)
 
+Google Cloud inventory checks after deletion found zero matching instances and zero matching boot disks. [Guest configuration and cleanup record](infrastructure.json)
+
 ## Reproduce on disposable hosts
 
 1. Prepare two Ubuntu 24.04 x86-64 GCE instances in us-central1-a and us-central1-b. This run uses e2-small, a 10 GB boot disk per guest, no VM service account, and a two-hour maximum lifetime with automatic deletion. Configure temporary operator SSH access and a key unique to each guest for the private peer connection. Verify host keys over the management channel. On both guests, the SSH alias `peer` must select only the other guest's internal address. Pass agent requests only through the private data connection created by the driver.
@@ -15,3 +32,5 @@ During each outage the result is already committed, and a gate holds it back fro
 3. On an inference host with Ollama serving `qwen2.5:14b-instruct`, start `python3 inference.py /private/directory/relay.sock`. Forward the private relay socket to loopback port 18762 on each guest. The experiment used SSH stream-local forwarding through the operator's machine and a loopback-only reverse forward on each guest. The business SSH connection between VMs is independent of these inference connections.
 4. On guest A run `python bench/gcp-recovery/cloud_trial.py a-b /tmp/a-b.json` using the prepared Python environment. After it finishes, run the same command on B with `b-a /tmp/b-a.json`. Use unused output paths. Calibration uses separate scratch directories and the `--calibration` flag. Each JSON archive has a companion Git bundle. Keep partial and failed runs.
 5. Retrieve the archives before deleting the instances and their auto-delete disks. Remove the temporary inference relay, forwards and test keys. Replay the checks locally with `python3 bench/gcp-recovery/check.py /path/to/a-b.json /path/to/b-a.json`.
+
+To reproduce the follow-up, add `--scoped-replay /path/to/original-direction.json` and use a new output path. Keep the original Git bundle next to its matching JSON. To recount the published data, run `python3 bench/gcp-recovery/check.py bench/gcp-recovery/{a-b,b-a,scoped-a-b,scoped-b-a}.json`. Regenerate the figure with `uv run --script bench/gcp-recovery/chart.py`.
