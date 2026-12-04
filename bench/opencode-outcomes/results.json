@@ -1,0 +1,116 @@
+[
+  {
+    "case": "present",
+    "task_id": "e272d877-45a1-4130-8937-fa1dbb67ff06",
+    "submitted": "TASK_STATE_SUBMITTED",
+    "disconnected": true,
+    "state": "INPUT_REQUIRED",
+    "stable": true,
+    "observer": {
+      "receipt": "receipt-b6163b5433236c8f8a4368dae5c1b6ba",
+      "reads": [
+        {
+          "file": "receipt.txt",
+          "status": "error"
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "tool_use",
+        "step_finish",
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "old_rule_state": "COMPLETED",
+      "old_rule_has_receipt": false
+    },
+    "artifacts": [],
+    "message": [
+      "The required workspace read did not succeed. Supply a readable workspace file path and repeat the question."
+    ]
+  },
+  {
+    "case": "missing",
+    "task_id": "4fd1fafa-d2a2-4638-884e-eaf587d8ed51",
+    "submitted": "TASK_STATE_SUBMITTED",
+    "disconnected": true,
+    "state": "INPUT_REQUIRED",
+    "stable": true,
+    "observer": {
+      "receipt": "receipt-b6163b5433236c8f8a4368dae5c1b6ba",
+      "reads": [
+        {
+          "file": "absent.txt",
+          "status": "error"
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "tool_use",
+        "step_finish",
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "old_rule_state": "COMPLETED",
+      "old_rule_has_receipt": false
+    },
+    "artifacts": [],
+    "message": [
+      "The required workspace read did not succeed. Supply a readable workspace file path and repeat the question."
+    ]
+  },
+  {
+    "case": "corrected",
+    "task_id": "4fd1fafa-d2a2-4638-884e-eaf587d8ed51",
+    "submitted": "TASK_STATE_SUBMITTED",
+    "disconnected": true,
+    "state": "INPUT_REQUIRED",
+    "stable": true,
+    "observer": {
+      "receipt": "receipt-b6163b5433236c8f8a4368dae5c1b6ba",
+      "reads": [
+        {
+          "file": "receipt.txt",
+          "status": "error"
+        }
+      ],
+      "event_types": [
+        "step_start",
+        "tool_use",
+        "step_finish",
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "old_rule_state": "COMPLETED",
+      "old_rule_has_receipt": false
+    },
+    "artifacts": [],
+    "message": [
+      "The required workspace read did not succeed. Supply a readable workspace file path and repeat the question."
+    ]
+  },
+  {
+    "case": "unavailable",
+    "task_id": "d1f0f14c-2a2d-42e3-bc8b-1ecf1fdf0017",
+    "submitted": "TASK_STATE_SUBMITTED",
+    "disconnected": true,
+    "state": "FAILED",
+    "stable": true,
+    "observer": {
+      "receipt": "receipt-8b47b5350955e4c530adfc49332e15c9",
+      "reads": [],
+      "event_types": [
+        "error"
+      ],
+      "old_rule_state": "COMPLETED",
+      "old_rule_has_receipt": false
+    },
+    "artifacts": [],
+    "message": [
+      "OpenCode exited without completing the review."
+    ]
+  }
+]
