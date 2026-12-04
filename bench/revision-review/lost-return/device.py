@@ -103,7 +103,7 @@ class Link:
 
 
 @contextmanager
-def devices(host, binary, local, token, *, prepare_receiver=None):
+def devices(host, binary, local, token, *, prepare_receiver=None, remote_binary=None):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", host):
         raise ValueError("invalid host")
     with ExitStack() as stack:
@@ -126,7 +126,7 @@ def devices(host, binary, local, token, *, prepare_receiver=None):
         if not re.fullmatch(r"/tmp/hrr-[A-Za-z0-9]+", str(root)):
             raise ValueError("unrecognized scratch path")
         stack.callback(remote, shlex.join(["rm", "-rf", "--", str(root)]))
-        rb = remote('printf %s "$HOME/.local/bin/handoff"')
+        rb = str(remote_binary) if remote_binary else remote('printf %s "$HOME/.local/bin/handoff"')
         sha = remote(shlex.join(["sha256sum", rb])).split()[0]
 
         def write(name, data):
