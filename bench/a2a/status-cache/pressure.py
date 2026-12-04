@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import importlib.util
 import secrets
 import sqlite3
 import tempfile
@@ -10,7 +11,11 @@ import time
 from contextlib import ExitStack, closing
 from pathlib import Path
 
-from run import HERE, peer
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("status_cache_runner", HERE / "run.py")
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+peer = runner.peer
 from check import SCOPE, peer as audit
 
 

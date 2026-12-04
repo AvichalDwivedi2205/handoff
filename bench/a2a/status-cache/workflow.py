@@ -12,10 +12,10 @@ from check import peer
 HERE = Path(__file__).resolve().parent
 
 
-def verify(path):
+def verify(path, seed=429107):
     with gzip.open(path, "rt") as f:
         data = json.load(f)
-    assert data["seed"] == 429107 and len(data["blocks"]) == 5
+    assert data["seed"] == seed and len(data["blocks"]) == 5
     assert data["concurrencies"] == [8] and data["connection_pools"] == "one per arm"
     assert (
         data["worker_transport"] == "local stdio"
@@ -95,4 +95,6 @@ def verify(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path, nargs="?", default=HERE / "workflow.json.gz")
-    print(json.dumps(verify(parser.parse_args().path), indent=2))
+    parser.add_argument("--seed", type=int, default=429107)
+    args = parser.parse_args()
+    print(json.dumps(verify(args.path, args.seed), indent=2))
