@@ -1,0 +1,550 @@
+{
+  "direction": "a-b",
+  "case": "pass",
+  "model": "qwen2.5:14b-instruct",
+  "rows": [
+    {
+      "arm": "handoff",
+      "phase": "finished",
+      "passed": true,
+      "session": "db76407f-0dd4-4f93-a672-c0a9eef4d251",
+      "transcript": [
+        {
+          "user": "Run the subtotal test for project ledger-f5211c3ac00a at Git commit 5191370eebd05337f851b9730d633fc88bb5eef9 on the other machine. Return its verdict, actual commit, exit code and verification code."
+        },
+        {
+          "selected": {
+            "project": "ledger-f5211c3ac00a",
+            "revision": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "test": "subtotal"
+          }
+        },
+        {
+          "tool": {
+            "test": "subtotal",
+            "verdict": "PASS",
+            "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "exit_code": 0,
+            "verification_code": "CHK-793fd25f09c4808c"
+          }
+        },
+        {
+          "assistant": {
+            "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "verdict": "PASS",
+            "exit_code": 0,
+            "verification_code": "CHK-793fd25f09c4808c"
+          }
+        }
+      ],
+      "operation": "0d9557af-6237-458e-85ce-f77969c96700",
+      "committed": {
+        "committed_utc": "2026-12-04T12:30:58.738Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+          "exit_code": 0,
+          "verification_code": "CHK-793fd25f09c4808c"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "fault_times": {
+        "observed": 969.303259645,
+        "disconnected": 969.322878014,
+        "old_process_checked": 969.398328302,
+        "restoring": 973.339516197,
+        "ready": 973.728812904
+      },
+      "initial_pid": 2811,
+      "down_probe": 255,
+      "complete_results_at_cut": 0,
+      "old_process_dead": true,
+      "restart_pid": 2881,
+      "end_of_outage_probe": 255,
+      "caller_exit": 0,
+      "same_session": true,
+      "elapsed_s": 24.110623007000072,
+      "at_closure": {
+        "committed_utc": "2026-12-04T12:30:58.738Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+          "exit_code": 0,
+          "verification_code": "CHK-793fd25f09c4808c"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "after_drain": {
+        "committed_utc": "2026-12-04T12:30:58.738Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+          "exit_code": 0,
+          "verification_code": "CHK-793fd25f09c4808c"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "drain_s": 15.106414092000023,
+      "audit": {
+        "actual": "5191370eebd05337f851b9730d633fc88bb5eef9",
+        "requested_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": [
+          {
+            "project": "ledger-f5211c3ac00a",
+            "requested": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "actual": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "test_name": "subtotal",
+            "verdict": "PASS",
+            "code": "CHK-793fd25f09c4808c",
+            "exit_code": 0,
+            "ms": 179.26
+          }
+        ],
+        "starts": [
+          {
+            "project": "ledger-f5211c3ac00a",
+            "actual": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "test_id": "test_subtotal.SubtotalTest.test_extended_price"
+          }
+        ],
+        "exits": [
+          {
+            "project": "ledger-f5211c3ac00a",
+            "actual": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "details": "{\"exit\": 0, \"exact_test\": true, \"assertion_failure\": false, \"ok\": true, \"ms\": 101.73}"
+          }
+        ],
+        "independent_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 63.5
+        },
+        "validation_ms": 77.37
+      },
+      "connector": [
+        {
+          "event": "receipt_delivered",
+          "at_ns": 974080538561,
+          "code_sha256": "07c86d9c027837f845e54f912a7f0793072ca6f9e1b40455d452e01e84e3a7e1"
+        }
+      ],
+      "application": [
+        {
+          "event": "held",
+          "pid": 2811,
+          "claim": "29fd60c9-f49d-499f-81aa-eea00758365b",
+          "request": "5703dbdb-405a-41a5-87aa-e325669cf940"
+        },
+        {
+          "event": "handle",
+          "pid": 2811
+        },
+        {
+          "event": "receiver_selection",
+          "pid": 2811,
+          "matches": true
+        },
+        {
+          "event": "held",
+          "pid": 2881,
+          "claim": "29fd60c9-f49d-499f-81aa-eea00758365b",
+          "request": "5703dbdb-405a-41a5-87aa-e325669cf940"
+        },
+        {
+          "event": "handle",
+          "pid": 2881
+        },
+        {
+          "event": "result_ready",
+          "pid": 2881
+        }
+      ],
+      "checks": {
+        "same_session_final": true,
+        "original_receipt_on_pipe": true,
+        "cut_after_commit_before_delivery": true,
+        "receiver_restarted": true,
+        "receiver_model_selected_requested_action": true,
+        "exact_git_and_verdict": true,
+        "one_execution_one_receipt": true,
+        "stable_after_15s": true
+      }
+    },
+    {
+      "arm": "ssh",
+      "phase": "finished",
+      "passed": true,
+      "session": "031eaa74-099c-4b53-9012-92a878c2b858",
+      "transcript": [
+        {
+          "user": "Run the subtotal test for project ledger-f5211c3ac00a at Git commit 5191370eebd05337f851b9730d633fc88bb5eef9 on the other machine. Return its verdict, actual commit, exit code and verification code."
+        },
+        {
+          "selected": {
+            "project": "ledger-f5211c3ac00a",
+            "revision": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "test": "subtotal"
+          }
+        },
+        {
+          "tool": {
+            "test": "subtotal",
+            "verdict": "PASS",
+            "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "exit_code": 0,
+            "verification_code": "CHK-1554d8f1b26e1c4c"
+          }
+        },
+        {
+          "assistant": {
+            "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "verdict": "PASS",
+            "exit_code": 0,
+            "verification_code": "CHK-1554d8f1b26e1c4c"
+          }
+        }
+      ],
+      "operation": "fd4005bc-1b52-4af3-ad7a-0910baf6a2c4",
+      "committed": {
+        "committed_utc": "2026-12-04T12:31:35.933Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+          "exit_code": 0,
+          "verification_code": "CHK-1554d8f1b26e1c4c"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": false
+      },
+      "fault_times": {
+        "observed": 1006.531706395,
+        "disconnected": 1006.550946235,
+        "old_process_checked": 1006.625926682,
+        "restoring": 1010.567594082,
+        "ready": 1011.308133209
+      },
+      "initial_pid": 3138,
+      "down_probe": 255,
+      "complete_results_at_cut": 0,
+      "old_process_dead": true,
+      "end_of_outage_probe": 255,
+      "caller_exit": 0,
+      "same_session": true,
+      "elapsed_s": 19.169122195,
+      "at_closure": {
+        "committed_utc": "2026-12-04T12:31:35.933Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+          "exit_code": 0,
+          "verification_code": "CHK-1554d8f1b26e1c4c"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "after_drain": {
+        "committed_utc": "2026-12-04T12:31:35.933Z",
+        "response": {
+          "test": "subtotal",
+          "verdict": "PASS",
+          "actual_commit": "5191370eebd05337f851b9730d633fc88bb5eef9",
+          "exit_code": 0,
+          "verification_code": "CHK-1554d8f1b26e1c4c"
+        },
+        "starts": 1,
+        "exits": 1,
+        "released": true
+      },
+      "drain_s": 15.124605253000027,
+      "audit": {
+        "actual": "5191370eebd05337f851b9730d633fc88bb5eef9",
+        "requested_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": [
+          {
+            "project": "ledger-f5211c3ac00a",
+            "requested": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "actual": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "test_name": "subtotal",
+            "verdict": "PASS",
+            "code": "CHK-1554d8f1b26e1c4c",
+            "exit_code": 0,
+            "ms": 174.26
+          }
+        ],
+        "starts": [
+          {
+            "project": "ledger-f5211c3ac00a",
+            "actual": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "test_id": "test_subtotal.SubtotalTest.test_extended_price"
+          }
+        ],
+        "exits": [
+          {
+            "project": "ledger-f5211c3ac00a",
+            "actual": "5191370eebd05337f851b9730d633fc88bb5eef9",
+            "details": "{\"exit\": 0, \"exact_test\": true, \"assertion_failure\": false, \"ok\": true, \"ms\": 91.62}"
+          }
+        ],
+        "independent_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 64.43
+        },
+        "validation_ms": 79.25
+      },
+      "connector": [
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1002539440935,
+          "lookup": false
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1006549172080,
+          "lookup": false,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1006849621227,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1006860786406,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1007161220318,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1007172558190,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1007472992941,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1007484082690,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1007784524955,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1007797536780,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1008097899085,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1008109251012,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1008409603736,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1008420490196,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1008720839178,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1008732447049,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1009032781733,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1009043945881,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1009344343007,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1009355458442,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1009655796304,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1009666986768,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1009967449980,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1009978414707,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1010278801351,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1010290083532,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1010590413197,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1010603120936,
+          "lookup": true,
+          "returncode": 255,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1010903528273,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1011341214094,
+          "lookup": true,
+          "returncode": 0,
+          "stdout_bytes": 162
+        },
+        {
+          "event": "receipt_delivered",
+          "at_ns": 1011343576641,
+          "code_sha256": "4c8a7746f20506fbfb73593532a6f881dc0491ae887bd6644b1de52e8538ece2"
+        }
+      ],
+      "application": [
+        {
+          "event": "handle",
+          "pid": 3138
+        },
+        {
+          "event": "receiver_selection",
+          "pid": 3138,
+          "matches": true
+        },
+        {
+          "event": "lookup",
+          "pid": 3224
+        },
+        {
+          "event": "result_ready",
+          "pid": 3224
+        }
+      ],
+      "checks": {
+        "same_session_final": true,
+        "original_receipt_on_pipe": true,
+        "cut_after_commit_before_delivery": true,
+        "receiver_restarted": true,
+        "receiver_model_selected_requested_action": true,
+        "exact_git_and_verdict": true,
+        "one_execution_one_receipt": true,
+        "stable_after_15s": true
+      }
+    }
+  ],
+  "handoff_sha256": "55abe5426ea81ec4903be373e0a4fe1707a797fd76135b98b57640ef84802b2a",
+  "calibration": true,
+  "origin_zone": "us-central1-a",
+  "destination_zone": "us-central1-b",
+  "source_sha256": {
+    "inference.py": "ba9c4a0982a04099e1ccf7ada74c4cc339edec77e19bcde8c8d1b932159f61f4",
+    "session.py": "87f036e841bd1f4ae51e13b7c71e9f844f613ee7fbb01b620a78cf85dccb94da",
+    "application.py": "8311c91582308f2abff1523f5e614846ef51fbecc9a4e85480aac2c784107b2d",
+    "cloud_trial.py": "6639cde73ef8191480e79317c59e969de5c5a4625a0ba6a5c80f67ac794e2357",
+    "check.py": "3095ab65ab444e3c1eb38914be32d75cd22e2e83d540ad4bb75a3555b3e70fdc"
+  },
+  "fixture": {
+    "project": "ledger-f5211c3ac00a",
+    "revision": "5191370eebd05337f851b9730d633fc88bb5eef9"
+  },
+  "bundle_sha256": "2cb0c727c9a1e3c63669708e69ecd88d7fb3553761339cd02ab95dc7f41c595b"
+}

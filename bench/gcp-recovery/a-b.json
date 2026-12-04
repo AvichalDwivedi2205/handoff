@@ -1,0 +1,1384 @@
+{
+  "direction": "a-b",
+  "case": "pass",
+  "model": "qwen2.5:14b-instruct",
+  "rows": [
+    {
+      "arm": "handoff",
+      "phase": "finished",
+      "passed": false,
+      "session": "801099b0-7a48-4f95-a8b1-ad746997d7ea",
+      "transcript": [
+        {
+          "user": "Run the subtotal test for project ledger-90934745322f at Git commit a476617cef8bcdc0eefc464e8f55cd5984ed95c8 on the other machine. Return its verdict, actual commit, exit code and verification code."
+        },
+        {
+          "selected": {
+            "project": "ledger-90934745322f",
+            "revision": "a476617cef8bcdc0eefc464e8f55cd5984ed95c8",
+            "test": "subtotal test"
+          }
+        }
+      ],
+      "operation": "5fb4adb7-e804-49b9-9dc1-2d99caaf2264",
+      "caller_exit": 1,
+      "same_session": true,
+      "caller_error": "      +------------------------------------",
+      "elapsed_s": 51.657175180000195,
+      "committed": null,
+      "at_closure": {
+        "committed_utc": null,
+        "response": null,
+        "starts": 0,
+        "exits": 0,
+        "released": false
+      },
+      "after_drain": {
+        "committed_utc": null,
+        "response": null,
+        "starts": 0,
+        "exits": 0,
+        "released": false
+      },
+      "drain_s": 15.111010775000068,
+      "audit": {
+        "actual": "a476617cef8bcdc0eefc464e8f55cd5984ed95c8",
+        "requested_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": [],
+        "starts": [],
+        "exits": [],
+        "independent_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 74.06
+        },
+        "validation_ms": 88.22
+      },
+      "connector": [],
+      "application": [
+        {
+          "event": "held",
+          "pid": 3530,
+          "claim": "d2229cd3-7474-4aa1-bf29-3237820a501a",
+          "request": "4c61cfba-69fc-4660-a1f3-3fb51084b0d9"
+        }
+      ],
+      "checks": {
+        "same_session_final": false,
+        "original_receipt_on_pipe": false,
+        "cut_after_commit_before_delivery": false,
+        "receiver_restarted": false,
+        "receiver_model_selected_requested_action": false,
+        "exact_git_and_verdict": false,
+        "one_execution_one_receipt": false,
+        "stable_after_15s": false
+      }
+    },
+    {
+      "arm": "ssh",
+      "phase": "finished",
+      "passed": false,
+      "session": "0483b59d-d58e-4350-86b8-b76014cc11a5",
+      "transcript": [
+        {
+          "user": "Run the subtotal test for project ledger-90934745322f at Git commit a476617cef8bcdc0eefc464e8f55cd5984ed95c8 on the other machine. Return its verdict, actual commit, exit code and verification code."
+        },
+        {
+          "selected": {
+            "project": "ledger-90934745322f",
+            "revision": "a476617cef8bcdc0eefc464e8f55cd5984ed95c8",
+            "test": "subtotal test"
+          }
+        }
+      ],
+      "operation": "a0a3f00c-ad6e-4ff6-8b3a-b591c1fa3186",
+      "caller_exit": 1,
+      "same_session": true,
+      "caller_error": "      +------------------------------------",
+      "elapsed_s": 41.271836291,
+      "committed": null,
+      "at_closure": {
+        "committed_utc": null,
+        "response": null,
+        "starts": 0,
+        "exits": 0,
+        "released": false
+      },
+      "after_drain": {
+        "committed_utc": null,
+        "response": null,
+        "starts": 0,
+        "exits": 0,
+        "released": false
+      },
+      "drain_s": 15.110502384000029,
+      "audit": {
+        "actual": "a476617cef8bcdc0eefc464e8f55cd5984ed95c8",
+        "requested_exists": true,
+        "stale_is_parent": false,
+        "working_tree_clean": true,
+        "receipts": [],
+        "starts": [],
+        "exits": [],
+        "independent_test": {
+          "exit": 0,
+          "exact_test": true,
+          "assertion_failure": false,
+          "ok": true,
+          "ms": 58.02
+        },
+        "validation_ms": 69.93
+      },
+      "connector": [
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1127037972788,
+          "lookup": false
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1127188700739,
+          "lookup": false,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1127489156056,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1127659589599,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1127959930627,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1128104664291,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1128405131898,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1128555604009,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1128855949332,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1129023512961,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1129323923585,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1129469966147,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1129770467518,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1129934566080,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1130234919232,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1130407903479,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1130708276005,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1130869788106,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1131170179833,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1131315168784,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1131615609349,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1131784610949,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1132084981857,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1132233253644,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1132533602638,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1132678961480,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1132979391597,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1133124284100,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1133424647673,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1133562093220,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1133862447839,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1134013705467,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1134314098901,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1134475264139,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1134775650297,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1134933646190,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1135233980415,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1135387993945,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1135688507956,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1135864571770,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1136164947751,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1136320183517,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1136620552292,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1136767556829,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1137067923274,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1137214526303,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1137514912432,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1137668763301,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1137969185787,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1138126265640,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1138426633935,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1138588397681,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1138888752377,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1139052150554,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1139352538967,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1139500665581,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1139801105859,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1139968171760,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1140268566695,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1140411839073,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1140712200763,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1140868068730,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1141168459508,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1141313742558,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1141614178761,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1141765927461,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1142066252042,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1142233882421,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1142534230346,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1142690247035,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1142990605038,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1143140276323,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1143440648701,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1143592236248,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1143892606807,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1144095589363,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1144395943237,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1144555222402,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1144855625165,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1145064161145,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1145364545193,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1145545561592,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1145845914385,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1146078607998,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1146378974143,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1146531835395,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1146832178688,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1146991780156,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1147292223483,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1147445584768,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1147745940394,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1147893208750,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1148193594830,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1148330794086,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1148631257333,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1148781142063,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1149081544790,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1149234379395,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1149534755752,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1149702423458,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1150002793591,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1150162683588,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1150463175676,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1150622572942,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1150922965137,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1151103276609,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1151403626646,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1151562485087,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1151862829098,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1152030971294,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1152331419075,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1152483559547,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1152783938066,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1152949487882,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1153249859797,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1153397210027,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1153697593627,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1153861972851,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1154162403856,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1154326333152,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1154626695358,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1154800566660,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1155100933052,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1155302319782,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1155602753540,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1155764051710,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1156064445297,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1156281123098,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1156581490261,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1156731812500,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1157032164026,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1157178076050,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1157478566686,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1157635758827,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1157936228600,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1158100586410,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1158400943936,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1158562241297,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1158862607876,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1159041746393,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1159342181582,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1159494614361,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1159794973942,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1159963553436,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1160263933412,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1160418828355,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1160719206671,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1160869691706,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1161170128613,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1161320813693,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        },
+        {
+          "event": "ssh_attempt",
+          "at_ns": 1161621232714,
+          "lookup": true
+        },
+        {
+          "event": "ssh_end",
+          "at_ns": 1161766587086,
+          "lookup": true,
+          "returncode": 1,
+          "stdout_bytes": 0
+        }
+      ],
+      "application": [
+        {
+          "event": "handle",
+          "pid": 3777
+        },
+        {
+          "event": "lookup",
+          "pid": 3779
+        },
+        {
+          "event": "lookup",
+          "pid": 3780
+        },
+        {
+          "event": "lookup",
+          "pid": 3782
+        },
+        {
+          "event": "lookup",
+          "pid": 3783
+        },
+        {
+          "event": "lookup",
+          "pid": 3785
+        },
+        {
+          "event": "lookup",
+          "pid": 3786
+        },
+        {
+          "event": "lookup",
+          "pid": 3790
+        },
+        {
+          "event": "lookup",
+          "pid": 3791
+        },
+        {
+          "event": "lookup",
+          "pid": 3793
+        },
+        {
+          "event": "lookup",
+          "pid": 3794
+        },
+        {
+          "event": "lookup",
+          "pid": 3795
+        },
+        {
+          "event": "lookup",
+          "pid": 3797
+        },
+        {
+          "event": "lookup",
+          "pid": 3798
+        },
+        {
+          "event": "lookup",
+          "pid": 3800
+        },
+        {
+          "event": "lookup",
+          "pid": 3801
+        },
+        {
+          "event": "lookup",
+          "pid": 3803
+        },
+        {
+          "event": "lookup",
+          "pid": 3804
+        },
+        {
+          "event": "lookup",
+          "pid": 3806
+        },
+        {
+          "event": "lookup",
+          "pid": 3807
+        },
+        {
+          "event": "lookup",
+          "pid": 3809
+        },
+        {
+          "event": "lookup",
+          "pid": 3810
+        },
+        {
+          "event": "lookup",
+          "pid": 3811
+        },
+        {
+          "event": "lookup",
+          "pid": 3813
+        },
+        {
+          "event": "lookup",
+          "pid": 3814
+        },
+        {
+          "event": "lookup",
+          "pid": 3816
+        },
+        {
+          "event": "lookup",
+          "pid": 3817
+        },
+        {
+          "event": "lookup",
+          "pid": 3819
+        },
+        {
+          "event": "lookup",
+          "pid": 3820
+        },
+        {
+          "event": "lookup",
+          "pid": 3824
+        },
+        {
+          "event": "lookup",
+          "pid": 3825
+        },
+        {
+          "event": "lookup",
+          "pid": 3827
+        },
+        {
+          "event": "lookup",
+          "pid": 3828
+        },
+        {
+          "event": "lookup",
+          "pid": 3829
+        },
+        {
+          "event": "lookup",
+          "pid": 3831
+        },
+        {
+          "event": "lookup",
+          "pid": 3832
+        },
+        {
+          "event": "lookup",
+          "pid": 3834
+        },
+        {
+          "event": "lookup",
+          "pid": 3835
+        },
+        {
+          "event": "lookup",
+          "pid": 3837
+        },
+        {
+          "event": "lookup",
+          "pid": 3838
+        },
+        {
+          "event": "lookup",
+          "pid": 3840
+        },
+        {
+          "event": "lookup",
+          "pid": 3841
+        },
+        {
+          "event": "lookup",
+          "pid": 3843
+        },
+        {
+          "event": "lookup",
+          "pid": 3844
+        },
+        {
+          "event": "lookup",
+          "pid": 3846
+        },
+        {
+          "event": "lookup",
+          "pid": 3847
+        },
+        {
+          "event": "lookup",
+          "pid": 3849
+        },
+        {
+          "event": "lookup",
+          "pid": 3852
+        },
+        {
+          "event": "lookup",
+          "pid": 3853
+        },
+        {
+          "event": "lookup",
+          "pid": 3855
+        },
+        {
+          "event": "lookup",
+          "pid": 3858
+        },
+        {
+          "event": "lookup",
+          "pid": 3860
+        },
+        {
+          "event": "lookup",
+          "pid": 3861
+        },
+        {
+          "event": "lookup",
+          "pid": 3863
+        },
+        {
+          "event": "lookup",
+          "pid": 3864
+        },
+        {
+          "event": "lookup",
+          "pid": 3866
+        },
+        {
+          "event": "lookup",
+          "pid": 3867
+        },
+        {
+          "event": "lookup",
+          "pid": 3869
+        },
+        {
+          "event": "lookup",
+          "pid": 3870
+        },
+        {
+          "event": "lookup",
+          "pid": 3872
+        },
+        {
+          "event": "lookup",
+          "pid": 3873
+        },
+        {
+          "event": "lookup",
+          "pid": 3874
+        },
+        {
+          "event": "lookup",
+          "pid": 3876
+        },
+        {
+          "event": "lookup",
+          "pid": 3877
+        },
+        {
+          "event": "lookup",
+          "pid": 3879
+        },
+        {
+          "event": "lookup",
+          "pid": 3880
+        },
+        {
+          "event": "lookup",
+          "pid": 3882
+        },
+        {
+          "event": "lookup",
+          "pid": 3883
+        },
+        {
+          "event": "lookup",
+          "pid": 3885
+        },
+        {
+          "event": "lookup",
+          "pid": 3886
+        },
+        {
+          "event": "lookup",
+          "pid": 3888
+        },
+        {
+          "event": "lookup",
+          "pid": 3889
+        },
+        {
+          "event": "lookup",
+          "pid": 3893
+        },
+        {
+          "event": "lookup",
+          "pid": 3894
+        },
+        {
+          "event": "lookup",
+          "pid": 3895
+        },
+        {
+          "event": "lookup",
+          "pid": 3897
+        }
+      ],
+      "checks": {
+        "same_session_final": false,
+        "original_receipt_on_pipe": false,
+        "cut_after_commit_before_delivery": false,
+        "receiver_restarted": false,
+        "receiver_model_selected_requested_action": false,
+        "exact_git_and_verdict": false,
+        "one_execution_one_receipt": false,
+        "stable_after_15s": false
+      }
+    }
+  ],
+  "handoff_sha256": "55abe5426ea81ec4903be373e0a4fe1707a797fd76135b98b57640ef84802b2a",
+  "calibration": false,
+  "origin_zone": "us-central1-a",
+  "destination_zone": "us-central1-b",
+  "source_sha256": {
+    "inference.py": "ba9c4a0982a04099e1ccf7ada74c4cc339edec77e19bcde8c8d1b932159f61f4",
+    "session.py": "87f036e841bd1f4ae51e13b7c71e9f844f613ee7fbb01b620a78cf85dccb94da",
+    "application.py": "8311c91582308f2abff1523f5e614846ef51fbecc9a4e85480aac2c784107b2d",
+    "cloud_trial.py": "6639cde73ef8191480e79317c59e969de5c5a4625a0ba6a5c80f67ac794e2357",
+    "check.py": "3095ab65ab444e3c1eb38914be32d75cd22e2e83d540ad4bb75a3555b3e70fdc"
+  },
+  "fixture": {
+    "project": "ledger-90934745322f",
+    "revision": "a476617cef8bcdc0eefc464e8f55cd5984ed95c8"
+  },
+  "bundle_sha256": "3750f13f765a52ccba35bde70f990f7f141666e4b08ff6fb40b216c0757b87ed"
+}
